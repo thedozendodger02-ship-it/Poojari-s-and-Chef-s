@@ -1,0 +1,69 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:seva_bookings/data/booking_repository.dart';
+import 'package:seva_bookings/logic/auction_rules.dart';
+import 'package:seva_bookings/logic/commission.dart';
+
+void main() {
+  group('CommissionSplit', () {
+    test('platform takes 50% of the extra over base', () {
+      final s = CommissionSplit.calculate(baseFee: 5100, winningBid: 8100);
+      expect(s.extra, 3000);
+      expect(s.platformCommission, 1500);
+      expect(s.providerPayout, 6600);
+    });
+    test('no extra means no commission', () {
+      final s = CommissionSplit.calculate(baseFee: 5100, winningBid: 5100);
+      expect(s.platformCommission, 0);
+      expect(s.providerPayout, 5100);
+    });
+    test('odd rupee goes to the provider', () {
+      final s = CommissionSplit.calculate(baseFee: 1000, winningBid: 1251);
+      expect(s.platformCommission, 125);
+      expect(s.providerPayout, 1126);
+    });
+    test('bid below base is rejected', () {
+      expect(() => CommissionSplit.calculate(baseFee: 5000, winningBid: 4000), throwsArgumentError);
+    });
+  });
+
+  test('formatInr uses Indian grouping', () {
+    expect(formatInr(250), '₹250');
+    expect(formatInr(8100), '₹8,100');
+    expect(formatInr(1234567), '₹12,34,567');
+  });
+
+  group('bidding', () {
+    late DateTime now;
+    late MockBookingRepository repo;
+    setUp(() {
+      now = DateTime(2026, 12, 6, 12);
+      repo = MockBookingRepository(simulateRivals: false, clock: () => now);
+    });
+
+    test('only providers with 3+ requests are auctioned', () {
+      expect(repo.auctionFor('p1'), isNotNull);
+      expect(repo.auctionFor('p2'), isNull);
+    });
+
+    test('bid must beat the top bid by at least ₹250', () {
+      final a = repo.auctionFor('p1')!;
+      expect(repo.placeBid(a.id, 7700), contains('₹7,850'));
+      expect(repo.placeBid(a.id, 7850), isNull);
+      expect(a.iAmWinning, isTrue);
+      expect(repo.placeBid(a.id, 9000), 'You are already the top bidder.');
+    });
+
+    test('a bid in the last 5 minutes extends the close by 5 minutes', () {
+      final a = repo.auctionFor('p1')!;
+      a.closesAt = now.add(const Duration(minutes: 2));
+      repo.placeBid(a.id, 8000);
+      expect(a.closesAt, now.add(const Duration(minutes: 7)));
+    });
+
+    test('no bids after close', () {
+      final a = repo.auctionFor('p1')!;
+      a.closesAt = now;
+      expect(repo.placeBid(a.id, 9000), 'Bidding for this slot has closed.');
+    });
+  });
+}
