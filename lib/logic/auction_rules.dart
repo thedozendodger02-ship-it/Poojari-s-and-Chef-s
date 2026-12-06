@@ -1,7 +1,7 @@
 import '../models/models.dart';
 
-/// Business rules for bidding. Keep these identical on the server: the app
-/// checks them for a quick answer, the server must check them again.
+/// Prices, rates and bidding rules. The super admin edits these; the
+/// database enforces them. The app checks them too, for an instant answer.
 class AuctionRules {
   const AuctionRules({
     this.demandThreshold = 3,
@@ -10,6 +10,10 @@ class AuctionRules {
     this.antiSnipeWindow = const Duration(minutes: 5),
     this.antiSnipeExtension = const Duration(minutes: 5),
     this.holdDepositPercent = 20,
+    this.platformSharePercent = 50,
+    this.emergencySurchargePercent = 30,
+    this.emergencyWindowHours = 48,
+    this.standardCommissionPercent = 0,
   });
 
   /// Requests for the same provider, date and time that open an auction.
@@ -21,6 +25,54 @@ class AuctionRules {
   final Duration antiSnipeWindow;
   final Duration antiSnipeExtension;
   final int holdDepositPercent;
+
+  /// Platform's share of the amount above base fee (bids and emergency surcharge).
+  final int platformSharePercent;
+  final int emergencySurchargePercent;
+  final int emergencyWindowHours;
+
+  /// Platform's cut of a normal booking (0 = free).
+  final int standardCommissionPercent;
+
+  AuctionRules copyWith({
+    int? demandThreshold,
+    int? minRaise,
+    int? maxMultipleOfCurrent,
+    int? holdDepositPercent,
+    int? platformSharePercent,
+    int? emergencySurchargePercent,
+    int? emergencyWindowHours,
+    int? standardCommissionPercent,
+  }) =>
+      AuctionRules(
+        demandThreshold: demandThreshold ?? this.demandThreshold,
+        minRaise: minRaise ?? this.minRaise,
+        maxMultipleOfCurrent: maxMultipleOfCurrent ?? this.maxMultipleOfCurrent,
+        antiSnipeWindow: antiSnipeWindow,
+        antiSnipeExtension: antiSnipeExtension,
+        holdDepositPercent: holdDepositPercent ?? this.holdDepositPercent,
+        platformSharePercent: platformSharePercent ?? this.platformSharePercent,
+        emergencySurchargePercent: emergencySurchargePercent ?? this.emergencySurchargePercent,
+        emergencyWindowHours: emergencyWindowHours ?? this.emergencyWindowHours,
+        standardCommissionPercent: standardCommissionPercent ?? this.standardCommissionPercent,
+      );
+
+  /// Returns a problem with these values, or null if they are usable.
+  String? problem() {
+    if (demandThreshold < 2) return 'Bidding needs at least 2 requests.';
+    if (minRaise <= 0) return 'Minimum raise must be above ₹0.';
+    if (maxMultipleOfCurrent < 2) return 'Typo limit must be at least 2×.';
+    for (final p in [holdDepositPercent, platformSharePercent, standardCommissionPercent]) {
+      if (p < 0 || p > 100) return 'Percentages must be between 0 and 100.';
+    }
+    if (emergencySurchargePercent < 0 || emergencySurchargePercent > 300) {
+      return 'Emergency surcharge must be between 0% and 300%.';
+    }
+    if (emergencyWindowHours < 1 || emergencyWindowHours > 168) {
+      return 'Emergency window must be between 1 and 168 hours.';
+    }
+    return null;
+  }
 
   bool isHighDemand(int requestCount) => requestCount >= demandThreshold;
 
@@ -48,6 +100,9 @@ class AuctionRules {
           : a.closesAt;
 
   int holdDeposit(int amount) => (amount * holdDepositPercent / 100).ceil();
+
+  /// Base fee plus the emergency surcharge, rounded up to the rupee.
+  int emergencyPrice(int baseFee) => baseFee + (baseFee * emergencySurchargePercent / 100).ceil();
 }
 
 /// Formats rupees with Indian digit grouping: 1234567 -> ₹12,34,567.

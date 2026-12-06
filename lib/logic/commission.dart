@@ -33,6 +33,24 @@ class CommissionSplit {
     );
   }
 
+  /// Emergency booking: base fee + surcharge; the platform shares the surcharge.
+  factory CommissionSplit.emergency({
+    required int baseFee,
+    required int surchargePercent,
+    double platformShare = 0.5,
+  }) =>
+      CommissionSplit.calculate(
+        baseFee: baseFee,
+        winningBid: baseFee + (baseFee * surchargePercent / 100).ceil(),
+        platformShare: platformShare,
+      );
+
+  /// Normal booking: a flat percentage of the price (often 0).
+  factory CommissionSplit.standard({required int price, required int commissionPercent}) {
+    final c = (price * commissionPercent / 100).floor();
+    return CommissionSplit._(total: price, baseFee: price, extra: 0, platformCommission: c, providerPayout: price - c);
+  }
+
   final int total;
   final int baseFee;
   final int extra;

@@ -2,6 +2,41 @@ enum ProviderType { poojari, chef }
 
 extension ProviderTypeLabel on ProviderType {
   String get label => this == ProviderType.poojari ? 'Poojari' : 'Chef';
+  String get dbName => name;
+  static ProviderType parse(Object? v) => v == 'chef' ? ProviderType.chef : ProviderType.poojari;
+}
+
+/// customer < provider < admin (verifies providers) < superAdmin (prices, rates, roles).
+enum UserRole { customer, provider, admin, superAdmin }
+
+extension UserRoleX on UserRole {
+  bool get isAdmin => this == UserRole.admin || this == UserRole.superAdmin;
+  bool get isSuperAdmin => this == UserRole.superAdmin;
+  String get dbName => this == UserRole.superAdmin ? 'super_admin' : name;
+  String get label => switch (this) {
+        UserRole.customer => 'Customer',
+        UserRole.provider => 'Provider',
+        UserRole.admin => 'Admin',
+        UserRole.superAdmin => 'Super admin',
+      };
+  static UserRole parse(Object? v) => switch (v) {
+        'super_admin' => UserRole.superAdmin,
+        'admin' => UserRole.admin,
+        'provider' => UserRole.provider,
+        _ => UserRole.customer,
+      };
+}
+
+class Profile {
+  const Profile({required this.id, required this.name, this.phone, this.locality, this.role = UserRole.customer});
+  final String id;
+  final String name;
+  final String? phone;
+  final String? locality;
+  final UserRole role;
+
+  Profile copyWith({UserRole? role}) =>
+      Profile(id: id, name: name, phone: phone, locality: locality, role: role ?? this.role);
 }
 
 /// A poojari or chef registered on the platform.
@@ -14,10 +49,13 @@ class ServiceProvider {
     required this.languages,
     required this.city,
     required this.baseFee,
+    this.expectedFee,
     this.rating,
     this.completedBookings = 0,
     this.availableDays = const {},
     this.verified = false,
+    this.emergencyAvailable = false,
+    this.idProofPath,
   });
 
   final String id;
@@ -27,12 +65,17 @@ class ServiceProvider {
   final String languages;
   final String city;
 
-  /// Fee the provider charges when there is no auction, in rupees.
+  /// Price set by the super admin, in rupees.
   final int baseFee;
+
+  /// What the provider asked for when registering.
+  final int? expectedFee;
   final double? rating;
   final int completedBookings;
   final Set<String> availableDays;
   final bool verified;
+  final bool emergencyAvailable;
+  final String? idProofPath;
 
   String get initials {
     final words = name
@@ -41,6 +84,16 @@ class ServiceProvider {
         .where((w) => w.isNotEmpty);
     return words.take(2).map((w) => w[0].toUpperCase()).join();
   }
+
+  ServiceProvider copyWith({int? baseFee, bool? verified, bool? emergencyAvailable, String? idProofPath}) =>
+      ServiceProvider(
+        id: id, type: type, name: name, specialities: specialities, languages: languages, city: city,
+        baseFee: baseFee ?? this.baseFee, expectedFee: expectedFee, rating: rating,
+        completedBookings: completedBookings, availableDays: availableDays,
+        verified: verified ?? this.verified,
+        emergencyAvailable: emergencyAvailable ?? this.emergencyAvailable,
+        idProofPath: idProofPath ?? this.idProofPath,
+      );
 }
 
 class Bid {
@@ -86,16 +139,162 @@ class Auction {
   bool isClosed(DateTime now) => !now.isBefore(closesAt);
 }
 
-/// A finished auction, used for the earnings view.
-class ClosedAuction {
-  const ClosedAuction({
+enum BookingStatus { pending, confirmed, declined, inAuction, won, lost, cancelled }
+
+extension BookingStatusX on BookingStatus {
+  static BookingStatus parse(Object? v) => switch (v) {
+        'confirmed' => BookingStatus.confirmed,
+        'declined' => BookingStatus.declined,
+        'in_auction' => BookingStatus.inAuction,
+        'won' => BookingStatus.won,
+        'lost' => BookingStatus.lost,
+        'cancelled' => BookingStatus.cancelled,
+        _ => BookingStatus.pending,
+      };
+  String get label => switch (this) {
+        BookingStatus.pending => 'Waiting for provider',
+        BookingStatus.confirmed => 'Confirmed',
+        BookingStatus.declined => 'Declined',
+        BookingStatus.inAuction => 'In bidding',
+        BookingStatus.won => 'Won',
+        BookingStatus.lost => 'Outbid',
+        BookingStatus.cancelled => 'Cancelled',
+      };
+  bool get isBooked => this == BookingStatus.confirmed || this == BookingStatus.won;
+}
+
+/// A normal booking request, seen by the family or by the provider.
+class BookingRequest {
+  BookingRequest({
+    required this.id,
+    required this.providerId,
+    required this.providerName,
+    required this.providerType,
+    required this.customerName,
+    required this.customerLocality,
+    required this.slot,
+    required this.status,
+    required this.price,
+    this.providerPhone,
+    this.customerPhone,
+    this.providerPayout,
+    this.iAmCustomer = true,
+  });
+
+  final String id;
+  final String providerId;
+  final String providerName;
+  final ProviderType providerType;
+  final String customerName;
+  final String? customerLocality;
+  final DateTime slot;
+  BookingStatus status;
+  final int price;
+  int? providerPayout;
+
+  /// Shared only once the booking is confirmed.
+  final String? providerPhone;
+  final String? customerPhone;
+  final bool iAmCustomer;
+}
+
+enum EmergencyStatus { open, accepted, cancelled, expired }
+
+extension EmergencyStatusX on EmergencyStatus {
+  static EmergencyStatus parse(Object? v) => switch (v) {
+        'accepted' => EmergencyStatus.accepted,
+        'cancelled' => EmergencyStatus.cancelled,
+        'expired' => EmergencyStatus.expired,
+        _ => EmergencyStatus.open,
+      };
+  String get label => switch (this) {
+        EmergencyStatus.open => 'Looking for a provider',
+        EmergencyStatus.accepted => 'Accepted',
+        EmergencyStatus.cancelled => 'Cancelled',
+        EmergencyStatus.expired => 'Expired',
+      };
+}
+
+/// An urgent need posted to every available provider of a type.
+class EmergencyRequest {
+  EmergencyRequest({
+    required this.id,
+    required this.type,
+    required this.occasion,
+    required this.neededAt,
+    required this.locality,
+    required this.status,
+    required this.customerName,
+    this.guests,
+    this.maxBudget,
+    this.notes = '',
+    this.providerName,
+    this.providerPhone,
+    this.customerPhone,
+    this.price,
+    this.providerPayout,
+    this.myPrice,
+    this.iAmCustomer = true,
+  });
+
+  final String id;
+  final ProviderType type;
+  final String occasion;
+  final DateTime neededAt;
+  final String locality;
+  EmergencyStatus status;
+  final String customerName;
+  final int? guests;
+  final int? maxBudget;
+  final String notes;
+  String? providerName;
+  String? providerPhone;
+  String? customerPhone;
+  int? price;
+  int? providerPayout;
+
+  /// For a provider looking at an open request: what they would charge.
+  final int? myPrice;
+  final bool iAmCustomer;
+}
+
+class EmergencyDraft {
+  const EmergencyDraft({
+    required this.type,
+    required this.occasion,
+    required this.neededAt,
+    required this.locality,
+    this.guests,
+    this.maxBudget,
+    this.notes = '',
+  });
+  final ProviderType type;
+  final String occasion;
+  final DateTime neededAt;
+  final String locality;
+  final int? guests;
+  final int? maxBudget;
+  final String notes;
+}
+
+enum EarningSource { auction, emergency, standard }
+
+/// One booking the platform earned from, for the admin view.
+class EarningEntry {
+  const EarningEntry({
+    required this.source,
     required this.providerName,
     required this.baseFee,
-    required this.winningBid,
+    required this.total,
+    required this.platformCommission,
+    required this.providerPayout,
   });
+  final EarningSource source;
   final String providerName;
   final int baseFee;
-  final int winningBid;
+  final int total;
+  final int platformCommission;
+  final int providerPayout;
 }
 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

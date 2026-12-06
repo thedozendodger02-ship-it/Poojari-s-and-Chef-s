@@ -5,6 +5,7 @@ class AppColors {
   static const kumkum = Color(0xFFB3122E);
   static const saffron = Color(0xFFFF9F1C);
   static const saffronLight = Color(0xFFFFF1DC);
+  static const saffronDark = Color(0xFFB45F06);
   static const leaf = Color(0xFF1F7A4D);
   static const leafLight = Color(0xFFE3F4EA);
   static const cream = Color(0xFFFFFAF3);

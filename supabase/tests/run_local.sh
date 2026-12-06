@@ -9,5 +9,6 @@ PSQL=(psql -X -q -v ON_ERROR_STOP=1)
 "${PSQL[@]}" -d postgres -c "do \$\$ begin create role anon nologin; exception when duplicate_object then null; end \$\$" \
                          -c "do \$\$ begin create role authenticated nologin; exception when duplicate_object then null; end \$\$"
 grep -v '^create role' tests/supabase_stub.sql | "${PSQL[@]}" -d $DB
-"${PSQL[@]}" -d $DB -f migrations/20261206000000_init.sql
+for f in migrations/*.sql; do "${PSQL[@]}" -d $DB -f "$f"; done
 "${PSQL[@]}" -d $DB -f tests/rules_test.sql
+"${PSQL[@]}" -d $DB -f tests/emergency_admin_test.sql

@@ -37,7 +37,7 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002'),
   ('00000000-0000-0000-0000-000000000003'), ('00000000-0000-0000-0000-000000000004'),
   ('00000000-0000-0000-0000-000000000005');
-update profiles set role = 'admin' where id = '00000000-0000-0000-0000-00000000000a';
+update profiles set role = 'super_admin' where id = '00000000-0000-0000-0000-00000000000a';
 update profiles set locality = 'Ravindra Nagar' where id::text like '%0002';
 
 set role authenticated;
@@ -50,7 +50,7 @@ do $$ begin
   assert (select not verified and rating is null from providers), 'self-verification blocked';
 end $$;
 select t.expect_error($$update providers set verified = true$$, 'Only an admin');
-select t.expect_error($$update profiles set role = 'admin' where id = auth.uid()$$, 'Only an admin');
+select t.expect_error($$update profiles set role = 'admin' where id = auth.uid()$$, 'Only the super admin');
 
 -- unverified provider cannot be booked
 select t.login('00000000-0000-0000-0000-000000000001');
@@ -143,7 +143,7 @@ select t.expect_error($$select place_bid((select id from au), 9000)$$, 'closed')
 select t.login('00000000-0000-0000-0000-000000000001');
 select t.expect_error($$select * from admin_earnings()$$, 'Admins only');
 select t.login('00000000-0000-0000-0000-00000000000a');
-do $$ begin assert (select platform_commission from admin_earnings()) = 250; end $$;
+do $$ begin assert (select platform_commission from admin_earnings() where source = 'auction') = 250; end $$;
 
 -- normal booking: provider confirms, customer cancels; nobody else can
 select t.login('00000000-0000-0000-0000-000000000005');

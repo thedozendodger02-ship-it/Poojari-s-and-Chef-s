@@ -27,6 +27,29 @@ void main() {
     });
   });
 
+  group('rates', () {
+    test('emergency price adds the surcharge, platform shares the surcharge', () {
+      const r = AuctionRules(emergencySurchargePercent: 30);
+      expect(r.emergencyPrice(18000), 23400);
+      final s = CommissionSplit.emergency(baseFee: 18000, surchargePercent: 30);
+      expect(s.total, 23400);
+      expect(s.platformCommission, 2700);
+      expect(s.providerPayout, 20700);
+    });
+    test('standard commission', () {
+      final s = CommissionSplit.standard(price: 18000, commissionPercent: 10);
+      expect(s.platformCommission, 1800);
+      expect(s.providerPayout, 16200);
+      expect(CommissionSplit.standard(price: 5100, commissionPercent: 0).platformCommission, 0);
+    });
+    test('bad rates are refused', () {
+      expect(const AuctionRules().problem(), isNull);
+      expect(const AuctionRules(demandThreshold: 1).problem(), isNotNull);
+      expect(const AuctionRules(platformSharePercent: 120).problem(), isNotNull);
+      expect(const AuctionRules(emergencyWindowHours: 0).problem(), isNotNull);
+    });
+  });
+
   test('formatSlot', () {
     expect(formatSlot(DateTime(2026, 12, 19, 7, 30)), 'Sat 19 Dec, 7:30 AM');
     expect(formatSlot(DateTime(2026, 12, 27, 12, 5)), 'Sun 27 Dec, 12:05 PM');

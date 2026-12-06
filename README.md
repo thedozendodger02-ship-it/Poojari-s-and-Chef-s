@@ -8,7 +8,8 @@ above the provider's base fee.
 
 ## Run it
 
-Demo mode (sample data, no sign-in):
+Demo mode (sample data, no sign-in). In Account → "Demo: view the app as" you
+can switch between customer, provider, admin and super admin:
 
 ```bash
 flutter pub get
@@ -40,11 +41,35 @@ supabase/tests/run_local.sh   # database rules, needs a local Postgres
 4. Integrations → Cron: make sure `pg_cron` is enabled; the migration schedules
    `close_due_auctions()` every minute (re-run that part of the migration if
    you enable it afterwards).
-5. Make yourself admin after signing in once in the app:
-   `update profiles set role = 'admin' where phone = '+91XXXXXXXXXX';`
-6. Verify new providers from the Table Editor: set `providers.verified = true`.
+5. Make yourself super admin after signing in once in the app (SQL Editor):
+   `update profiles set role = 'super_admin' where phone = '+91XXXXXXXXXX';`
+   From then on, everything is done in the app's Admin tab: approve providers,
+   set their prices, change rates and rules, and make other people admins.
+6. Optional: pass your support number at build time with
+   `--dart-define=SUPPORT_PHONE=+91...` (shown in Account → Help).
 
 Never put the secret (service role) key in the app; only the publishable key.
+
+## Who can do what
+
+| Role | Can |
+|---|---|
+| Customer | Browse, book, bid, post emergency requests, cancel own pending bookings |
+| Provider | Everything a customer can, plus: answer requests, switch emergency availability, accept emergency jobs, edit listing text, upload ID proof |
+| Admin | Approve or suspend providers, see all bookings and earnings |
+| Super admin | Everything, plus: set every provider's price, change all rates and rules, change anyone's role |
+
+Providers state an *expected* fee when registering; the price families pay is
+set by the super admin.
+
+## Emergency bookings
+
+For needs within the emergency window (default 48 hours). The family posts the
+occasion, time, area, guests and an optional maximum budget. Every verified
+provider of that type who has "Available for emergencies" on sees it; the first
+to accept gets it. Price = provider's price + emergency surcharge (default 30%);
+the platform takes its share (default 50%) of the surcharge. Phone numbers are
+exchanged only after acceptance. Requests not taken in time expire.
 
 ## How the rules are enforced
 
@@ -60,8 +85,11 @@ cannot cheat:
 | Rival bidders shown only as "Family in (area)" | `auction_bids` view |
 | Providers cannot verify themselves or change ratings | `guard_provider` trigger |
 | Earnings visible to admins only | `admin_earnings()` |
+| Emergency window, budget check, first-to-accept, surcharge split | `create_emergency()`, `accept_emergency()` |
+| Only the super admin sets prices, rates and roles | `guard_provider`, `guard_profile`, `app_rules` policy |
+| Phone numbers shared only after confirmation | `booking_view`, `emergency_view` |
 
-The numbers live in the `app_rules` table, so you can change them without an app update.
+The numbers live in the `app_rules` table and are edited in Admin → Rates & rules, without an app update.
 
 ## Layout
 
@@ -70,7 +98,7 @@ The numbers live in the `app_rules` table, so you can change them without an app
 | `lib/logic/` | Commission split and bidding rules (same as the database, for instant feedback) |
 | `lib/data/booking_repository.dart` | Repository interface + demo implementation with sample data |
 | `lib/data/supabase_repository.dart` | Live implementation with realtime auction updates |
-| `lib/screens/` | Login, Explore, provider detail / bidding, My bids, Register, Earnings (admins) |
+| `lib/screens/` | Login, Explore, provider detail / bidding, Emergency, Bookings, Work (providers), Admin, Account, Register |
 | `supabase/migrations/` | Database schema, rules and security |
 | `supabase/tests/` | Database rule tests |
 | `test/` | Dart rule tests and a widget test of the bidding flow |
@@ -78,7 +106,6 @@ The numbers live in the `app_rules` table, so you can change them without an app
 ## Not done yet
 
 - Payments (Razorpay Route to split each payment) and the 20% hold deposit.
-- ID proof upload in the Register screen (the storage bucket and its access rules exist).
-- Provider-side screens: incoming requests to accept or decline (`respond_to_request()` exists).
-- Admin screen to verify providers (done in the Supabase dashboard for now).
 - Telugu translation.
+- Push notifications (new emergency request, outbid, request answered).
+- Ratings and reviews after a booking.

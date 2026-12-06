@@ -13,3 +13,6 @@ const kadapaLocalities = [
   'Prakash Nagar', 'NGO Colony', 'Co-operative Colony', 'Shankarapuram',
   'Akkayapalli', 'Chinna Chowk', 'Other',
 ];
+
+/// Shown in Account → Help. Replace with the real support number before launch.
+const supportPhone = String.fromEnvironment('SUPPORT_PHONE', defaultValue: '+91 00000 00000');

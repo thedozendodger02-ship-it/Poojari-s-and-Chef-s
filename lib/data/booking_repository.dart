@@ -4,18 +4,18 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../logic/auction_rules.dart';
+import '../logic/commission.dart';
 import '../models/models.dart';
 
-/// The app talks to this. Today it is backed by sample data in memory;
-/// swap in a Supabase/Firebase implementation with the same methods later.
+/// Everything the app reads and changes. Two implementations: sample data
+/// in memory (demo mode) and Supabase (live). Methods that change something
+/// return an error message to show, or null on success.
 abstract class BookingRepository extends ChangeNotifier {
   AuctionRules get rules;
-  List<ServiceProvider> get providers;
-  List<Auction> get auctions;
-  List<ClosedAuction> get closedAuctions;
-
-  /// Admins see the Earnings tab.
-  bool get isAdmin;
+  Profile? get me;
+  UserRole get role => me?.role ?? UserRole.customer;
+  bool get isAdmin => role.isAdmin;
+  bool get isSuperAdmin => role.isSuperAdmin;
 
   /// True while the first load is running.
   bool get loading => false;
@@ -23,19 +23,60 @@ abstract class BookingRepository extends ChangeNotifier {
   /// Last load error to show, if any.
   String? get loadError => null;
 
+  /// Demo mode lets you switch role to try every screen.
+  bool get isDemo => false;
+  void switchDemoRole(UserRole role) {}
+
   Future<void> refresh() async {}
+  Future<void> signOut() async {}
 
-  Auction? auctionFor(String providerId);
+  // ---- browsing and bidding
+  List<ServiceProvider> get providers;           // verified, bookable
+  List<Auction> get auctions;
+  Auction? auctionFor(String providerId) {
+    for (final a in auctions) {
+      if (a.provider.id == providerId) return a;
+    }
+    return null;
+  }
 
-  /// Returns an error message, or null when the bid was placed.
   Future<String?> placeBid(String auctionId, int amount);
 
-  /// Returns an error message, or null when registered.
-  Future<String?> registerProvider(ServiceProvider p);
-
-  /// Ask for a provider at a time. Returns a message for the user. When
-  /// enough families ask for the same slot it turns into an auction.
+  /// Returns a message for the user. With enough requests for one slot it
+  /// turns into an auction.
   Future<String> requestBooking(String providerId, DateTime when);
+
+  // ---- the family's bookings
+  List<BookingRequest> get myBookings;
+  Future<String?> cancelBooking(String requestId);
+
+  // ---- emergency
+  /// Providers available for emergencies right now: type -> (count, lowest price).
+  Map<ProviderType, ({int ready, int fromPrice})> get emergencyReady;
+  List<EmergencyRequest> get myEmergencies;
+  Future<String?> createEmergency(EmergencyDraft draft);
+  Future<String?> cancelEmergency(String id);
+
+  // ---- provider side
+  ServiceProvider? get myListing;
+  List<BookingRequest> get incomingRequests;
+  List<EmergencyRequest> get openEmergencies;     // ones I could accept
+  List<EmergencyRequest> get myEmergencyJobs;     // ones I accepted
+  Future<String?> registerProvider(ServiceProvider p);
+  Future<String?> respondToRequest(String requestId, bool accept);
+  Future<String?> setEmergencyAvailable(bool on);
+  Future<String?> acceptEmergency(String id);
+  Future<String?> uploadIdProof(Uint8List bytes, String fileName);
+
+  // ---- admin and super admin
+  List<ServiceProvider> get allProviders;         // includes unverified
+  List<Profile> get users;
+  List<EarningEntry> get earnings;
+  Future<String?> setVerified(String providerId, bool verified);
+  Future<String?> setBaseFee(String providerId, int fee);        // super admin
+  Future<String?> updateRules(AuctionRules rules);               // super admin
+  Future<String?> setRole(String userId, UserRole role);         // super admin
+  Future<String?> idProofLink(String providerId);
 }
 
 class MockBookingRepository extends BookingRepository {
@@ -50,76 +91,128 @@ class MockBookingRepository extends BookingRepository {
   final DateTime Function() _now;
   final _rand = Random();
   Timer? _rivalTimer;
+  var _seq = 100;
+  String _id() => 'x${_seq++}';
 
   @override
-  final AuctionRules rules = const AuctionRules();
+  bool get isDemo => true;
   @override
-  final List<ServiceProvider> providers = [];
+  AuctionRules rules = const AuctionRules();
+
+  // Demo people
+  static const _customer = Profile(id: 'u1', name: 'Lakshmi Devi', phone: '+91 98480 12345', locality: 'Ravindra Nagar');
+  static const _providerUser = Profile(id: 'p1', name: 'Raghavendra Sharma', phone: '+91 90000 11111',
+      locality: 'Nagarajupet', role: UserRole.provider);
+  static const _admin = Profile(id: 'u9', name: 'Platform staff', phone: '+91 90000 99999', role: UserRole.admin);
+  static const _super = Profile(id: 'u0', name: 'Owner', phone: '+91 90000 00000', role: UserRole.superAdmin);
+  Profile _me = _customer;
+  @override
+  Profile get me => _me;
+
+  @override
+  void switchDemoRole(UserRole role) {
+    _me = switch (role) {
+      UserRole.customer => _customer,
+      UserRole.provider => _providerUser,
+      UserRole.admin => _admin,
+      UserRole.superAdmin => _super,
+    };
+    notifyListeners();
+  }
+
+  @override
+  List<Profile> users = [];
+  @override
+  List<ServiceProvider> allProviders = [];
+  @override
+  List<ServiceProvider> get providers => allProviders.where((p) => p.verified).toList();
   @override
   final List<Auction> auctions = [];
-  @override
-  final List<ClosedAuction> closedAuctions = const [
-    ClosedAuction(providerName: 'Pt. Raghavendra Sharma', baseFee: 5100, winningBid: 8350),
-    ClosedAuction(providerName: 'Chef Lakshmi Narayanan', baseFee: 18000, winningBid: 24000),
-    ClosedAuction(providerName: 'Acharya Mohan Joshi', baseFee: 11000, winningBid: 12750),
-    ClosedAuction(providerName: 'Chef Arjun Rao', baseFee: 25000, winningBid: 31500),
-  ];
+  final List<BookingRequest> _bookings = [];
+  final List<EmergencyRequest> _emergencies = [];
+  final Map<String, String> _emergencyOwner = {};   // request id -> user id
   final List<({String providerId, DateTime when})> bookingRequests = [];
+  final List<EarningEntry> _pastEarnings = [];
 
-  static const _rivals = [
-    'Family in Ravindra Nagar',
-    'Family in Nagarajupet',
-    'Family in Maruthi Nagar',
-    'Family in Yerramukkapalli',
-  ];
+  static const _rivals = ['Family in Ravindra Nagar', 'Family in Nagarajupet', 'Family in Maruthi Nagar', 'Family in Yerramukkapalli'];
 
   void _seed() {
-    ServiceProvider p(String id, ProviderType t, String n, String sp, String lang,
-            int base, double r, int bk) =>
+    ServiceProvider p(String id, ProviderType t, String n, String sp, String lang, int base, double? r, int bk,
+            {bool verified = true, bool emergency = false, int? expected}) =>
         ServiceProvider(
-          id: id, type: t, name: n, specialities: sp, languages: lang,
-          city: 'Kadapa', baseFee: base, rating: r, completedBookings: bk,
-          availableDays: const {'Sat', 'Sun'}, verified: true,
+          id: id, type: t, name: n, specialities: sp, languages: lang, city: 'Kadapa',
+          baseFee: base, expectedFee: expected ?? base, rating: r, completedBookings: bk,
+          availableDays: const {'Sat', 'Sun'}, verified: verified, emergencyAvailable: emergency,
+          idProofPath: verified ? 'id-proofs/$id/aadhaar.jpg' : 'id-proofs/$id/pan.pdf',
         );
-    providers.addAll([
-      p('p1', ProviderType.poojari, 'Pt. Raghavendra Sharma', 'Vedic homam, Satyanarayan vratam', 'Telugu, Sanskrit', 5100, 4.9, 312),
-      p('p2', ProviderType.poojari, 'Pt. Venkatesh Iyer', 'Griha pravesh, Ganapati homam', 'Telugu, Tamil, Sanskrit', 3500, 4.7, 188),
+    allProviders.addAll([
+      p('p1', ProviderType.poojari, 'Pt. Raghavendra Sharma', 'Vedic homam, Satyanarayan vratam', 'Telugu, Sanskrit', 5100, 4.9, 312, emergency: true),
+      p('p2', ProviderType.poojari, 'Pt. Venkatesh Iyer', 'Griha pravesh, Ganapati homam', 'Telugu, Tamil, Sanskrit', 3500, 4.7, 188, emergency: true),
       p('p3', ProviderType.poojari, 'Acharya Mohan Joshi', 'Weddings, upanayanam', 'Telugu, Sanskrit', 11000, 4.8, 241),
-      p('c1', ProviderType.chef, 'Chef Lakshmi Narayanan', 'Satvik South Indian, banana-leaf meals', 'Per 50 guests', 18000, 4.9, 156),
+      p('c1', ProviderType.chef, 'Chef Lakshmi Narayanan', 'Satvik South Indian, banana-leaf meals', 'Per 50 guests', 18000, 4.9, 156, emergency: true),
       p('c2', ProviderType.chef, 'Chef Arjun Rao', 'Andhra wedding feasts, pulihora, bobbatlu', 'Per 50 guests', 25000, 4.6, 97),
       p('c3', ProviderType.chef, 'Chef Ramana Reddy', 'Rayalaseema meals, ragi sangati', 'Per 50 guests', 15000, 4.8, 130),
+      p('p4', ProviderType.poojari, 'Pt. Srinivasa Charyulu', 'Vratams, nakshatra shanti', 'Telugu, Sanskrit', 4500, null, 0, verified: false, expected: 4500),
+      p('c4', ProviderType.chef, 'Chef Padmavathi', 'Tiffins and small functions', 'Per 50 guests', 12000, null, 0, verified: false, expected: 12000),
     ]);
+    users = [_customer, _providerUser, _admin, _super,
+      const Profile(id: 'u2', name: 'Ramesh Kumar', phone: '+91 98665 22222', locality: 'Maruthi Nagar'),
+      const Profile(id: 'u3', name: 'Sujatha', phone: '+91 94400 33333', locality: 'Prakash Nagar')];
+
     final now = _now();
-    Auction a(String id, String pid, String slot, int requests, int top, int mins) {
-      final prov = providers.firstWhere((x) => x.id == pid);
-      return Auction(
-        id: id, provider: prov, slotLabel: slot, requestCount: requests,
-        closesAt: now.add(Duration(minutes: mins)),
-        bids: [
-          for (var i = 0; i < 3; i++)
-            Bid(bidder: _rivals[i], amount: top - 500 * i,
-                placedAt: now.subtract(Duration(minutes: 10 * (i + 1)))),
-        ],
-      );
-    }
+    Auction a(String id, String pid, String slot, int requests, int top, int mins) => Auction(
+          id: id, provider: allProviders.firstWhere((x) => x.id == pid), slotLabel: slot,
+          requestCount: requests, closesAt: now.add(Duration(minutes: mins)),
+          bids: [
+            for (var i = 0; i < 3; i++)
+              Bid(bidder: _rivals[i], amount: top - 500 * i, placedAt: now.subtract(Duration(minutes: 10 * (i + 1)))),
+          ],
+        );
     auctions.addAll([
-      a('a1', 'p1', 'Sat 19 Dec, 7:30 AM muhurat', 7, 7600, 38),
-      a('a2', 'p3', 'Sun 27 Dec, 10:15 AM muhurat', 4, 13500, 52),
+      a('a1', 'p1', 'Sat 19 Dec, 7:30 AM muhurtham', 7, 7600, 38),
+      a('a2', 'p3', 'Sun 27 Dec, 10:15 AM muhurtham', 4, 13500, 52),
       a('a3', 'c1', 'Sat 19 Dec, lunch for 80 guests', 5, 22500, 59),
     ]);
-  }
 
-  @override
-  Auction? auctionFor(String providerId) {
-    for (final a in auctions) {
-      if (a.provider.id == providerId && rules.isHighDemand(a.requestCount)) return a;
+    DateTime day(int d, int h) => DateTime(now.year, now.month, now.day + d, h);
+    BookingRequest b(String id, String pid, Profile c, DateTime slot, BookingStatus st) {
+      final pr = allProviders.firstWhere((x) => x.id == pid);
+      final booked = st.isBooked;
+      return BookingRequest(
+        id: id, providerId: pid, providerName: pr.name, providerType: pr.type,
+        customerName: c.name, customerLocality: c.locality, slot: slot, status: st, price: pr.baseFee,
+        providerPhone: booked ? '+91 90000 11111' : null, customerPhone: booked ? c.phone : null,
+        providerPayout: booked ? pr.baseFee : null, iAmCustomer: c.id == _customer.id,
+      );
     }
-    return null;
+    _bookings.addAll([
+      b('r1', 'p2', _customer, day(9, 9), BookingStatus.confirmed),
+      b('r2', 'c3', _customer, day(21, 12), BookingStatus.pending),
+      b('r3', 'p1', users[4], day(5, 8), BookingStatus.pending),
+      b('r4', 'p1', users[5], day(12, 18), BookingStatus.confirmed),
+    ]);
+
+    _emergencyOwner.addAll({'e1': 'u2', 'e2': 'u3'});
+    _emergencies.addAll([
+      EmergencyRequest(
+        id: 'e1', type: ProviderType.poojari, occasion: 'Shanti puja after a death in the family',
+        neededAt: now.add(const Duration(hours: 5)), locality: 'Maruthi Nagar', status: EmergencyStatus.open,
+        customerName: 'Ramesh Kumar', notes: 'Telugu-speaking poojari please', iAmCustomer: false),
+      EmergencyRequest(
+        id: 'e2', type: ProviderType.chef, occasion: 'Caterer cancelled for engagement lunch',
+        neededAt: now.add(const Duration(hours: 20)), locality: 'Prakash Nagar', status: EmergencyStatus.open,
+        customerName: 'Sujatha', guests: 120, maxBudget: 30000, iAmCustomer: false),
+    ]);
+
+    _pastEarnings.addAll(const [
+      EarningEntry(source: EarningSource.auction, providerName: 'Pt. Raghavendra Sharma', baseFee: 5100, total: 8350, platformCommission: 1625, providerPayout: 6725),
+      EarningEntry(source: EarningSource.auction, providerName: 'Chef Lakshmi Narayanan', baseFee: 18000, total: 24000, platformCommission: 3000, providerPayout: 21000),
+      EarningEntry(source: EarningSource.emergency, providerName: 'Pt. Venkatesh Iyer', baseFee: 3500, total: 4550, platformCommission: 525, providerPayout: 4025),
+      EarningEntry(source: EarningSource.auction, providerName: 'Chef Arjun Rao', baseFee: 25000, total: 31500, platformCommission: 3250, providerPayout: 28250),
+    ]);
   }
 
-  @override
-  final bool isAdmin = true; // demo: show the Earnings tab
-
+  // ---------------------------------------------------------------- bidding
   @override
   Future<String?> placeBid(String auctionId, int amount) async {
     final a = auctions.firstWhere((x) => x.id == auctionId);
@@ -129,7 +222,6 @@ class MockBookingRepository extends BookingRepository {
     a.closesAt = rules.closeTimeAfterBid(a, now);
     a.bids.insert(0, Bid(bidder: Bid.me, amount: amount, placedAt: now));
     notifyListeners();
-    // A rival sometimes answers, so the demo feels live.
     if (_rivalTimer != null) {
       Timer(Duration(seconds: 6 + _rand.nextInt(5)), () {
         if (a.iAmWinning && _rand.nextDouble() < 0.6) _outbid(a);
@@ -155,19 +247,242 @@ class MockBookingRepository extends BookingRepository {
   }
 
   @override
+  Future<String> requestBooking(String providerId, DateTime when) async {
+    final p = allProviders.firstWhere((x) => x.id == providerId);
+    bookingRequests.add((providerId: providerId, when: when));
+    _bookings.insert(0, BookingRequest(
+      id: _id(), providerId: p.id, providerName: p.name, providerType: p.type, customerName: me.name,
+      customerLocality: me.locality, slot: when, status: BookingStatus.pending, price: p.baseFee));
+    notifyListeners();
+    return 'Request sent. The provider confirms within 2 hours; you pay '
+        '${rules.holdDepositPercent}% to hold the slot.';
+  }
+
+  // ---------------------------------------------------------------- family
+  @override
+  List<BookingRequest> get myBookings => _bookings.where((b) => b.iAmCustomer).toList();
+
+  @override
+  Future<String?> cancelBooking(String requestId) async {
+    final b = _bookings.firstWhere((x) => x.id == requestId);
+    if (b.status != BookingStatus.pending && b.status != BookingStatus.confirmed) {
+      return 'This booking cannot be cancelled here.';
+    }
+    b.status = BookingStatus.cancelled;
+    notifyListeners();
+    return null;
+  }
+
+  // ---------------------------------------------------------------- emergency
+  @override
+  Map<ProviderType, ({int ready, int fromPrice})> get emergencyReady {
+    final out = <ProviderType, ({int ready, int fromPrice})>{};
+    for (final t in ProviderType.values) {
+      final ready = providers.where((p) => p.type == t && p.emergencyAvailable).toList();
+      if (ready.isEmpty) continue;
+      out[t] = (ready: ready.length, fromPrice: ready.map((p) => rules.emergencyPrice(p.baseFee)).reduce(min));
+    }
+    return out;
+  }
+
+  @override
+  List<EmergencyRequest> get myEmergencies => _emergencies.where((e) => _emergencyOwner[e.id] == me.id).toList();
+
+  @override
+  Future<String?> createEmergency(EmergencyDraft d) async {
+    final now = _now();
+    if (!d.neededAt.isAfter(now)) return 'Pick a time in the future.';
+    if (d.neededAt.isAfter(now.add(Duration(hours: rules.emergencyWindowHours)))) {
+      return 'Emergency requests are for the next ${rules.emergencyWindowHours} hours. For later dates, book normally.';
+    }
+    if (myEmergencies.where((e) => e.status == EmergencyStatus.open).length >= 3) {
+      return 'You already have 3 open emergency requests.';
+    }
+    final e = EmergencyRequest(
+      id: _id(), type: d.type, occasion: d.occasion, neededAt: d.neededAt, locality: d.locality,
+      status: EmergencyStatus.open, customerName: me.name, guests: d.guests, maxBudget: d.maxBudget, notes: d.notes);
+    _emergencies.insert(0, e);
+    _emergencyOwner[e.id] = me.id;
+    notifyListeners();
+    // Demo: an available provider accepts after a few seconds.
+    if (_rivalTimer != null) {
+      Timer(const Duration(seconds: 8), () {
+        final cands = providers.where((p) => p.type == d.type && p.emergencyAvailable && p.id != 'p1'
+            && (d.maxBudget == null || rules.emergencyPrice(p.baseFee) <= d.maxBudget!));
+        if (e.status != EmergencyStatus.open || cands.isEmpty) return;
+        _accept(e, cands.first);
+      });
+    }
+    return null;
+  }
+
+  void _accept(EmergencyRequest e, ServiceProvider p) {
+    final s = CommissionSplit.emergency(baseFee: p.baseFee, surchargePercent: rules.emergencySurchargePercent,
+        platformShare: rules.platformSharePercent / 100);
+    e
+      ..status = EmergencyStatus.accepted
+      ..providerName = p.name
+      ..providerPhone = '+91 90000 22222'
+      ..customerPhone = users.where((u) => u.id == _emergencyOwner[e.id]).firstOrNull?.phone
+      ..price = s.total
+      ..providerPayout = s.providerPayout;
+    _pastEarnings.insert(0, EarningEntry(source: EarningSource.emergency, providerName: p.name, baseFee: p.baseFee,
+        total: s.total, platformCommission: s.platformCommission, providerPayout: s.providerPayout));
+    notifyListeners();
+  }
+
+  @override
+  Future<String?> cancelEmergency(String id) async {
+    final e = _emergencies.firstWhere((x) => x.id == id);
+    if (e.status != EmergencyStatus.open) return 'Only open requests can be cancelled here. Call support for accepted ones.';
+    e.status = EmergencyStatus.cancelled;
+    notifyListeners();
+    return null;
+  }
+
+  // ---------------------------------------------------------------- provider
+  @override
+  ServiceProvider? get myListing {
+    for (final p in allProviders) {
+      if (p.id == me.id) return p;
+    }
+    return null;
+  }
+
+  @override
+  List<BookingRequest> get incomingRequests => _bookings.where((b) => b.providerId == me.id).toList();
+
+  @override
+  List<EmergencyRequest> get openEmergencies {
+    final l = myListing;
+    if (l == null || !l.verified || !l.emergencyAvailable) return [];
+    return _emergencies
+        .where((e) => e.status == EmergencyStatus.open && e.type == l.type && _emergencyOwner[e.id] != me.id)
+        .toList();
+  }
+
+  @override
+  List<EmergencyRequest> get myEmergencyJobs =>
+      _emergencies.where((e) => e.status == EmergencyStatus.accepted && e.providerName == myListing?.name).toList();
+
+  @override
   Future<String?> registerProvider(ServiceProvider p) async {
-    providers.add(p);
+    final listing = ServiceProvider(
+      id: me.id, type: p.type, name: p.name, specialities: p.specialities,
+      languages: p.languages, city: p.city, baseFee: myListing?.baseFee ?? p.expectedFee ?? p.baseFee,
+      expectedFee: p.expectedFee ?? p.baseFee,
+      availableDays: p.availableDays, idProofPath: p.idProofPath ?? _pendingIdProof ?? myListing?.idProofPath,
+      verified: myListing?.verified ?? false, emergencyAvailable: myListing?.emergencyAvailable ?? false);
+    allProviders.removeWhere((x) => x.id == listing.id);
+    allProviders.add(listing);
+    notifyListeners();
+    return null;
+  }
+
+  void _replace(ServiceProvider p) {
+    final i = allProviders.indexWhere((x) => x.id == p.id);
+    allProviders[i] = p;
+    for (var k = 0; k < auctions.length; k++) {
+      if (auctions[k].provider.id == p.id) {
+        final a = auctions[k];
+        auctions[k] = Auction(id: a.id, provider: p, slotLabel: a.slotLabel, requestCount: a.requestCount,
+            closesAt: a.closesAt, canBid: a.canBid, bids: a.bids);
+      }
+    }
+    notifyListeners();
+  }
+
+  @override
+  Future<String?> respondToRequest(String requestId, bool accept) async {
+    final b = _bookings.firstWhere((x) => x.id == requestId);
+    if (b.status != BookingStatus.pending) return 'Request not found or already answered.';
+    b.status = accept ? BookingStatus.confirmed : BookingStatus.declined;
+    if (accept) {
+      final s = CommissionSplit.standard(price: b.price, commissionPercent: rules.standardCommissionPercent);
+      b.providerPayout = s.providerPayout;
+      if (s.platformCommission > 0) {
+        _pastEarnings.insert(0, EarningEntry(source: EarningSource.standard, providerName: b.providerName,
+            baseFee: b.price, total: b.price, platformCommission: s.platformCommission, providerPayout: s.providerPayout));
+      }
+    }
     notifyListeners();
     return null;
   }
 
   @override
-  Future<String> requestBooking(String providerId, DateTime when) async {
-    bookingRequests.add((providerId: providerId, when: when));
-    notifyListeners();
-    return 'Request sent. The provider confirms within 2 hours; you pay '
-        '${rules.holdDepositPercent}% to hold the slot.';
+  Future<String?> setEmergencyAvailable(bool on) async {
+    final l = myListing;
+    if (l == null) return 'Register as a provider first.';
+    _replace(l.copyWith(emergencyAvailable: on));
+    return null;
   }
+
+  @override
+  Future<String?> acceptEmergency(String id) async {
+    final l = myListing;
+    final e = _emergencies.firstWhere((x) => x.id == id);
+    if (l == null || !l.verified) return 'Only verified providers can accept.';
+    if (!l.emergencyAvailable) return 'Turn on emergency availability first.';
+    if (e.status != EmergencyStatus.open) return 'This request has already been taken or has expired.';
+    final price = rules.emergencyPrice(l.baseFee);
+    if (e.maxBudget != null && price > e.maxBudget!) {
+      return 'Your emergency price ${formatInr(price)} is above this family\'s budget of ${formatInr(e.maxBudget!)}.';
+    }
+    _accept(e, l);
+    return null;
+  }
+
+  String? _pendingIdProof;
+
+  @override
+  Future<String?> uploadIdProof(Uint8List bytes, String fileName) async {
+    _pendingIdProof = 'id-proofs/${me.id}/$fileName';
+    final l = myListing;
+    if (l != null) _replace(l.copyWith(idProofPath: _pendingIdProof));
+    return null;
+  }
+
+  // ---------------------------------------------------------------- admin
+  @override
+  List<EarningEntry> get earnings => isAdmin ? _pastEarnings : const [];
+
+  @override
+  Future<String?> setVerified(String providerId, bool verified) async {
+    if (!isAdmin) return 'Admins only.';
+    _replace(allProviders.firstWhere((x) => x.id == providerId).copyWith(verified: verified));
+    return null;
+  }
+
+  @override
+  Future<String?> setBaseFee(String providerId, int fee) async {
+    if (!isSuperAdmin) return 'Only the super admin can set prices.';
+    if (fee <= 0) return 'Enter a price above ₹0.';
+    _replace(allProviders.firstWhere((x) => x.id == providerId).copyWith(baseFee: fee));
+    return null;
+  }
+
+  @override
+  Future<String?> updateRules(AuctionRules r) async {
+    if (!isSuperAdmin) return 'Only the super admin can change rates.';
+    final problem = r.problem();
+    if (problem != null) return problem;
+    rules = r;
+    notifyListeners();
+    return null;
+  }
+
+  @override
+  Future<String?> setRole(String userId, UserRole role) async {
+    if (!isSuperAdmin) return 'Only the super admin can change roles.';
+    if (userId == me.id) return 'You cannot change your own role.';
+    final i = users.indexWhere((u) => u.id == userId);
+    users[i] = users[i].copyWith(role: role);
+    notifyListeners();
+    return null;
+  }
+
+  @override
+  Future<String?> idProofLink(String providerId) async => null;
 
   @override
   void dispose() {
