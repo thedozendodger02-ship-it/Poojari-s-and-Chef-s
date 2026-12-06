@@ -1,4 +1,4 @@
-package com.sevabookings.seva_bookings
+package com.shubhakaryam.app
 
 import io.flutter.embedding.android.FlutterActivity
 

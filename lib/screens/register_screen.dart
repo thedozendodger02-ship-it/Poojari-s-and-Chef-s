@@ -59,9 +59,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: SevaColors.leafLight, borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(color: AppColors.leafLight, borderRadius: BorderRadius.circular(14)),
           child: Text('$_done is submitted for verification. Profiles go live after an ID and reference check, '
-              'usually within 48 hours.', style: const TextStyle(color: SevaColors.leaf, fontWeight: FontWeight.w600)),
+              'usually within 48 hours.', style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w600)),
         ),
         const SizedBox(height: 12),
         FilledButton(onPressed: () {

@@ -53,7 +53,7 @@ class EarningsScreen extends StatelessWidget {
           subtitle: Text('Base ${formatInr(splits[i].baseFee)} · won at ${formatInr(splits[i].total)} · '
               'provider gets ${formatInr(splits[i].providerPayout)}'),
           trailing: Text('+${formatInr(splits[i].platformCommission)}',
-              style: const TextStyle(color: SevaColors.leaf, fontWeight: FontWeight.w700)),
+              style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w700)),
         ),
       const SizedBox(height: 8),
       Text('Sample data.', style: t.bodySmall),

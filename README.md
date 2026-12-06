@@ -1,4 +1,6 @@
-# Seva Bookings (Flutter)
+# Shubhakaryam – Book Pujari & Chefs
+
+Flutter app (Android first), launching in Kadapa.
 
 Mobile app for booking poojaris and chefs. When a provider is in high demand
 for a date, the slot is auctioned; the platform keeps 50% of the amount bid

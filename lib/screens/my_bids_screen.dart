@@ -23,7 +23,7 @@ class MyBidsScreen extends StatelessWidget {
           auction: a,
           chip: HighDemandChip(
             label: a.iAmWinning ? 'Winning · ${a.slotLabel}' : 'Outbid · ${a.slotLabel}',
-            color: a.iAmWinning ? SevaColors.leaf : SevaColors.kumkum,
+            color: a.iAmWinning ? AppColors.leaf : AppColors.kumkum,
           ),
           onTap: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => ProviderDetailScreen(providerId: a.provider.id))),

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-class SevaColors {
+class AppColors {
   static const maroon = Color(0xFF6D0F1F);
   static const kumkum = Color(0xFFB3122E);
   static const saffron = Color(0xFFFF9F1C);
@@ -13,11 +13,11 @@ class SevaColors {
 
 ThemeData buildTheme(Brightness b) {
   final scheme = ColorScheme.fromSeed(
-    seedColor: SevaColors.kumkum,
+    seedColor: AppColors.kumkum,
     brightness: b,
-    primary: b == Brightness.light ? SevaColors.kumkum : const Color(0xFFFF6B7F),
-    secondary: SevaColors.saffron,
-    surface: b == Brightness.light ? SevaColors.cream : const Color(0xFF211012),
+    primary: b == Brightness.light ? AppColors.kumkum : const Color(0xFFFF6B7F),
+    secondary: AppColors.saffron,
+    surface: b == Brightness.light ? AppColors.cream : const Color(0xFF211012),
   );
   return ThemeData(
     colorScheme: scheme,

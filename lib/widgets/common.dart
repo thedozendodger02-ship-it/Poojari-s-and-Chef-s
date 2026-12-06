@@ -11,7 +11,7 @@ class ProviderAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = SevaColors.avatars[provider.id.hashCode.abs() % SevaColors.avatars.length];
+    final color = AppColors.avatars[provider.id.hashCode.abs() % AppColors.avatars.length];
     return CircleAvatar(
       radius: radius,
       backgroundColor: color,
@@ -31,7 +31,7 @@ class HighDemandChip extends StatelessWidget {
         margin: const EdgeInsets.only(top: 4),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-            color: color ?? SevaColors.kumkum, borderRadius: BorderRadius.circular(99)),
+            color: color ?? AppColors.kumkum, borderRadius: BorderRadius.circular(99)),
         child: Text(label,
             style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
       );

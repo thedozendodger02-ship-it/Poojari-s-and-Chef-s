@@ -62,7 +62,7 @@ class _DirectBookingState extends State<_DirectBooking> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: SevaColors.saffronLight, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: AppColors.saffronLight, borderRadius: BorderRadius.circular(16)),
         child: DefaultTextStyle.merge(
           style: const TextStyle(color: Colors.black87),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -94,11 +94,11 @@ class _DirectBookingState extends State<_DirectBooking> {
         Container(
           margin: const EdgeInsets.only(top: 12),
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: SevaColors.leafLight, borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(color: AppColors.leafLight, borderRadius: BorderRadius.circular(14)),
           child: Text(
               'Request sent. The provider confirms within 2 hours; you pay '
               '${formatInr(repo.rules.holdDeposit(p.baseFee))} (${repo.rules.holdDepositPercent}%) to hold the slot.',
-              style: const TextStyle(color: SevaColors.leaf, fontWeight: FontWeight.w600)),
+              style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w600)),
         ),
     ]);
   }
@@ -155,7 +155,7 @@ class _AuctionPanelState extends State<_AuctionPanel> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: SevaColors.saffronLight, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: AppColors.saffronLight, borderRadius: BorderRadius.circular(16)),
         child: DefaultTextStyle.merge(
           style: dark,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -176,14 +176,14 @@ class _AuctionPanelState extends State<_AuctionPanel> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                  color: mine ? SevaColors.leafLight : SevaColors.kumkum.withValues(alpha: .1),
+                  color: mine ? AppColors.leafLight : AppColors.kumkum.withValues(alpha: .1),
                   borderRadius: BorderRadius.circular(10)),
               child: Text(
                 closed ? 'Bidding closed'
                     : mine ? 'You are the top bidder'
                     : a.iHaveBid ? 'You were outbid. Raise to stay in'
                     : 'Minimum next bid ${formatInr(minNext)}',
-                style: TextStyle(fontWeight: FontWeight.w600, color: mine ? SevaColors.leaf : SevaColors.kumkum),
+                style: TextStyle(fontWeight: FontWeight.w600, color: mine ? AppColors.leaf : AppColors.kumkum),
               ),
             ),
           ]),
@@ -246,9 +246,9 @@ class _AuctionPanelState extends State<_AuctionPanel> {
           contentPadding: EdgeInsets.zero,
           dense: true,
           title: Text(b.bidder, style: TextStyle(
-              color: b.isMine ? SevaColors.leaf : null, fontWeight: b.isMine ? FontWeight.w700 : null)),
+              color: b.isMine ? AppColors.leaf : null, fontWeight: b.isMine ? FontWeight.w700 : null)),
           trailing: Text(formatInr(b.amount), style: TextStyle(
-              color: b.isMine ? SevaColors.leaf : null, fontWeight: FontWeight.w600)),
+              color: b.isMine ? AppColors.leaf : null, fontWeight: FontWeight.w600)),
         ),
     ]);
   }

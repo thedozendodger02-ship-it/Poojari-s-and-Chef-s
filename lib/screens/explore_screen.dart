@@ -19,7 +19,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final repo = RepoScope.of(context);
     final list = repo.providers.where((p) => _filter == null || p.type == _filter).toList();
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: [
-      Text('Book for your ceremony',
+      Text('Shubhakaryam', style: TextStyle(
+          color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800, fontSize: 15)),
+      Text('Book Pujari & Chefs',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
       Text('Kadapa', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       const SizedBox(height: 12),

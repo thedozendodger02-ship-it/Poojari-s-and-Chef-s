@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:seva_bookings/data/booking_repository.dart';
-import 'package:seva_bookings/main.dart';
+import 'package:shubhakaryam/data/booking_repository.dart';
+import 'package:shubhakaryam/main.dart';
 
 void main() {
   testWidgets('browse, open an auction and place a bid', (tester) async {
     final repo = MockBookingRepository(simulateRivals: false);
-    await tester.pumpWidget(SevaApp(repository: repo));
+    await tester.pumpWidget(ShubhakaryamApp(repository: repo));
     expect(find.text('Pt. Raghavendra Sharma'), findsOneWidget);
     await tester.tap(find.text('Pt. Raghavendra Sharma'));
     await tester.pumpAndSettle(const Duration(milliseconds: 500));

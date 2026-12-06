@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:seva_bookings/data/booking_repository.dart';
-import 'package:seva_bookings/logic/auction_rules.dart';
-import 'package:seva_bookings/logic/commission.dart';
+import 'package:shubhakaryam/data/booking_repository.dart';
+import 'package:shubhakaryam/logic/auction_rules.dart';
+import 'package:shubhakaryam/logic/commission.dart';
 
 void main() {
   group('CommissionSplit', () {

@@ -4,17 +4,17 @@ import 'data/booking_repository.dart';
 import 'screens/home_shell.dart';
 import 'theme.dart';
 
-void main() => runApp(SevaApp(repository: MockBookingRepository()));
+void main() => runApp(ShubhakaryamApp(repository: MockBookingRepository()));
 
-class SevaApp extends StatelessWidget {
-  const SevaApp({super.key, required this.repository});
+class ShubhakaryamApp extends StatelessWidget {
+  const ShubhakaryamApp({super.key, required this.repository});
   final BookingRepository repository;
 
   @override
   Widget build(BuildContext context) => RepoScope(
         notifier: repository,
         child: MaterialApp(
-          title: 'Seva Bookings',
+          title: 'Shubhakaryam',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(Brightness.light),
           darkTheme: buildTheme(Brightness.dark),
