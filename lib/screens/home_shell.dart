@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../main.dart';
 import 'account_screen.dart';
 import 'admin_screen.dart';
@@ -22,26 +23,27 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final repo = RepoScope.of(context);
+    final l = context.l;
     final emergencyBadge = repo.openEmergencies.length;
     final workBadge = repo.incomingRequests.where((b) => b.status.name == 'pending').length + emergencyBadge;
     final tabs = <(String, Widget, NavigationDestination)>[
       ('explore', const ExploreScreen(),
-          const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Explore')),
+          NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: l.tabExplore)),
       ('emergency', const EmergencyScreen(),
-          const NavigationDestination(icon: Icon(Icons.bolt_outlined), selectedIcon: Icon(Icons.bolt), label: 'Emergency')),
+          NavigationDestination(icon: const Icon(Icons.bolt_outlined), selectedIcon: const Icon(Icons.bolt), label: l.tabEmergency)),
       ('bookings', const BookingsScreen(),
-          const NavigationDestination(icon: Icon(Icons.event_note_outlined), selectedIcon: Icon(Icons.event_note), label: 'Bookings')),
+          NavigationDestination(icon: const Icon(Icons.event_note_outlined), selectedIcon: const Icon(Icons.event_note), label: l.tabBookings)),
       if (repo.myListing != null)
         ('work', const WorkScreen(),
             NavigationDestination(
                 icon: Badge(isLabelVisible: workBadge > 0, label: Text('$workBadge'), child: const Icon(Icons.work_outline)),
-                selectedIcon: const Icon(Icons.work), label: 'Work')),
+                selectedIcon: const Icon(Icons.work), label: l.tabWork)),
       if (repo.isAdmin)
         ('admin', const AdminScreen(),
-            const NavigationDestination(icon: Icon(Icons.admin_panel_settings_outlined),
-                selectedIcon: Icon(Icons.admin_panel_settings), label: 'Admin')),
+            NavigationDestination(icon: const Icon(Icons.admin_panel_settings_outlined),
+                selectedIcon: const Icon(Icons.admin_panel_settings), label: l.tabAdmin)),
       ('account', const AccountScreen(),
-          const NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Account')),
+          NavigationDestination(icon: const Icon(Icons.person_outline), selectedIcon: const Icon(Icons.person), label: l.tabAccount)),
     ];
     var index = tabs.indexWhere((t) => t.$1 == _tab);
     if (index < 0) index = 0;
@@ -53,8 +55,8 @@ class _HomeShellState extends State<HomeShell> {
             : Column(children: [
                 if (repo.loadError != null)
                   MaterialBanner(
-                    content: Text(repo.loadError!),
-                    actions: [TextButton(onPressed: repo.refresh, child: const Text('Retry'))],
+                    content: Text(l.loadError),
+                    actions: [TextButton(onPressed: repo.refresh, child: Text(l.retry))],
                   ),
                 Expanded(
                   child: RefreshIndicator(

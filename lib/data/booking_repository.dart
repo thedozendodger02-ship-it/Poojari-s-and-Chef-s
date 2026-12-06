@@ -68,6 +68,14 @@ abstract class BookingRepository extends ChangeNotifier {
   Future<String?> acceptEmergency(String id);
   Future<String?> uploadIdProof(Uint8List bytes, String fileName);
 
+  /// Face photo shown to families. On an approved listing a new photo
+  /// sends it back for review.
+  Future<String?> uploadPhoto(Uint8List bytes, String fileName);
+
+  /// Photo picked before the listing exists (shown in the form).
+  Uint8List? get pendingPhoto;
+  bool get hasPendingIdProof;
+
   // ---- admin and super admin
   List<ServiceProvider> get allProviders;         // includes unverified
   List<Profile> get users;
@@ -144,6 +152,7 @@ class MockBookingRepository extends BookingRepository {
           baseFee: base, expectedFee: expected ?? base, rating: r, completedBookings: bk,
           availableDays: const {'Sat', 'Sun'}, verified: verified, emergencyAvailable: emergency,
           idProofPath: verified ? 'id-proofs/$id/aadhaar.jpg' : 'id-proofs/$id/pan.pdf',
+          photoUrl: 'asset:assets/demo/$id.png',
         );
     allProviders.addAll([
       p('p1', ProviderType.poojari, 'Pt. Raghavendra Sharma', 'Vedic homam, Satyanarayan vratam', 'Telugu, Sanskrit', 5100, 4.9, 312, emergency: true),
@@ -160,21 +169,21 @@ class MockBookingRepository extends BookingRepository {
       const Profile(id: 'u3', name: 'Sujatha', phone: '+91 94400 33333', locality: 'Prakash Nagar')];
 
     final now = _now();
-    Auction a(String id, String pid, String slot, int requests, int top, int mins) => Auction(
-          id: id, provider: allProviders.firstWhere((x) => x.id == pid), slotLabel: slot,
+    Auction a(String id, String pid, DateTime slot, int requests, int top, int mins) => Auction(
+          id: id, provider: allProviders.firstWhere((x) => x.id == pid), slot: slot,
           requestCount: requests, closesAt: now.add(Duration(minutes: mins)),
           bids: [
             for (var i = 0; i < 3; i++)
               Bid(bidder: _rivals[i], amount: top - 500 * i, placedAt: now.subtract(Duration(minutes: 10 * (i + 1)))),
           ],
         );
+    DateTime day(int d, int h, [int m = 0]) => DateTime(now.year, now.month, now.day + d, h, m);
     auctions.addAll([
-      a('a1', 'p1', 'Sat 19 Dec, 7:30 AM muhurtham', 7, 7600, 38),
-      a('a2', 'p3', 'Sun 27 Dec, 10:15 AM muhurtham', 4, 13500, 52),
-      a('a3', 'c1', 'Sat 19 Dec, lunch for 80 guests', 5, 22500, 59),
+      a('a1', 'p1', day(13, 7, 30), 7, 7600, 38),
+      a('a2', 'p3', day(21, 10, 15), 4, 13500, 52),
+      a('a3', 'c1', day(13, 12), 5, 22500, 59),
     ]);
 
-    DateTime day(int d, int h) => DateTime(now.year, now.month, now.day + d, h);
     BookingRequest b(String id, String pid, Profile c, DateTime slot, BookingStatus st) {
       final pr = allProviders.firstWhere((x) => x.id == pid);
       final booked = st.isBooked;
@@ -321,6 +330,7 @@ class MockBookingRepository extends BookingRepository {
         platformShare: rules.platformSharePercent / 100);
     e
       ..status = EmergencyStatus.accepted
+      ..providerId = p.id
       ..providerName = p.name
       ..providerPhone = '+91 90000 22222'
       ..customerPhone = users.where((u) => u.id == _emergencyOwner[e.id]).firstOrNull?.phone
@@ -363,7 +373,7 @@ class MockBookingRepository extends BookingRepository {
 
   @override
   List<EmergencyRequest> get myEmergencyJobs =>
-      _emergencies.where((e) => e.status == EmergencyStatus.accepted && e.providerName == myListing?.name).toList();
+      _emergencies.where((e) => e.status == EmergencyStatus.accepted && e.providerId == me.id).toList();
 
   @override
   Future<String?> registerProvider(ServiceProvider p) async {
@@ -372,7 +382,8 @@ class MockBookingRepository extends BookingRepository {
       languages: p.languages, city: p.city, baseFee: myListing?.baseFee ?? p.expectedFee ?? p.baseFee,
       expectedFee: p.expectedFee ?? p.baseFee,
       availableDays: p.availableDays, idProofPath: p.idProofPath ?? _pendingIdProof ?? myListing?.idProofPath,
-      verified: myListing?.verified ?? false, emergencyAvailable: myListing?.emergencyAvailable ?? false);
+      verified: myListing?.verified ?? false, emergencyAvailable: myListing?.emergencyAvailable ?? false,
+      photoUrl: myListing?.photoUrl, photoBytes: pendingPhoto ?? myListing?.photoBytes);
     allProviders.removeWhere((x) => x.id == listing.id);
     allProviders.add(listing);
     notifyListeners();
@@ -385,7 +396,7 @@ class MockBookingRepository extends BookingRepository {
     for (var k = 0; k < auctions.length; k++) {
       if (auctions[k].provider.id == p.id) {
         final a = auctions[k];
-        auctions[k] = Auction(id: a.id, provider: p, slotLabel: a.slotLabel, requestCount: a.requestCount,
+        auctions[k] = Auction(id: a.id, provider: p, slot: a.slot, requestCount: a.requestCount,
             closesAt: a.closesAt, canBid: a.canBid, bids: a.bids);
       }
     }
@@ -433,14 +444,31 @@ class MockBookingRepository extends BookingRepository {
   }
 
   String? _pendingIdProof;
+  @override
+  Uint8List? pendingPhoto;
+  @override
+  bool get hasPendingIdProof => _pendingIdProof != null;
 
   @override
   Future<String?> uploadIdProof(Uint8List bytes, String fileName) async {
     _pendingIdProof = 'id-proofs/${me.id}/$fileName';
     final l = myListing;
-    if (l != null) _replace(l.copyWith(idProofPath: _pendingIdProof));
+    if (l != null) _replace(_backToReview(l.copyWith(idProofPath: _pendingIdProof)));
     return null;
   }
+
+  @override
+  Future<String?> uploadPhoto(Uint8List bytes, String fileName) async {
+    pendingPhoto = bytes;
+    final l = myListing;
+    if (l != null) _replace(_backToReview(l.copyWith(photoBytes: bytes)));
+    notifyListeners();
+    return null;
+  }
+
+  /// Same rule as the database: approved listings go back for review.
+  ServiceProvider _backToReview(ServiceProvider p) =>
+      isAdmin ? p : p.copyWith(verified: false, emergencyAvailable: false);
 
   // ---------------------------------------------------------------- admin
   @override

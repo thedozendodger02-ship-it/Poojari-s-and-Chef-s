@@ -1,0 +1,809 @@
+{
+  "@@locale": "en",
+  "appName": "Shubhakaryam",
+  "tagline": "Book Pujari & Chefs",
+  "cityKadapa": "Kadapa",
+  "typePoojari": "Poojari",
+  "typeChef": "Chef",
+  "typePoojaris": "Poojaris",
+  "typeChefs": "Chefs",
+  "all": "All",
+  "roleCustomer": "Customer",
+  "roleProvider": "Provider",
+  "roleAdmin": "Admin",
+  "roleSuperAdmin": "Super admin",
+  "tabExplore": "Explore",
+  "tabEmergency": "Emergency",
+  "tabBookings": "Bookings",
+  "tabWork": "Work",
+  "tabAdmin": "Admin",
+  "tabAccount": "Account",
+  "loadError": "Could not load. Check your internet connection and pull to refresh.",
+  "retry": "Retry",
+  "sampleData": "Sample data.",
+  "genericError": "Something went wrong. Check your connection and try again.",
+  "cancel": "Cancel",
+  "save": "Save",
+  "done": "Done",
+  "call": "Call",
+  "callNumber": "Call · {phone}",
+  "@callNumber": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "callName": "{name} · {phone}",
+  "@callName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotDial": "Could not open the dialer. Call {phone}.",
+  "@couldNotDial": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "you": "You",
+  "familyIn": "Family in {area}",
+  "@familyIn": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "earlier": "Earlier",
+  "mobileNumber": "Mobile number",
+  "sendCode": "Send code",
+  "enterCode": "Enter the 6-digit code sent to +91 {phone}.",
+  "@enterCode": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "code": "Code",
+  "verify": "Verify",
+  "changeNumber": "Change number",
+  "yourName": "Your name",
+  "yourArea": "Your area in Kadapa",
+  "bidPrivacy": "When you bid, others see only \"{label}\", never your name.",
+  "@bidPrivacy": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "continueBtn": "Continue",
+  "invalidPhone": "Enter a valid 10-digit mobile number.",
+  "enterName": "Enter your name.",
+  "noProviders": "No providers yet.",
+  "topBid": "top bid",
+  "base": "base",
+  "highDemandChip": "High demand · bidding",
+  "ratingLine": "★ {rating} · {count} bookings",
+  "@ratingLine": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newNotRated": "New · not yet rated",
+  "detailIntro": "{spec}. {count} completed bookings. Base fee {price}.",
+  "@detailIntro": {
+    "placeholders": {
+      "spec": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "notInDemand": "Not in high demand: book now at the base fee.",
+  "bookAt": "Book at {price}",
+  "@bookAt": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sending": "Sending…",
+  "muhurthamTime": "Muhurtham time",
+  "noBidsYet": "No bids yet · starts at base fee",
+  "topBidBy": "Top bid · {name}",
+  "@topBidBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familiesBids": "{families} families\n{bids} bids",
+  "@familiesBids": {
+    "placeholders": {
+      "families": {
+        "type": "int"
+      },
+      "bids": {
+        "type": "int"
+      }
+    }
+  },
+  "biddingClosed": "Bidding closed",
+  "onlyRequestersShort": "Only families who requested this slot can bid",
+  "youAreTop": "You are the top bidder",
+  "outbidRaise": "You were outbid. Raise to stay in",
+  "minNextBid": "Minimum next bid {price}",
+  "@minNextBid": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "orEnterBid": "Or enter your bid",
+  "bid": "Bid",
+  "enterAmount": "Enter an amount.",
+  "ifWins": "If this bid wins, the provider gets {payout} (base {base} + half of {extra} extra). You pay {deposit} now to hold the slot.",
+  "@ifWins": {
+    "placeholders": {
+      "payout": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      },
+      "extra": {
+        "type": "String"
+      },
+      "deposit": {
+        "type": "String"
+      }
+    }
+  },
+  "bidHistory": "Bid history",
+  "requestSent": "Request sent. The provider confirms within 2 hours; you pay {percent}% to hold the slot.",
+  "@requestSent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "slotNowAuction": "This slot is in high demand, so it is now open for bidding. Open the provider again to place your bid.",
+  "viewPhoto": "Photo of {name}",
+  "@viewPhoto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyTitle": "Emergency booking",
+  "emergencySubtitle": "Need a poojari or chef within {hours} hours? Available providers see your request at once.",
+  "@emergencySubtitle": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "urgentPoojari": "Urgent poojari",
+  "urgentChef": "Urgent chef",
+  "noneAvailable": "None available right now",
+  "readyNow": "{count} ready now · from {price}",
+  "@readyNow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyPriceNote": "Emergency price = provider's fee + {percent}%. You can set a maximum budget.",
+  "@emergencyPriceNote": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "yourRequests": "Your requests",
+  "noActiveEmergency": "No active emergency requests.",
+  "emOpen": "Looking for a provider",
+  "emAccepted": "Accepted",
+  "emCancelled": "Cancelled",
+  "emExpired": "Expired",
+  "guestsCount": "{count} guests",
+  "@guestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetOf": "budget {price}",
+  "@budgetOf": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "isComing": "{name} is coming · {price}",
+  "@isComing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelRequest": "Cancel request",
+  "requestCancelled": "Request cancelled.",
+  "occasionLabel": "What is the occasion?",
+  "occasionHintChef": "Caterer cancelled for engagement lunch",
+  "occasionHintPoojari": "Shanti puja, griha pravesham",
+  "occasionRequired": "Tell providers what it is for.",
+  "neededAt": "Needed at {time}",
+  "@neededAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "neededAtHelp": "Needed at",
+  "areaInKadapa": "Area in Kadapa",
+  "guestsLabel": "Number of guests",
+  "guestsRequired": "Enter the number of guests.",
+  "maxBudgetLabel": "Maximum budget (optional)",
+  "budgetInvalid": "Enter an amount or leave empty.",
+  "notesLabel": "Notes (optional)",
+  "emergencyFormNote": "Price is the provider's fee + {percent}% emergency charge. Only providers within your budget can accept.",
+  "@emergencyFormNote": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "sendEmergency": "Send emergency request",
+  "emergencySent": "Request sent to available providers.",
+  "myBookings": "My bookings",
+  "bidding": "Bidding",
+  "noBids": "No bids. Providers marked \"High demand\" in Explore are open for bidding.",
+  "winningSlot": "Winning · {slot}",
+  "@winningSlot": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "outbidSlot": "Outbid · {slot}",
+  "@outbidSlot": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "upcoming": "Upcoming",
+  "nothingBooked": "Nothing booked yet.",
+  "stPending": "Waiting for provider",
+  "stConfirmed": "Confirmed",
+  "stDeclined": "Declined",
+  "stInAuction": "In bidding",
+  "stWon": "Won",
+  "stLost": "Outbid",
+  "stCancelled": "Cancelled",
+  "payToHold": "Pay {deposit} now to hold the slot, the rest after the ceremony.",
+  "@payToHold": {
+    "placeholders": {
+      "deposit": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelBookingQ": "Cancel this booking?",
+  "keep": "Keep",
+  "cancelBooking": "Cancel booking",
+  "bookingCancelled": "Booking cancelled.",
+  "myWork": "My work",
+  "registerFromAccount": "Register as a provider from Account.",
+  "verified": "Verified",
+  "underReview": "Under review",
+  "yourPrice": "Your price: {price}",
+  "@yourPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "youAsked": "You asked for {price}. Prices are set by Shubhakaryam.",
+  "@youAsked": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "biddingShare": "In bidding you get {base} + {percent}% of every rupee bid above it.",
+  "@biddingShare": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "emergencyPay": "Emergency jobs cost the family {total}; you receive {payout}.",
+  "@emergencyPay": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "payout": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadIdNote": "Upload your photo and ID proof so we can verify you.",
+  "idReceived": "Photo and ID received. Verification usually takes 48 hours.",
+  "editListing": "Edit listing",
+  "availableEmergencies": "Available for emergencies",
+  "availableEmergenciesOn": "Families with sudden needs can reach you. Turn off when you are busy.",
+  "availableAfterVerify": "Available once you are verified.",
+  "emergencyRequests": "Emergency requests",
+  "openCount": "{count} open",
+  "@openCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noOpenEmergency": "No open emergency requests right now.",
+  "emergencyJobs": "Emergency jobs you accepted",
+  "youReceive": "you receive {price}",
+  "@youReceive": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "requestsToAnswer": "Requests to answer",
+  "newCount": "{count} new",
+  "@newCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noNewRequests": "No new requests.",
+  "decline": "Decline",
+  "accept": "Accept",
+  "declinedMsg": "Declined.",
+  "confirmedCanCall": "Confirmed. The family can now call you.",
+  "confirmedBookings": "Confirmed bookings",
+  "noConfirmed": "No confirmed bookings yet.",
+  "wonInBidding": "Won in bidding",
+  "booked": "Booked",
+  "overBudgetNote": "Your emergency price {price} is above their budget of {budget}.",
+  "@overBudgetNote": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "yourEmergencyPrice": "Your emergency price: {price}",
+  "@yourEmergencyPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptJob": "Accept this job",
+  "acceptedCall": "Accepted. Call the family to confirm the details.",
+  "adminTitle": "Admin",
+  "superAdminTitle": "Super admin",
+  "providersTab": "Providers",
+  "providersNew": "Providers ({count} new)",
+  "@providersNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratesTab": "Rates & rules",
+  "usersTab": "Users",
+  "earningsTab": "Earnings",
+  "waitingReview": "Waiting for review",
+  "allProviders": "All providers",
+  "nobodyWaiting": "Nobody is waiting for review.",
+  "daysLine": "Days: {days}",
+  "@daysLine": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "notGiven": "not given",
+  "priceLine": "Price {price}",
+  "@priceLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "askedLine": "asked {price}",
+  "@askedLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "viewId": "View ID proof",
+  "noId": "No ID proof",
+  "noPhoto": "No photo",
+  "setPrice": "Set price",
+  "approve": "Approve",
+  "suspend": "Suspend",
+  "nowLive": "{name} is now live.",
+  "@nowLive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowHidden": "{name} is hidden.",
+  "@nowHidden": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "checkPriceFirst": "Check the price with the super admin before approving.",
+  "checkPhotoId": "Check that the photo matches the ID proof.",
+  "priceFor": "Price for {name}",
+  "@priceFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "theyAsked": "They asked for {price}.",
+  "@theyAsked": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "pricePer50": "Price per 50 guests",
+  "priceLabel": "Price",
+  "priceSet": "Price set to {price}.",
+  "@priceSet": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "onlySuperRates": "Only the super admin can change these.",
+  "rShare": "Your share of the extra over base fee",
+  "rShareHelp": "Bids and emergency surcharge. 50 = half.",
+  "rStandard": "Commission on normal bookings",
+  "rStandardHelp": "0 = normal bookings are free.",
+  "rSurcharge": "Emergency surcharge",
+  "rSurchargeHelp": "Added to the provider's fee for urgent bookings.",
+  "rWindow": "Emergency window",
+  "rWindowHelp": "How soon a booking counts as an emergency.",
+  "rThreshold": "Requests that open bidding",
+  "rThresholdHelp": "For the same provider, date and time.",
+  "rMinRaise": "Minimum bid raise",
+  "rMaxMultiple": "Reject bids above",
+  "rMaxMultipleHelp": "Catches typos such as an extra zero.",
+  "rDeposit": "Deposit to hold a slot",
+  "unitHours": "hours",
+  "unitRequests": "requests",
+  "unitTimesCurrent": "× current",
+  "undoChanges": "Undo changes",
+  "saveRates": "Save rates",
+  "ratesSaved": "Rates saved. They apply from now on.",
+  "whatTheseMean": "What these mean today",
+  "sampleBidding": "Bidding: base {base}, won at {total} → you {mine}, provider {theirs}.",
+  "@sampleBidding": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      },
+      "theirs": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleEmergency": "Emergency: base {base} → family pays {total}, you {mine}, provider {theirs}.",
+  "@sampleEmergency": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      },
+      "theirs": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleNormal": "Normal booking of {price} → you {mine}.",
+  "@sampleNormal": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      }
+    }
+  },
+  "searchUsers": "Search name or phone",
+  "onlySuperRoles": "Only the super admin can change roles.",
+  "noNameYet": "(no name yet)",
+  "nowRole": "{name} is now {role}.",
+  "@nowRole": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "totalCommission": "Total commission",
+  "fromBidding": "From bidding",
+  "fromEmergencies": "From emergencies",
+  "fromNormal": "From normal bookings",
+  "bookingsHeading": "Bookings",
+  "noEarnings": "No earnings yet.",
+  "srcBidding": "Bidding",
+  "srcEmergency": "Emergency",
+  "srcNormal": "Normal",
+  "earningLine": "{source} · base {base} · paid {paid} · provider {provider}",
+  "@earningLine": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotOpenFile": "Could not open the file.",
+  "demoFile": "Demo mode: {path}",
+  "@demoFile": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "account": "Account",
+  "signedIn": "Signed in",
+  "workWithUs": "Work with us",
+  "registerAsProvider": "Register as a poojari or chef",
+  "editMyListing": "Edit my listing",
+  "registerPitch": "Get bookings in Kadapa. Prices are set with Shubhakaryam.",
+  "liveAs": "Live · {type}",
+  "@liveAs": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "help": "Help",
+  "support": "Support",
+  "supportText": "For cancellations after a provider has accepted, disputes or payments, call {phone}.",
+  "@supportText": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "language": "Language",
+  "languageFixed": "Chosen when you first opened the app.",
+  "demoViewAs": "Demo: view the app as",
+  "demoNote": "Sample data only. Switch to try each kind of user.",
+  "signOut": "Sign out",
+  "joinProvider": "Join as a provider",
+  "myListing": "My listing",
+  "fullName": "Full name",
+  "cityArea": "City and service area",
+  "specialities": "Specialities",
+  "specHintPoojari": "Griha pravesham, Rudrabhishekam",
+  "specHintChef": "Rayalaseema meals, tiffins",
+  "languagesLabel": "Languages",
+  "languagesHint": "Telugu, Sanskrit",
+  "expectedFee": "Your expected fee",
+  "expectedFeePer50": "Your expected fee per 50 guests",
+  "feeRequired": "Enter your expected fee.",
+  "currentPriceNote": "Your current price is {price}, set by Shubhakaryam. Changing the expected fee asks for a review.",
+  "@currentPriceNote": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "newPriceNote": "Shubhakaryam confirms the final price with you. In high demand your slot is auctioned and you also get {percent}% of anything bid above it.",
+  "@newPriceNote": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "availableOn": "Available on",
+  "dayMon": "Mon",
+  "dayTue": "Tue",
+  "dayWed": "Wed",
+  "dayThu": "Thu",
+  "dayFri": "Fri",
+  "daySat": "Sat",
+  "daySun": "Sun",
+  "yourPhoto": "Your photo",
+  "photoNote": "A clear photo of your face. Families who know you will recognise you. Changing it later needs a new review.",
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
+  "photoUploaded": "Photo uploaded.",
+  "photoRequired": "Add your photo.",
+  "uploadId": "Upload ID proof (Aadhaar or PAN)",
+  "idUploadedFile": "ID proof: {file} · replace",
+  "@idUploadedFile": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "idUploadedShort": "Uploaded",
+  "idNote": "JPG, PNG or PDF, up to 5 MB. Only Shubhakaryam staff can see it.",
+  "idRequired": "Upload your ID proof.",
+  "idUploadedMsg": "ID proof uploaded.",
+  "fileTooBig": "Choose a file under 5 MB.",
+  "saving": "Saving…",
+  "saveChanges": "Save changes",
+  "submitVerify": "Submit for verification",
+  "savedUpdated": "Saved. Your listing is updated.",
+  "savedReview": "Saved. Your new photo or ID will be checked before your listing shows again.",
+  "submittedNote": "{name} is submitted for verification. We check your photo and ID and set your price with you, usually within 48 hours. Your listing goes live after that.",
+  "@submittedNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgSignIn": "Sign in first.",
+  "msgBiddingClosed": "Bidding for this slot has closed.",
+  "msgOnlyRequesters": "Only families who requested this slot can bid.",
+  "msgAlreadyTop": "You are already the top bidder.",
+  "msgBidAtLeast": "Bid at least {price}.",
+  "@msgBidAtLeast": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "msgTypo": "That is over {times}× the current bid. Check the amount.",
+  "@msgTypo": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "msgProviderUnavailable": "This provider is not available.",
+  "msgPickFuture": "Pick a time in the future.",
+  "msgEmergencyWindow": "Emergency requests are for the next {hours} hours. For later dates, book normally.",
+  "@msgEmergencyWindow": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "msgTooMany": "You already have 3 open emergency requests.",
+  "msgOnlyVerified": "Only verified providers can accept.",
+  "msgTurnOn": "Turn on emergency availability first.",
+  "msgTaken": "This request has already been taken or has expired.",
+  "msgOverBudget": "Your emergency price {price} is above this family's budget of {budget}.",
+  "@msgOverBudget": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "msgOnlyOpenCancel": "Only open requests can be cancelled here. Call support for accepted ones.",
+  "msgAnswered": "Request not found or already answered.",
+  "msgCannotCancel": "This booking cannot be cancelled here.",
+  "msgOnlySuper": "Only the super admin can do this.",
+  "msgAdminsOnly": "Admins only.",
+  "msgOwnRole": "You cannot change your own role.",
+  "msgBadRates": "Check the values: {detail}",
+  "@msgBadRates": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
+}

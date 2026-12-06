@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config.dart';
+import '../l10n/l10n.dart';
+import '../models/models.dart';
 
 /// Phone number + SMS code sign-in, then name and locality once.
 class LoginScreen extends StatefulWidget {
@@ -42,14 +44,14 @@ class _LoginScreenState extends State<LoginScreen> {
     } on PostgrestException catch (e) {
       _error = e.message;
     } catch (_) {
-      _error = 'Something went wrong. Check your connection and try again.';
+      _error = 'genericError';
     }
     if (mounted) setState(() => _busy = false);
   }
 
   Future<void> _sendCode() => _run(() async {
         if (!RegExp(r'^[6-9]\d{9}$').hasMatch(_phone.text)) {
-          throw const AuthException('Enter a valid 10-digit mobile number.');
+          throw const AuthException('invalidPhone');
         }
         await _db.auth.signInWithOtp(phone: _e164);
         _step = _Step.code;
@@ -63,11 +65,12 @@ class _LoginScreenState extends State<LoginScreen> {
       });
 
   Future<void> _saveDetails() => _run(() async {
-        if (_name.text.trim().isEmpty) throw const AuthException('Enter your name.');
+        if (_name.text.trim().isEmpty) throw const AuthException('enterName');
         await _db.from('profiles').update({
           'full_name': _name.text.trim(),
           'phone': _e164,
           'locality': _locality,
+          'language': appLanguage, // fixed from now on
         }).eq('id', _db.auth.currentUser!.id);
         if (mounted) ProfileCompleted().dispatch(context);
       });
@@ -75,14 +78,15 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final l = context.l;
     const gap = SizedBox(height: 14);
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.all(24), children: [
           const SizedBox(height: 32),
-          Text('Shubhakaryam', style: t.headlineMedium?.copyWith(
+          Text(l.appName, style: t.headlineMedium?.copyWith(
               fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.primary)),
-          Text('Book Pujari & Chefs', style: t.titleMedium),
+          Text(l.tagline, style: t.titleMedium),
           const SizedBox(height: 32),
           if (_step == _Step.phone) ...[
             TextField(
@@ -90,47 +94,52 @@ class _LoginScreenState extends State<LoginScreen> {
               keyboardType: TextInputType.phone,
               autofillHints: const [AutofillHints.telephoneNumberNational],
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-              decoration: const InputDecoration(labelText: 'Mobile number', prefixText: '+91 '),
+              decoration: InputDecoration(labelText: l.mobileNumber, prefixText: '+91 '),
             ),
             gap,
-            FilledButton(onPressed: _busy ? null : _sendCode, child: const Text('Send code')),
+            FilledButton(onPressed: _busy ? null : _sendCode, child: Text(l.sendCode)),
           ],
           if (_step == _Step.code) ...[
-            Text('Enter the 6-digit code sent to +91 ${_phone.text}.'),
+            Text(l.enterCode(_phone.text)),
             gap,
             TextField(
               controller: _code,
               keyboardType: TextInputType.number,
               autofillHints: const [AutofillHints.oneTimeCode],
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-              decoration: const InputDecoration(labelText: 'Code'),
+              decoration: InputDecoration(labelText: l.code),
             ),
             gap,
-            FilledButton(onPressed: _busy ? null : _verify, child: const Text('Verify')),
+            FilledButton(onPressed: _busy ? null : _verify, child: Text(l.verify)),
             TextButton(
               onPressed: _busy ? null : () => setState(() { _step = _Step.phone; _code.clear(); }),
-              child: const Text('Change number'),
+              child: Text(l.changeNumber),
             ),
           ],
           if (_step == _Step.details) ...[
-            TextField(controller: _name, decoration: const InputDecoration(labelText: 'Your name')),
+            TextField(controller: _name, decoration: InputDecoration(labelText: l.yourName)),
             gap,
             DropdownButtonFormField<String>(
               initialValue: _locality,
-              decoration: const InputDecoration(labelText: 'Your area in Kadapa'),
-              items: [for (final l in kadapaLocalities) DropdownMenuItem(value: l, child: Text(l))],
+              decoration: InputDecoration(labelText: l.yourArea),
+              items: [for (final a in kadapaLocalities) DropdownMenuItem(value: a, child: Text(areaName(context, a)))],
               onChanged: (v) => setState(() => _locality = v ?? _locality),
             ),
             const SizedBox(height: 6),
-            Text('When you bid, others see only "Family in $_locality", never your name.', style: t.bodySmall),
+            Text(l.bidPrivacy(l.familyIn(areaName(context, _locality))), style: t.bodySmall),
             gap,
-            FilledButton(onPressed: _busy ? null : _saveDetails, child: const Text('Continue')),
+            FilledButton(onPressed: _busy ? null : _saveDetails, child: Text(l.continueBtn)),
           ],
           if (_busy) const Padding(padding: EdgeInsets.only(top: 16), child: Center(child: CircularProgressIndicator())),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              child: Text(switch (_error!) {
+                'genericError' => l.genericError,
+                'invalidPhone' => l.invalidPhone,
+                'enterName' => l.enterName,
+                final e => localizeMessage(l, e),
+              }, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
         ]),
       ),

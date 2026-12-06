@@ -6,12 +6,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config.dart';
 import 'data/booking_repository.dart';
 import 'data/supabase_repository.dart';
+import 'l10n/l10n.dart';
+import 'language.dart';
+import 'models/models.dart';
 import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
 import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await loadLanguage();
   if (hasBackend) {
     await Supabase.initialize(url: supabaseUrl, publishableKey: supabasePublishableKey);
     runApp(const ShubhakaryamApp(home: _AuthGate()));
@@ -21,22 +25,36 @@ Future<void> main() async {
 }
 
 class ShubhakaryamApp extends StatelessWidget {
-  const ShubhakaryamApp({super.key, this.repository, this.home});
+  const ShubhakaryamApp({super.key, this.repository, this.home, this.locale});
 
   /// Demo mode: sample data, no sign-in.
   final BookingRepository? repository;
   final Widget? home;
 
+  /// Fixed language ('te' or 'en'), for tests. Otherwise the saved choice,
+  /// and the language picker until there is one.
+  final String? locale;
+
   @override
   Widget build(BuildContext context) {
-    final app = MaterialApp(
-      title: 'Shubhakaryam',
-      debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      home: home ?? const HomeShell(),
-    );
-    return repository == null ? app : RepoScope(notifier: repository!, child: app);
+    Widget app(String? lang) => MaterialApp(
+          onGenerateTitle: (c) => c.l.appName,
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(Brightness.light),
+          darkTheme: buildTheme(Brightness.dark),
+          locale: Locale(lang ?? 'te'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: lang == null ? const LanguagePickerScreen() : home ?? const HomeShell(),
+        );
+    final Widget root;
+    if (locale != null) {
+      appLanguage = locale!;
+      root = app(locale);
+    } else {
+      root = ValueListenableBuilder<String?>(valueListenable: appLocale, builder: (_, lang, _) => app(lang));
+    }
+    return repository == null ? root : RepoScope(notifier: repository!, child: root);
   }
 }
 
@@ -65,8 +83,11 @@ class _AuthGateState extends State<_AuthGate> {
     var done = false;
     if (user != null) {
       try {
-        final me = await _db.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
+        final me = await _db.from('profiles').select('full_name, language').eq('id', user.id).maybeSingle();
         done = (me?['full_name'] as String? ?? '').isNotEmpty;
+        // A returning user on a new phone gets the language they chose at sign-up.
+        final lang = me?['language'] as String?;
+        if (done && lang != null && lang != appLocale.value) await chooseLanguage(lang);
       } catch (_) {}
     }
     if (!mounted) return;

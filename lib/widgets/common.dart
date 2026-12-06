@@ -4,28 +4,84 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../logic/auction_rules.dart';
 import '../models/models.dart';
+import '../l10n/l10n.dart';
 import '../theme.dart';
 
+/// Round face photo; initials when there is no photo or it fails to load.
 class ProviderAvatar extends StatelessWidget {
-  const ProviderAvatar(this.provider, {super.key, this.radius = 26});
+  const ProviderAvatar(this.provider, {super.key, this.radius = 28});
   final ServiceProvider provider;
   final double radius;
 
   @override
   Widget build(BuildContext context) {
     final color = AppColors.avatars[provider.id.hashCode.abs() % AppColors.avatars.length];
-    return CircleAvatar(
+    final initials = CircleAvatar(
       radius: radius,
       backgroundColor: color,
       child: Text(provider.initials,
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: radius * .7)),
     );
+    final image = providerImage(provider, size: radius * 2, fallback: initials);
+    if (image == null) return initials;
+    return Semantics(
+      label: context.l.viewPhoto(provider.name),
+      image: true,
+      child: ClipOval(child: SizedBox.square(dimension: radius * 2, child: image)),
+    );
+  }
+}
+
+/// The provider's photo as an image widget, or null if there is none.
+Widget? providerImage(ServiceProvider p, {required double size, required Widget fallback, BoxFit fit = BoxFit.cover}) {
+  Widget onError(BuildContext _, Object _, StackTrace? _) => fallback;
+  final px = (size * 3).round();
+  if (p.photoBytes != null) {
+    return Image.memory(p.photoBytes!, fit: fit, cacheWidth: px, errorBuilder: onError);
+  }
+  final url = p.photoUrl;
+  if (url == null) return null;
+  if (url.startsWith('asset:')) {
+    return Image.asset(url.substring(6), fit: fit, cacheWidth: px, errorBuilder: onError);
+  }
+  return Image.network(url, fit: fit, cacheWidth: px, errorBuilder: onError,
+      loadingBuilder: (c, child, progress) => progress == null ? child : ColoredBox(color: Colors.black12, child: child));
+}
+
+/// Large photo at the top of a provider's page; tap to see it full screen.
+class ProviderPhotoHeader extends StatelessWidget {
+  const ProviderPhotoHeader(this.provider, {super.key});
+  final ServiceProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    final img = providerImage(provider, size: 140, fallback: ProviderAvatar(provider, radius: 60));
+    if (img == null) return ProviderAvatar(provider, radius: 60);
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(provider.name)),
+          body: Center(child: InteractiveViewer(
+              child: providerImage(provider, size: 400, fallback: const SizedBox(), fit: BoxFit.contain)!)),
+        ),
+      )),
+      child: Semantics(
+        label: context.l.viewPhoto(provider.name),
+        button: true,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: SizedBox(width: 120, height: 140, child: img),
+        ),
+      ),
+    );
   }
 }
 
 class HighDemandChip extends StatelessWidget {
-  const HighDemandChip({super.key, this.label = 'High demand · bidding', this.color});
-  final String label;
+  const HighDemandChip({super.key, this.label, this.color});
+  final String? label;
   final Color? color;
 
   @override
@@ -34,7 +90,7 @@ class HighDemandChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
             color: color ?? AppColors.kumkum, borderRadius: BorderRadius.circular(99)),
-        child: Text(label,
+        child: Text(label ?? context.l.highDemandChip,
             style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
       );
 }
@@ -49,6 +105,7 @@ class ProviderTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final l = context.l;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
@@ -65,8 +122,8 @@ class ProviderTile extends StatelessWidget {
                 Text(provider.name, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                 Text(provider.specialities, style: t.bodySmall?.copyWith(color: muted)),
                 Text(provider.rating == null
-                    ? 'New · not yet rated'
-                    : '★ ${provider.rating} · ${provider.completedBookings} bookings',
+                    ? l.newNotRated
+                    : l.ratingLine('${provider.rating}', provider.completedBookings),
                     style: t.bodySmall?.copyWith(color: muted)),
                 if (chip != null) chip! else if (auction != null) const HighDemandChip(),
               ]),
@@ -75,7 +132,7 @@ class ProviderTile extends StatelessWidget {
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(formatInr(auction?.currentPrice ?? provider.baseFee),
                   style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-              Text(auction != null ? 'top bid' : 'base', style: t.bodySmall?.copyWith(color: muted)),
+              Text(auction != null ? l.topBid : l.base, style: t.bodySmall?.copyWith(color: muted)),
             ]),
           ]),
         ),
@@ -94,10 +151,10 @@ class PhoneButton extends StatelessWidget {
   Widget build(BuildContext context) => TextButton.icon(
         style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(44, 36)),
         icon: const Icon(Icons.call, size: 18),
-        label: Text(label == null ? phone : '$label · $phone'),
+        label: Text(label == null ? phone : context.l.callName(label!, phone)),
         onPressed: () async {
           final ok = await launchUrl(Uri(scheme: 'tel', path: phone.replaceAll(' ', '')));
-          if (!ok && context.mounted) showMessage(context, 'Could not open the dialer. Call $phone.');
+          if (!ok && context.mounted) showMessage(context, context.l.couldNotDial(phone));
         },
       );
 }
@@ -168,7 +225,7 @@ Future<bool> runAction(BuildContext context, Future<String?> Function() action, 
   final err = await action();
   if (!context.mounted) return err == null;
   if (err != null) {
-    showMessage(context, err);
+    showMessage(context, localizeMessage(context.l, err));
   } else if (success != null) {
     showMessage(context, success);
   }

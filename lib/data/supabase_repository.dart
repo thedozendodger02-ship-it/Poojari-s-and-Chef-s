@@ -83,6 +83,7 @@ class SupabaseBookingRepository extends BookingRepository {
       ]);
       rules = _rules(r[0] as Map<String, dynamic>);
       me = _profile(r[1] as Map<String, dynamic>);
+      language = (r[1] as Map<String, dynamic>)['language'] as String?;
 
       // RLS returns verified listings, plus my own and (for admins) everyone's.
       allProviders = [for (final row in (r[2] as List).cast<Map<String, dynamic>>()) _provider(row)];
@@ -102,7 +103,7 @@ class SupabaseBookingRepository extends BookingRepository {
             Auction(
               id: a['id'] as String,
               provider: p,
-              slotLabel: formatSlot(DateTime.parse(a['slot_start'] as String)),
+              slot: DateTime.parse(a['slot_start'] as String).toLocal(),
               requestCount: a['request_count'] as int,
               closesAt: DateTime.parse(a['closes_at'] as String).toLocal(),
               canBid: a['i_can_bid'] as bool,
@@ -202,6 +203,9 @@ class SupabaseBookingRepository extends BookingRepository {
         verified: r['verified'] as bool,
         emergencyAvailable: r['emergency_available'] as bool,
         idProofPath: r['id_proof_path'] as String?,
+        photoUrl: r['photo_path'] == null
+            ? null
+            : _db.storage.from('provider-photos').getPublicUrl(r['photo_path'] as String),
       );
 
   BookingRequest _booking(Map<String, dynamic> r) => BookingRequest(
@@ -231,6 +235,7 @@ class SupabaseBookingRepository extends BookingRepository {
         guests: r['guests'] as int?,
         maxBudget: r['max_budget'] as int?,
         notes: (r['notes'] as String?) ?? '',
+        providerId: r['provider_id'] as String?,
         providerName: r['provider_name'] as String?,
         providerPhone: r['provider_phone'] as String?,
         customerPhone: r['customer_phone'] as String?,
@@ -310,6 +315,7 @@ class SupabaseBookingRepository extends BookingRepository {
           'expected_fee': p.expectedFee ?? p.baseFee,
           'available_days': p.availableDays.toList(),
           if ((p.idProofPath ?? _pendingIdProof) != null) 'id_proof_path': p.idProofPath ?? _pendingIdProof,
+          if (_pendingPhotoPath != null) 'photo_path': _pendingPhotoPath,
         }));
   }
 
@@ -339,9 +345,30 @@ class SupabaseBookingRepository extends BookingRepository {
     });
   }
 
-  /// Set by [uploadIdProof] before the listing exists; sent with registration.
+  /// Set by [uploadIdProof] / [uploadPhoto] before the listing exists; sent with registration.
   String? _pendingIdProof;
-  String? get pendingIdProof => _pendingIdProof;
+  String? _pendingPhotoPath;
+  @override
+  Uint8List? pendingPhoto;
+  @override
+  bool get hasPendingIdProof => _pendingIdProof != null;
+
+  @override
+  Future<String?> uploadPhoto(Uint8List bytes, String fileName) async {
+    final uid = _uid;
+    if (uid == null) return 'Sign in first.';
+    final ext = fileName.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
+    final path = '$uid/photo-${DateTime.now().millisecondsSinceEpoch}.$ext';
+    return _act(() async {
+      await _db.storage.from('provider-photos').uploadBinary(path, bytes,
+          fileOptions: FileOptions(contentType: ext == 'png' ? 'image/png' : 'image/jpeg'));
+      if (myListing != null) {
+        await _db.from('providers').update({'photo_path': path}).eq('id', uid);
+      }
+      _pendingPhotoPath = path;
+      pendingPhoto = bytes;
+    });
+  }
 
   @override
   Future<String?> setVerified(String providerId, bool verified) =>
@@ -384,6 +411,9 @@ class SupabaseBookingRepository extends BookingRepository {
 
   @override
   Future<void> signOut() => _db.auth.signOut();
+
+  /// Language saved on the profile at first registration.
+  String? language;
 
   @override
   void dispose() {

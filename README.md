@@ -71,6 +71,33 @@ to accept gets it. Price = provider's price + emergency surcharge (default 30%);
 the platform takes its share (default 50%) of the surcharge. Phone numbers are
 exchanged only after acceptance. Requests not taken in time expire.
 
+## Telugu and English
+
+- The first screen asks for the language: తెలుగు or English. It is saved on the
+  phone and, at sign-up, on the profile (`profiles.language`). There is no switch
+  later; signing in on a new phone uses the profile's language.
+- All text lives in `tool/strings.py` (English and Telugu side by side). After
+  changing it run:
+
+  ```
+  python3 tool/strings.py && flutter gen-l10n
+  ```
+
+- Server messages stay in English and are translated in the app
+  (`localizeMessage` in `lib/l10n/l10n.dart`). Area names are stored in English
+  and shown in Telugu.
+
+## Provider photos
+
+- Providers must add a face photo (camera or gallery) and an ID proof to register.
+  The photo is shown on every list, on the provider's page (tap for full screen),
+  on bookings and on accepted emergency requests, so families recognise who is coming.
+- Photos go to the public `provider-photos` bucket (2 MB, JPG/PNG/WebP, each
+  provider writes only their own folder). ID proofs stay in the private `id-proofs` bucket.
+- Admins see a large photo next to "View ID proof" to check they match.
+- A new photo or ID on an approved listing sends it back for review (database rule).
+- The demo pictures in `assets/demo/` are drawings, not real people.
+
 ## How the rules are enforced
 
 Everything about money and bidding runs inside the database, so a modified app
@@ -106,6 +133,6 @@ The numbers live in the `app_rules` table and are edited in Admin → Rates & ru
 ## Not done yet
 
 - Payments (Razorpay Route to split each payment) and the 20% hold deposit.
-- Telugu translation.
+- A native Telugu speaker should review the wording in `tool/strings.py`.
 - Push notifications (new emergency request, outbid, request answered).
 - Ratings and reviews after a booking.

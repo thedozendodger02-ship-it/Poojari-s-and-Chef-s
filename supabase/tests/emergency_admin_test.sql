@@ -102,3 +102,21 @@ do $$ begin
 end $$;
 
 \echo ALL EMERGENCY AND ADMIN TESTS PASSED
+
+-- photos: a new photo on an approved listing sends it back for review
+\o /dev/null
+set role authenticated;
+select t.login('00000000-0000-0000-0000-00000000000c');
+update providers set photo_path = 'x/first.jpg' where id = auth.uid();
+do $$ begin assert (select not verified and not emergency_available from providers where id = auth.uid()), 'photo change needs review'; end $$;
+select t.login('00000000-0000-0000-0000-0000000000ad');
+update providers set verified = true where id = '00000000-0000-0000-0000-00000000000c';
+do $$ begin assert (select verified from providers where id = '00000000-0000-0000-0000-00000000000c'), 'admin re-approves'; end $$;
+select t.login('00000000-0000-0000-0000-00000000000c');
+update providers set specialities = 'Tiffins too' where id = auth.uid();
+do $$ begin assert (select verified from providers where id = auth.uid()), 'text edits keep approval'; end $$;
+-- language
+update profiles set language = 'en' where id = auth.uid();
+select t.expect_error($$update profiles set language = 'hi' where id = auth.uid()$$, 'check constraint');
+reset role;
+\echo PHOTO AND LANGUAGE TESTS PASSED

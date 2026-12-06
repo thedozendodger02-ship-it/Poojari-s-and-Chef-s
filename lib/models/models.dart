@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 enum ProviderType { poojari, chef }
 
 extension ProviderTypeLabel on ProviderType {
@@ -56,6 +58,8 @@ class ServiceProvider {
     this.verified = false,
     this.emergencyAvailable = false,
     this.idProofPath,
+    this.photoUrl,
+    this.photoBytes,
   });
 
   final String id;
@@ -77,6 +81,13 @@ class ServiceProvider {
   final bool emergencyAvailable;
   final String? idProofPath;
 
+  /// Network URL, or `asset:path` for demo pictures.
+  final String? photoUrl;
+
+  /// A photo picked on this phone and not yet reloaded from the server.
+  final Uint8List? photoBytes;
+  bool get hasPhoto => photoUrl != null || photoBytes != null;
+
   String get initials {
     final words = name
         .replaceFirst(RegExp(r'^(Pt\.|Chef|Acharya)\s+'), '')
@@ -85,7 +96,8 @@ class ServiceProvider {
     return words.take(2).map((w) => w[0].toUpperCase()).join();
   }
 
-  ServiceProvider copyWith({int? baseFee, bool? verified, bool? emergencyAvailable, String? idProofPath}) =>
+  ServiceProvider copyWith({int? baseFee, bool? verified, bool? emergencyAvailable, String? idProofPath,
+          String? photoUrl, Uint8List? photoBytes}) =>
       ServiceProvider(
         id: id, type: type, name: name, specialities: specialities, languages: languages, city: city,
         baseFee: baseFee ?? this.baseFee, expectedFee: expectedFee, rating: rating,
@@ -93,6 +105,8 @@ class ServiceProvider {
         verified: verified ?? this.verified,
         emergencyAvailable: emergencyAvailable ?? this.emergencyAvailable,
         idProofPath: idProofPath ?? this.idProofPath,
+        photoUrl: photoUrl ?? this.photoUrl,
+        photoBytes: photoBytes ?? this.photoBytes,
       );
 }
 
@@ -113,7 +127,7 @@ class Auction {
   Auction({
     required this.id,
     required this.provider,
-    required this.slotLabel,
+    required this.slot,
     required this.requestCount,
     required this.closesAt,
     this.canBid = true,
@@ -122,7 +136,8 @@ class Auction {
 
   final String id;
   final ServiceProvider provider;
-  final String slotLabel;
+  final DateTime slot;
+  String get slotLabel => formatSlot(slot);
   final int requestCount;
   DateTime closesAt;
 
@@ -228,6 +243,7 @@ class EmergencyRequest {
     this.guests,
     this.maxBudget,
     this.notes = '',
+    this.providerId,
     this.providerName,
     this.providerPhone,
     this.customerPhone,
@@ -247,6 +263,7 @@ class EmergencyRequest {
   final int? guests;
   final int? maxBudget;
   final String notes;
+  String? providerId;
   String? providerName;
   String? providerPhone;
   String? customerPhone;
@@ -297,13 +314,34 @@ class EarningEntry {
   final int providerPayout;
 }
 
-const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const _weekdays = {
+  'en': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  'te': ['సోమ', 'మంగళ', 'బుధ', 'గురు', 'శుక్ర', 'శని', 'ఆది'],
+};
+const _months = {
+  'en': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  'te': ['జన', 'ఫిబ్ర', 'మార్చి', 'ఏప్రి', 'మే', 'జూన్', 'జులై', 'ఆగ', 'సెప్టెం', 'అక్టో', 'నవం', 'డిసెం'],
+};
 
-/// "Sat 19 Dec, 7:30 AM" in the phone's local time.
-String formatSlot(DateTime t) {
+/// App language, chosen once on the first screen ('te' or 'en').
+String appLanguage = 'te';
+
+/// "Sat 19 Dec, 7:30 AM" / "శని 19 డిసెం, ఉదయం 7:30" in the phone's local time.
+String formatSlot(DateTime t, {String? language}) {
+  final lang = _weekdays.containsKey(language ?? appLanguage) ? (language ?? appLanguage) : 'en';
   final l = t.toLocal();
   final h = l.hour % 12 == 0 ? 12 : l.hour % 12;
   final m = l.minute.toString().padLeft(2, '0');
-  return '${_weekdays[l.weekday - 1]} ${l.day} ${_months[l.month - 1]}, $h:$m ${l.hour < 12 ? 'AM' : 'PM'}';
+  final day = '${_weekdays[lang]![l.weekday - 1]} ${l.day} ${_months[lang]![l.month - 1]}';
+  if (lang == 'te') return '$day, ${_teluguPartOfDay(l.hour)} $h:$m';
+  return '$day, $h:$m ${l.hour < 12 ? 'AM' : 'PM'}';
 }
+
+/// Telugu says the part of the day instead of AM/PM.
+String _teluguPartOfDay(int hour) => switch (hour) {
+      < 4 => 'రాత్రి',
+      < 12 => 'ఉదయం',
+      < 16 => 'మధ్యాహ్నం',
+      < 19 => 'సాయంత్రం',
+      _ => 'రాత్రి',
+    };

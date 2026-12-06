@@ -51,8 +51,10 @@ void main() {
   });
 
   test('formatSlot', () {
-    expect(formatSlot(DateTime(2026, 12, 19, 7, 30)), 'Sat 19 Dec, 7:30 AM');
-    expect(formatSlot(DateTime(2026, 12, 27, 12, 5)), 'Sun 27 Dec, 12:05 PM');
+    expect(formatSlot(DateTime(2026, 12, 19, 7, 30), language: 'en'), 'Sat 19 Dec, 7:30 AM');
+    expect(formatSlot(DateTime(2026, 12, 27, 12, 5), language: 'en'), 'Sun 27 Dec, 12:05 PM');
+    expect(formatSlot(DateTime(2026, 12, 19, 7, 30), language: 'te'), 'శని 19 డిసెం, ఉదయం 7:30');
+    expect(formatSlot(DateTime(2026, 12, 27, 18, 0), language: 'te'), 'ఆది 27 డిసెం, సాయంత్రం 6:00');
   });
 
   test('formatInr uses Indian grouping', () {

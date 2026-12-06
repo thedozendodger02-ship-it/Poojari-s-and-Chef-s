@@ -1,8 +1,9 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../logic/auction_rules.dart';
 import '../logic/commission.dart';
 import '../main.dart';
@@ -17,26 +18,29 @@ class ProviderDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = RepoScope.of(context);
-    final p = repo.providers.firstWhere((x) => x.id == providerId);
+    final l = context.l;
+    final p = repo.providers.firstWhere((x) => x.id == providerId, orElse: () => repo.allProviders.firstWhere((x) => x.id == providerId));
     final auction = repo.auctionFor(p.id);
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Scaffold(
       appBar: AppBar(),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-        Row(children: [
-          ProviderAvatar(p, radius: 32),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ProviderPhotoHeader(p),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(p.name, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-              Text('${p.type.label} · ${p.languages}${p.rating != null ? ' · ★ ${p.rating}' : ''}',
-                  style: TextStyle(color: muted)),
+              const SizedBox(height: 4),
+              Text(p.type.tr(l), style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(p.languages, style: TextStyle(color: muted)),
+              if (p.rating != null) Text(l.ratingLine('${p.rating}', p.completedBookings), style: TextStyle(color: muted)),
+              Text(areaName(context, p.city), style: TextStyle(color: muted)),
             ]),
           ),
         ]),
-        const SizedBox(height: 10),
-        Text('${p.specialities}. ${p.completedBookings} completed bookings. Base fee ${formatInr(p.baseFee)}.',
-            style: TextStyle(color: muted)),
+        const SizedBox(height: 12),
+        Text(l.detailIntro(p.specialities, p.completedBookings, formatInr(p.baseFee)), style: TextStyle(color: muted)),
         const SizedBox(height: 14),
         if (auction == null) _DirectBooking(provider: p) else _AuctionPanel(auction: auction),
       ]),
@@ -56,22 +60,11 @@ class _DirectBookingState extends State<_DirectBooking> {
   bool _busy = false;
   String? _result;
 
-  Future<void> _pick() async {
-    final d = await showDatePicker(
-        context: context, initialDate: _when,
-        firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
-    if (d == null || !mounted) return;
-    final t = await showTimePicker(
-        context: context, initialTime: TimeOfDay.fromDateTime(_when),
-        helpText: 'Muhurtham time');
-    if (t == null) return;
-    setState(() => _when = DateTime(d.year, d.month, d.day, t.hour, t.minute));
-  }
-
   @override
   Widget build(BuildContext context) {
     final p = widget.provider;
     final repo = RepoScope.of(context);
+    final l = context.l;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(
         padding: const EdgeInsets.all(14),
@@ -79,7 +72,7 @@ class _DirectBookingState extends State<_DirectBooking> {
         child: DefaultTextStyle.merge(
           style: const TextStyle(color: Colors.black87),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Not in high demand: book now at the base fee.'),
+            Text(l.notInDemand),
             Text(formatInr(p.baseFee), style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w800)),
           ]),
         ),
@@ -88,23 +81,31 @@ class _DirectBookingState extends State<_DirectBooking> {
       OutlinedButton.icon(
         icon: const Icon(Icons.event),
         label: Text(formatSlot(_when)),
-        onPressed: _result != null ? null : _pick,
+        onPressed: _result != null
+            ? null
+            : () async {
+                final t = await pickDateTime(context, _when,
+                    first: DateTime.now(), last: DateTime.now().add(const Duration(days: 365)), timeHelp: l.muhurthamTime);
+                if (t != null) setState(() => _when = t);
+              },
       ),
       const SizedBox(height: 12),
       FilledButton(
-        onPressed: _busy || _result != null ? null : () async {
-          setState(() => _busy = true);
-          final msg = await repo.requestBooking(p.id, _when);
-          if (mounted) setState(() { _busy = false; _result = msg; });
-        },
-        child: Text(_busy ? 'Sending…' : 'Book at ${formatInr(p.baseFee)}'),
+        onPressed: _busy || _result != null
+            ? null
+            : () async {
+                setState(() => _busy = true);
+                final msg = await repo.requestBooking(p.id, _when);
+                if (mounted) setState(() { _busy = false; _result = msg; });
+              },
+        child: Text(_busy ? l.sending : l.bookAt(formatInr(p.baseFee))),
       ),
       if (_result != null)
         Container(
           margin: const EdgeInsets.only(top: 12),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: AppColors.leafLight, borderRadius: BorderRadius.circular(14)),
-          child: Text(_result!, style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w600)),
+          child: Text(localizeMessage(l, _result!), style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w600)),
         ),
     ]);
   }
@@ -140,12 +141,12 @@ class _AuctionPanelState extends State<_AuctionPanel> {
     setState(() => _busy = true);
     final err = await RepoScope.of(context).placeBid(widget.auction.id, amount);
     if (!mounted) return;
-    setState(() { _error = err; _busy = false; });
+    setState(() { _error = err == null ? null : localizeMessage(context.l, err); _busy = false; });
     if (err == null) _custom.clear();
   }
 
   String _left(Duration d) {
-    if (d.isNegative) return 'Closed';
+    if (d.isNegative) return context.l.biddingClosed;
     String two(int n) => n.toString().padLeft(2, '0');
     return '${d.inHours}h ${two(d.inMinutes % 60)}m ${two(d.inSeconds % 60)}s';
   }
@@ -153,14 +154,16 @@ class _AuctionPanelState extends State<_AuctionPanel> {
   @override
   Widget build(BuildContext context) {
     final repo = RepoScope.of(context);
-    final a = widget.auction;
+    final l = context.l;
+    // The auction object is replaced on refresh; always read the latest.
+    final a = repo.auctions.where((x) => x.id == widget.auction.id).firstOrNull ?? widget.auction;
     final closed = a.isClosed(DateTime.now());
     final mine = a.iAmWinning;
     final blocked = mine || closed || _busy || !a.canBid;
-    // First bid starts at the base fee; later bids raise the top bid.
     int quick(int x) => a.topBid == null ? a.provider.baseFee + x - repo.rules.minRaise : a.currentPrice + x;
     final minNext = repo.rules.minimumNextBid(a);
-    final split = CommissionSplit.calculate(baseFee: a.provider.baseFee, winningBid: a.currentPrice);
+    final split = CommissionSplit.calculate(baseFee: a.provider.baseFee, winningBid: a.currentPrice,
+        platformShare: repo.rules.platformSharePercent / 100);
     const dark = TextStyle(color: Colors.black87);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -176,12 +179,11 @@ class _AuctionPanelState extends State<_AuctionPanel> {
                   style: const TextStyle(fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
             ]),
             const SizedBox(height: 8),
-            Text(a.topBid == null ? 'No bids yet · starts at base fee' : 'Top bid · ${a.topBid!.bidder}', style: const TextStyle(fontSize: 13)),
+            Text(a.topBid == null ? l.noBidsYet : l.topBidBy(bidderLabel(context, a.topBid!)), style: const TextStyle(fontSize: 13)),
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Expanded(child: Text(formatInr(a.currentPrice),
                   style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w800, height: 1.1))),
-              Text('${a.requestCount} families\n${a.bids.length} bids',
-                  textAlign: TextAlign.right, style: const TextStyle(fontSize: 13)),
+              Text(l.familiesBids(a.requestCount, a.bids.length), textAlign: TextAlign.right, style: const TextStyle(fontSize: 13)),
             ]),
             const SizedBox(height: 8),
             Container(
@@ -190,11 +192,11 @@ class _AuctionPanelState extends State<_AuctionPanel> {
                   color: mine ? AppColors.leafLight : AppColors.kumkum.withValues(alpha: .1),
                   borderRadius: BorderRadius.circular(10)),
               child: Text(
-                closed ? 'Bidding closed'
-                    : !a.canBid ? 'Only families who requested this slot can bid'
-                    : mine ? 'You are the top bidder'
-                    : a.iHaveBid ? 'You were outbid. Raise to stay in'
-                    : 'Minimum next bid ${formatInr(minNext)}',
+                closed ? l.biddingClosed
+                    : !a.canBid ? l.onlyRequestersShort
+                    : mine ? l.youAreTop
+                    : a.iHaveBid ? l.outbidRaise
+                    : l.minNextBid(formatInr(minNext)),
                 style: TextStyle(fontWeight: FontWeight.w600, color: mine ? AppColors.leaf : AppColors.kumkum),
               ),
             ),
@@ -221,7 +223,7 @@ class _AuctionPanelState extends State<_AuctionPanel> {
             controller: _custom,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(labelText: 'Or enter your bid', hintText: '$minNext', prefixText: '₹ '),
+            decoration: InputDecoration(labelText: l.orEnterBid, hintText: '$minNext', prefixText: '₹ '),
           ),
         ),
         const SizedBox(width: 8),
@@ -229,15 +231,17 @@ class _AuctionPanelState extends State<_AuctionPanel> {
           height: 56,
           child: FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(80, 56)),
-            onPressed: blocked ? null : () {
-              final v = int.tryParse(_custom.text);
-              if (v == null) {
-                setState(() => _error = 'Enter an amount.');
-              } else {
-                _bid(v);
-              }
-            },
-            child: const Text('Bid'),
+            onPressed: blocked
+                ? null
+                : () {
+                    final v = int.tryParse(_custom.text);
+                    if (v == null) {
+                      setState(() => _error = l.enterAmount);
+                    } else {
+                      _bid(v);
+                    }
+                  },
+            child: Text(l.bid),
           ),
         ),
       ]),
@@ -247,17 +251,16 @@ class _AuctionPanelState extends State<_AuctionPanel> {
           child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
         ),
       const SizedBox(height: 8),
-      Text('If this bid wins, the provider gets ${formatInr(split.providerPayout)} '
-          '(base ${formatInr(split.baseFee)} + half of ${formatInr(split.extra)} extra). '
-          'You pay ${formatInr(repo.rules.holdDeposit(a.currentPrice))} now to hold the slot.',
+      Text(l.ifWins(formatInr(split.providerPayout), formatInr(split.baseFee), formatInr(split.extra),
+              formatInr(repo.rules.holdDeposit(a.currentPrice))),
           style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant)),
       const SizedBox(height: 16),
-      Text('Bid history', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+      Text(l.bidHistory, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
       for (final b in a.bids)
         ListTile(
           contentPadding: EdgeInsets.zero,
           dense: true,
-          title: Text(b.bidder, style: TextStyle(
+          title: Text(bidderLabel(context, b), style: TextStyle(
               color: b.isMine ? AppColors.leaf : null, fontWeight: b.isMine ? FontWeight.w700 : null)),
           trailing: Text(formatInr(b.amount), style: TextStyle(
               color: b.isMine ? AppColors.leaf : null, fontWeight: FontWeight.w600)),
