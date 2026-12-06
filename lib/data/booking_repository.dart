@@ -54,10 +54,10 @@ class MockBookingRepository extends BookingRepository {
   final List<({String providerId, DateTime when})> bookingRequests = [];
 
   static const _rivals = [
-    'Family in Kondapur',
-    'Family in Gachibowli',
-    'Family in Madhapur',
-    'Family in Miyapur',
+    'Family in Ravindra Nagar',
+    'Family in Nagarajupet',
+    'Family in Maruthi Nagar',
+    'Family in Yerramukkapalli',
   ];
 
   void _seed() {
@@ -65,16 +65,16 @@ class MockBookingRepository extends BookingRepository {
             int base, double r, int bk) =>
         ServiceProvider(
           id: id, type: t, name: n, specialities: sp, languages: lang,
-          city: 'Hyderabad', baseFee: base, rating: r, completedBookings: bk,
+          city: 'Kadapa', baseFee: base, rating: r, completedBookings: bk,
           availableDays: const {'Sat', 'Sun'}, verified: true,
         );
     providers.addAll([
       p('p1', ProviderType.poojari, 'Pt. Raghavendra Sharma', 'Vedic homam, Satyanarayan vratam', 'Telugu, Sanskrit', 5100, 4.9, 312),
-      p('p2', ProviderType.poojari, 'Pt. Venkatesh Iyer', 'Griha pravesh, Ganapati homam', 'Tamil, Sanskrit', 3500, 4.7, 188),
-      p('p3', ProviderType.poojari, 'Acharya Mohan Joshi', 'Weddings, upanayanam', 'Hindi, Marathi', 11000, 4.8, 241),
+      p('p2', ProviderType.poojari, 'Pt. Venkatesh Iyer', 'Griha pravesh, Ganapati homam', 'Telugu, Tamil, Sanskrit', 3500, 4.7, 188),
+      p('p3', ProviderType.poojari, 'Acharya Mohan Joshi', 'Weddings, upanayanam', 'Telugu, Sanskrit', 11000, 4.8, 241),
       p('c1', ProviderType.chef, 'Chef Lakshmi Narayanan', 'Satvik South Indian, banana-leaf meals', 'Per 50 guests', 18000, 4.9, 156),
-      p('c2', ProviderType.chef, 'Chef Arjun Rao', 'Andhra wedding feasts', 'Per 50 guests', 25000, 4.6, 97),
-      p('c3', ProviderType.chef, 'Chef Meena Patel', 'Gujarati thali, Jain menus', 'Per 50 guests', 15000, 4.8, 130),
+      p('c2', ProviderType.chef, 'Chef Arjun Rao', 'Andhra wedding feasts, pulihora, bobbatlu', 'Per 50 guests', 25000, 4.6, 97),
+      p('c3', ProviderType.chef, 'Chef Ramana Reddy', 'Rayalaseema meals, ragi sangati', 'Per 50 guests', 15000, 4.8, 130),
     ]);
     final now = _now();
     Auction a(String id, String pid, String slot, int requests, int top, int mins) {

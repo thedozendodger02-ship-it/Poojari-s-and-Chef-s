@@ -16,7 +16,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
-  final _city = TextEditingController(text: 'Hyderabad');
+  final _city = TextEditingController(text: 'Kadapa');
   final _spec = TextEditingController();
   final _lang = TextEditingController();
   final _fee = TextEditingController(text: '4000');

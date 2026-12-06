@@ -21,7 +21,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: [
       Text('Book for your ceremony',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-      Text('Hyderabad', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      Text('Kadapa', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       const SizedBox(height: 12),
       SegmentedButton<ProviderType?>(
         segments: const [
