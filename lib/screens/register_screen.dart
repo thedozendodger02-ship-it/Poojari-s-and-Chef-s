@@ -23,6 +23,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   ProviderType _type = ProviderType.poojari;
   final Set<String> _available = {'Sat', 'Sun'};
   String? _done;
+  String? _error;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -32,12 +34,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     final repo = RepoScope.of(context);
     var name = _name.text.trim();
     if (_type == ProviderType.chef && !name.startsWith('Chef')) name = 'Chef $name';
-    repo.registerProvider(ServiceProvider(
+    setState(() { _busy = true; _error = null; });
+    final err = await repo.registerProvider(ServiceProvider(
       id: 'new${DateTime.now().microsecondsSinceEpoch}',
       type: _type,
       name: name,
@@ -47,7 +50,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
       baseFee: int.parse(_fee.text),
       availableDays: {..._available},
     ));
-    setState(() => _done = name);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (err == null) { _done = name; } else { _error = err; }
+    });
   }
 
   @override
@@ -124,7 +131,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
         OutlinedButton.icon(onPressed: null, icon: const Icon(Icons.upload_file),
             label: const Text('ID proof upload (needs backend)')),
         const SizedBox(height: 20),
-        FilledButton(onPressed: _submit, child: const Text('Submit for verification')),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ),
+        FilledButton(onPressed: _busy ? null : _submit,
+            child: Text(_busy ? 'Submitting…' : 'Submit for verification')),
       ]),
     );
   }

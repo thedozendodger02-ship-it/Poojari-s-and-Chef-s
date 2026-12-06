@@ -30,6 +30,7 @@ class AuctionRules {
   /// Returns an error message, or null if the bid is allowed.
   String? validate(Auction a, int amount, DateTime now) {
     if (a.isClosed(now)) return 'Bidding for this slot has closed.';
+    if (!a.canBid) return 'Only families who requested this slot can bid.';
     if (a.iAmWinning) return 'You are already the top bidder.';
     final min = minimumNextBid(a);
     if (amount < min) return 'Bid at least ${formatInr(min)}.';

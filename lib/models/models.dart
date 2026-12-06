@@ -44,11 +44,14 @@ class ServiceProvider {
 }
 
 class Bid {
-  Bid({required this.bidder, required this.amount, required this.placedAt});
+  Bid({required this.bidder, required this.amount, required this.placedAt, bool? isMine})
+      : isMine = isMine ?? bidder == Bid.me;
+
+  /// "You" or "Family in `locality`": other bidders are never named.
   final String bidder;
   final int amount;
   final DateTime placedAt;
-  bool get isMine => bidder == Bid.me;
+  final bool isMine;
   static const me = 'You';
 }
 
@@ -60,6 +63,7 @@ class Auction {
     required this.slotLabel,
     required this.requestCount,
     required this.closesAt,
+    this.canBid = true,
     List<Bid>? bids,
   }) : bids = bids ?? [];
 
@@ -68,6 +72,9 @@ class Auction {
   final String slotLabel;
   final int requestCount;
   DateTime closesAt;
+
+  /// Only families who requested this slot may bid.
+  final bool canBid;
 
   /// Newest (highest) bid first.
   final List<Bid> bids;
@@ -89,4 +96,15 @@ class ClosedAuction {
   final String providerName;
   final int baseFee;
   final int winningBid;
+}
+
+const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/// "Sat 19 Dec, 7:30 AM" in the phone's local time.
+String formatSlot(DateTime t) {
+  final l = t.toLocal();
+  final h = l.hour % 12 == 0 ? 12 : l.hour % 12;
+  final m = l.minute.toString().padLeft(2, '0');
+  return '${_weekdays[l.weekday - 1]} ${l.day} ${_months[l.month - 1]}, $h:$m ${l.hour < 12 ? 'AM' : 'PM'}';
 }

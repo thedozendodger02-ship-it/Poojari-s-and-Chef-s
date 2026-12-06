@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shubhakaryam/data/booking_repository.dart';
 import 'package:shubhakaryam/logic/auction_rules.dart';
 import 'package:shubhakaryam/logic/commission.dart';
+import 'package:shubhakaryam/models/models.dart';
 
 void main() {
   group('CommissionSplit', () {
@@ -26,6 +27,11 @@ void main() {
     });
   });
 
+  test('formatSlot', () {
+    expect(formatSlot(DateTime(2026, 12, 19, 7, 30)), 'Sat 19 Dec, 7:30 AM');
+    expect(formatSlot(DateTime(2026, 12, 27, 12, 5)), 'Sun 27 Dec, 12:05 PM');
+  });
+
   test('formatInr uses Indian grouping', () {
     expect(formatInr(250), '₹250');
     expect(formatInr(8100), '₹8,100');
@@ -45,25 +51,25 @@ void main() {
       expect(repo.auctionFor('p2'), isNull);
     });
 
-    test('bid must beat the top bid by at least ₹250', () {
+    test('bid must beat the top bid by at least ₹250', () async {
       final a = repo.auctionFor('p1')!;
-      expect(repo.placeBid(a.id, 7700), contains('₹7,850'));
-      expect(repo.placeBid(a.id, 7850), isNull);
+      expect(await repo.placeBid(a.id, 7700), contains('₹7,850'));
+      expect(await repo.placeBid(a.id, 7850), isNull);
       expect(a.iAmWinning, isTrue);
-      expect(repo.placeBid(a.id, 9000), 'You are already the top bidder.');
+      expect(await repo.placeBid(a.id, 9000), 'You are already the top bidder.');
     });
 
-    test('a bid in the last 5 minutes extends the close by 5 minutes', () {
+    test('a bid in the last 5 minutes extends the close by 5 minutes', () async {
       final a = repo.auctionFor('p1')!;
       a.closesAt = now.add(const Duration(minutes: 2));
-      repo.placeBid(a.id, 8000);
+      await repo.placeBid(a.id, 8000);
       expect(a.closesAt, now.add(const Duration(minutes: 7)));
     });
 
-    test('no bids after close', () {
+    test('no bids after close', () async {
       final a = repo.auctionFor('p1')!;
       a.closesAt = now;
-      expect(repo.placeBid(a.id, 9000), 'Bidding for this slot has closed.');
+      expect(await repo.placeBid(a.id, 9000), 'Bidding for this slot has closed.');
     });
   });
 }

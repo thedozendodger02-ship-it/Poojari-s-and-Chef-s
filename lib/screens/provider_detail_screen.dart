@@ -52,8 +52,21 @@ class _DirectBooking extends StatefulWidget {
 }
 
 class _DirectBookingState extends State<_DirectBooking> {
-  DateTime _when = DateTime.now().add(const Duration(days: 14));
-  bool _sent = false;
+  DateTime _when = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day + 14, 9);
+  bool _busy = false;
+  String? _result;
+
+  Future<void> _pick() async {
+    final d = await showDatePicker(
+        context: context, initialDate: _when,
+        firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
+    if (d == null || !mounted) return;
+    final t = await showTimePicker(
+        context: context, initialTime: TimeOfDay.fromDateTime(_when),
+        helpText: 'Muhurtham time');
+    if (t == null) return;
+    setState(() => _when = DateTime(d.year, d.month, d.day, t.hour, t.minute));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,31 +87,24 @@ class _DirectBookingState extends State<_DirectBooking> {
       const SizedBox(height: 12),
       OutlinedButton.icon(
         icon: const Icon(Icons.event),
-        label: Text('${_when.day}/${_when.month}/${_when.year}'),
-        onPressed: () async {
-          final d = await showDatePicker(
-              context: context, initialDate: _when,
-              firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
-          if (d != null) setState(() => _when = d);
-        },
+        label: Text(formatSlot(_when)),
+        onPressed: _result != null ? null : _pick,
       ),
       const SizedBox(height: 12),
       FilledButton(
-        onPressed: _sent ? null : () {
-          repo.requestBooking(p.id, _when);
-          setState(() => _sent = true);
+        onPressed: _busy || _result != null ? null : () async {
+          setState(() => _busy = true);
+          final msg = await repo.requestBooking(p.id, _when);
+          if (mounted) setState(() { _busy = false; _result = msg; });
         },
-        child: Text('Book at ${formatInr(p.baseFee)}'),
+        child: Text(_busy ? 'Sending…' : 'Book at ${formatInr(p.baseFee)}'),
       ),
-      if (_sent)
+      if (_result != null)
         Container(
           margin: const EdgeInsets.only(top: 12),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: AppColors.leafLight, borderRadius: BorderRadius.circular(14)),
-          child: Text(
-              'Request sent. The provider confirms within 2 hours; you pay '
-              '${formatInr(repo.rules.holdDeposit(p.baseFee))} (${repo.rules.holdDepositPercent}%) to hold the slot.',
-              style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w600)),
+          child: Text(_result!, style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w600)),
         ),
     ]);
   }
@@ -115,6 +121,7 @@ class _AuctionPanelState extends State<_AuctionPanel> {
   final _custom = TextEditingController();
   late final Timer _tick;
   String? _error;
+  bool _busy = false;
 
   @override
   void initState() {
@@ -129,9 +136,11 @@ class _AuctionPanelState extends State<_AuctionPanel> {
     super.dispose();
   }
 
-  void _bid(int amount) {
-    final err = RepoScope.of(context).placeBid(widget.auction.id, amount);
-    setState(() => _error = err);
+  Future<void> _bid(int amount) async {
+    setState(() => _busy = true);
+    final err = await RepoScope.of(context).placeBid(widget.auction.id, amount);
+    if (!mounted) return;
+    setState(() { _error = err; _busy = false; });
     if (err == null) _custom.clear();
   }
 
@@ -145,9 +154,11 @@ class _AuctionPanelState extends State<_AuctionPanel> {
   Widget build(BuildContext context) {
     final repo = RepoScope.of(context);
     final a = widget.auction;
-    final top = a.topBid!;
     final closed = a.isClosed(DateTime.now());
     final mine = a.iAmWinning;
+    final blocked = mine || closed || _busy || !a.canBid;
+    // First bid starts at the base fee; later bids raise the top bid.
+    int quick(int x) => a.topBid == null ? a.provider.baseFee + x - repo.rules.minRaise : a.currentPrice + x;
     final minNext = repo.rules.minimumNextBid(a);
     final split = CommissionSplit.calculate(baseFee: a.provider.baseFee, winningBid: a.currentPrice);
     const dark = TextStyle(color: Colors.black87);
@@ -165,9 +176,9 @@ class _AuctionPanelState extends State<_AuctionPanel> {
                   style: const TextStyle(fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
             ]),
             const SizedBox(height: 8),
-            Text('Top bid · ${top.bidder}', style: const TextStyle(fontSize: 13)),
+            Text(a.topBid == null ? 'No bids yet · starts at base fee' : 'Top bid · ${a.topBid!.bidder}', style: const TextStyle(fontSize: 13)),
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Expanded(child: Text(formatInr(top.amount),
+              Expanded(child: Text(formatInr(a.currentPrice),
                   style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w800, height: 1.1))),
               Text('${a.requestCount} families\n${a.bids.length} bids',
                   textAlign: TextAlign.right, style: const TextStyle(fontSize: 13)),
@@ -180,6 +191,7 @@ class _AuctionPanelState extends State<_AuctionPanel> {
                   borderRadius: BorderRadius.circular(10)),
               child: Text(
                 closed ? 'Bidding closed'
+                    : !a.canBid ? 'Only families who requested this slot can bid'
                     : mine ? 'You are the top bidder'
                     : a.iHaveBid ? 'You were outbid. Raise to stay in'
                     : 'Minimum next bid ${formatInr(minNext)}',
@@ -196,8 +208,8 @@ class _AuctionPanelState extends State<_AuctionPanel> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: OutlinedButton(
-                onPressed: mine || closed ? null : () => _bid(top.amount + x),
-                child: Text('+${formatInr(x)}'),
+                onPressed: blocked ? null : () => _bid(quick(x)),
+                child: Text(a.topBid == null ? formatInr(quick(x)) : '+${formatInr(x)}'),
               ),
             ),
           ),
@@ -217,7 +229,7 @@ class _AuctionPanelState extends State<_AuctionPanel> {
           height: 56,
           child: FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(80, 56)),
-            onPressed: mine || closed ? null : () {
+            onPressed: blocked ? null : () {
               final v = int.tryParse(_custom.text);
               if (v == null) {
                 setState(() => _error = 'Enter an amount.');

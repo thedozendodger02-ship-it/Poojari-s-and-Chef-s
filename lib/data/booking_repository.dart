@@ -14,15 +14,28 @@ abstract class BookingRepository extends ChangeNotifier {
   List<Auction> get auctions;
   List<ClosedAuction> get closedAuctions;
 
+  /// Admins see the Earnings tab.
+  bool get isAdmin;
+
+  /// True while the first load is running.
+  bool get loading => false;
+
+  /// Last load error to show, if any.
+  String? get loadError => null;
+
+  Future<void> refresh() async {}
+
   Auction? auctionFor(String providerId);
 
   /// Returns an error message, or null when the bid was placed.
-  String? placeBid(String auctionId, int amount);
+  Future<String?> placeBid(String auctionId, int amount);
 
-  void registerProvider(ServiceProvider p);
+  /// Returns an error message, or null when registered.
+  Future<String?> registerProvider(ServiceProvider p);
 
-  /// Book a provider that is not in high demand, at the base fee.
-  void requestBooking(String providerId, DateTime when);
+  /// Ask for a provider at a time. Returns a message for the user. When
+  /// enough families ask for the same slot it turns into an auction.
+  Future<String> requestBooking(String providerId, DateTime when);
 }
 
 class MockBookingRepository extends BookingRepository {
@@ -105,7 +118,10 @@ class MockBookingRepository extends BookingRepository {
   }
 
   @override
-  String? placeBid(String auctionId, int amount) {
+  final bool isAdmin = true; // demo: show the Earnings tab
+
+  @override
+  Future<String?> placeBid(String auctionId, int amount) async {
     final a = auctions.firstWhere((x) => x.id == auctionId);
     final now = _now();
     final error = rules.validate(a, amount, now);
@@ -139,15 +155,18 @@ class MockBookingRepository extends BookingRepository {
   }
 
   @override
-  void registerProvider(ServiceProvider p) {
+  Future<String?> registerProvider(ServiceProvider p) async {
     providers.add(p);
     notifyListeners();
+    return null;
   }
 
   @override
-  void requestBooking(String providerId, DateTime when) {
+  Future<String> requestBooking(String providerId, DateTime when) async {
     bookingRequests.add((providerId: providerId, when: when));
     notifyListeners();
+    return 'Request sent. The provider confirms within 2 hours; you pay '
+        '${rules.holdDepositPercent}% to hold the slot.';
   }
 
   @override
