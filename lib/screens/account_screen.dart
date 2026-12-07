@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../config.dart';
-import '../logic/auction_rules.dart';
+import '../logic/rules.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/models.dart';
@@ -81,12 +81,21 @@ class AccountScreen extends StatelessWidget {
         SectionTitle(l.demoViewAs),
         Text(l.demoNote, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 8),
-        SegmentedButton<UserRole>(
-          segments: [for (final r in UserRole.values) ButtonSegment(value: r, label: Text(r.tr(l), textAlign: TextAlign.center))],
-          selected: {repo.role},
-          showSelectedIcon: false,
-          onSelectionChanged: (s) => repo.switchDemoRole(s.first),
-        ),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final (key, label) in [
+            ('customer', l.roleCustomer),
+            ('poojari', l.typePoojari),
+            ('chef', '${l.typeChef} 1'),
+            ('chef2', '${l.typeChef} 2'),
+            ('admin', l.roleAdmin),
+            ('super', l.roleSuperAdmin),
+          ])
+            ChoiceChip(
+              label: Text(label),
+              selected: repo.demoPersona == key,
+              onSelected: (_) => repo.switchDemoPersona(key),
+            ),
+        ]),
       ] else ...[
         const SizedBox(height: 24),
         OutlinedButton.icon(

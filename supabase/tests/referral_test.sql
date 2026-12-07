@@ -46,11 +46,13 @@ select t.login('00000000-0000-0000-0000-0000000000ad');
 select t.expect_error($$update providers set verified = true where id = (select id from ref)$$, 'Call the provider');
 select confirm_provider_call((select id from ref));
 update providers set verified = true where id = (select id from ref);
+-- the poojari has no app: the admin enters the dakshina they gave on the phone
+insert into pooja_dakshina (provider_id, pooja_type, dakshina) select id, 'satyanarayana_vratham', 3000 from ref;
 select t.expect_error($$update providers set emergency_available = true where id = (select id from ref)$$, 'use the app');
 
 -- a family books; the admin answers for the provider, who has no app
 select t.login('00000000-0000-0000-0000-000000000003');
-select request_booking((select id from ref), now() + interval '5 days');
+select request_booking((select id from ref), now() + interval '5 days', 'satyanarayana_vratham');
 select t.login('00000000-0000-0000-0000-0000000000ad');
 do $$ begin assert (select not provider_has_app and provider_phone = '+919700012345' from booking_view
                     where provider_id = (select id from ref)), 'admin sees the provider has no app, and the phone'; end $$;

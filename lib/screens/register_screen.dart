@@ -4,7 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../logic/auction_rules.dart';
+import '../logic/rules.dart';
 import '../logic/location.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
@@ -40,6 +40,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _spec = TextEditingController();
   final _lang = TextEditingController();
   final _fee = TextEditingController(text: '4000');
+  final _exp = TextEditingController();
   ProviderType _type = ProviderType.poojari;
   final Set<String> _available = {'Sat', 'Sun'};
   String? _idFile;
@@ -78,6 +79,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _spec.text = l.specialities;
     _lang.text = l.languages;
     _fee.text = '${l.expectedFee ?? l.baseFee}';
+    _exp.text = '${l.experienceYears ?? ''}';
     _type = l.type;
     _available..clear()..addAll(l.availableDays);
     if (l.idProofPath != null) _idFile = context.l.idUploadedShort;
@@ -85,7 +87,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _phone, _city, _spec, _lang, _fee]) {
+    for (final c in [_name, _phone, _city, _spec, _lang, _fee, _exp]) {
       c.dispose();
     }
     super.dispose();
@@ -226,6 +228,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       err = await repo.registerProvider(ServiceProvider(
         id: repo.me?.id ?? '', type: _type, name: name, specialities: specialities, languages: languages,
         city: _city.text.trim(), baseFee: fee, expectedFee: fee, availableDays: {..._available},
+        experienceYears: int.tryParse(_exp.text),
       ));
     }
     if (!mounted) return;
@@ -413,16 +416,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
         TextFormField(controller: _fee, keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(
-                labelText: _type == ProviderType.chef ? l.expectedFeePer50 : l.expectedFee,
+                labelText: _type == ProviderType.chef ? l.usualPerPlate : l.expectedFee,
                 prefixText: '₹ '),
             validator: (v) => (int.tryParse(v ?? '') ?? 0) > 0 ? null : l.feeRequired),
-        const SizedBox(height: 6),
-        Text(
-            listing != null
-                ? l.currentPriceNote(formatInr(listing.baseFee))
-                : l.newPriceNote(100 - repo.rules.platformSharePercent),
-            style: t.bodySmall),
+        if (listing != null) ...[
+          const SizedBox(height: 6),
+          Text(l.currentPriceNote(formatInr(listing.baseFee)), style: t.bodySmall),
+        ],
         gap,
+        if (!_refer) ...[
+          TextFormField(controller: _exp, keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(2)],
+              decoration: InputDecoration(labelText: l.experienceLabel)),
+          gap,
+        ],
         Text(l.availableOn, style: t.titleSmall),
         Wrap(spacing: 6, children: [
           for (final d in _days)

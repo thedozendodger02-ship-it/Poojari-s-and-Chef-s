@@ -78,21 +78,10 @@
   "changeNumber": "Change number",
   "yourName": "Your name",
   "yourArea": "Your area in Kadapa",
-  "bidPrivacy": "When you bid, others see only \"{label}\", never your name.",
-  "@bidPrivacy": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "continueBtn": "Continue",
   "invalidPhone": "Enter a valid 10-digit mobile number.",
   "enterName": "Enter your name.",
   "noProviders": "No providers yet.",
-  "topBid": "top bid",
-  "base": "base",
-  "highDemandChip": "High demand · bidding",
   "ratingLine": "★ {rating} · {count} bookings",
   "@ratingLine": {
     "placeholders": {
@@ -105,93 +94,8 @@
     }
   },
   "newNotRated": "New · not yet rated",
-  "detailIntro": "{spec}. {count} completed bookings. Base fee {price}.",
-  "@detailIntro": {
-    "placeholders": {
-      "spec": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "notInDemand": "Not in high demand: book now at the base fee.",
-  "bookAt": "Book at {price}",
-  "@bookAt": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
   "sending": "Sending…",
   "muhurthamTime": "Muhurtham time",
-  "noBidsYet": "No bids yet · starts at base fee",
-  "topBidBy": "Top bid · {name}",
-  "@topBidBy": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "familiesBids": "{families} families\n{bids} bids",
-  "@familiesBids": {
-    "placeholders": {
-      "families": {
-        "type": "int"
-      },
-      "bids": {
-        "type": "int"
-      }
-    }
-  },
-  "biddingClosed": "Bidding closed",
-  "onlyRequestersShort": "Only families who requested this slot can bid",
-  "youAreTop": "You are the top bidder",
-  "outbidRaise": "You were outbid. Raise to stay in",
-  "minNextBid": "Minimum next bid {price}",
-  "@minNextBid": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "orEnterBid": "Or enter your bid",
-  "bid": "Bid",
-  "enterAmount": "Enter an amount.",
-  "ifWins": "If this bid wins, the provider gets {payout} (base {base} + half of {extra} extra). You pay {deposit} now to hold the slot.",
-  "@ifWins": {
-    "placeholders": {
-      "payout": {
-        "type": "String"
-      },
-      "base": {
-        "type": "String"
-      },
-      "extra": {
-        "type": "String"
-      },
-      "deposit": {
-        "type": "String"
-      }
-    }
-  },
-  "bidHistory": "Bid history",
-  "requestSent": "Request sent. The provider confirms within 2 hours; you pay {percent}% to hold the slot.",
-  "@requestSent": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "slotNowAuction": "This slot is in high demand, so it is now open for bidding. Open the provider again to place your bid.",
   "viewPhoto": "Photo of {name}",
   "@viewPhoto": {
     "placeholders": {
@@ -223,7 +127,7 @@
       }
     }
   },
-  "emergencyPriceNote": "Emergency price = provider's fee + {percent}%. You can set a maximum budget.",
+  "emergencyPriceNote": "Poojari: basic dakshina + {percent}%. Chef: their emergency rate per plate. You can set a maximum budget.",
   "@emergencyPriceNote": {
     "placeholders": {
       "percent": {
@@ -237,7 +141,7 @@
   "emAccepted": "Accepted",
   "emCancelled": "Cancelled",
   "emExpired": "Expired",
-  "guestsCount": "{count} guests",
+  "guestsCount": "{count} plates",
   "@guestsCount": {
     "placeholders": {
       "count": {
@@ -280,12 +184,12 @@
   },
   "neededAtHelp": "Needed at",
   "areaInKadapa": "Area in Kadapa",
-  "guestsLabel": "Number of guests",
-  "guestsRequired": "Enter the number of guests.",
+  "guestsLabel": "Number of plates",
+  "guestsRequired": "Enter the number of plates.",
   "maxBudgetLabel": "Maximum budget (optional)",
   "budgetInvalid": "Enter an amount or leave empty.",
   "notesLabel": "Notes (optional)",
-  "emergencyFormNote": "Price is the provider's fee + {percent}% emergency charge. Only providers within your budget can accept.",
+  "emergencyFormNote": "Poojari: basic dakshina + {percent}% for the short notice. Chef: their emergency rate × plates. Only those within your budget can accept.",
   "@emergencyFormNote": {
     "placeholders": {
       "percent": {
@@ -296,32 +200,14 @@
   "sendEmergency": "Send emergency request",
   "emergencySent": "Request sent to available providers.",
   "myBookings": "My bookings",
-  "bidding": "Bidding",
-  "noBids": "No bids. Providers marked \"High demand\" in Explore are open for bidding.",
-  "winningSlot": "Winning · {slot}",
-  "@winningSlot": {
-    "placeholders": {
-      "slot": {
-        "type": "String"
-      }
-    }
-  },
-  "outbidSlot": "Outbid · {slot}",
-  "@outbidSlot": {
-    "placeholders": {
-      "slot": {
-        "type": "String"
-      }
-    }
-  },
   "upcoming": "Upcoming",
   "nothingBooked": "Nothing booked yet.",
   "stPending": "Waiting for provider",
   "stConfirmed": "Confirmed",
   "stDeclined": "Declined",
-  "stInAuction": "In bidding",
-  "stWon": "Won",
-  "stLost": "Outbid",
+  "stInAuction": "Old bidding (closed)",
+  "stWon": "Booked",
+  "stLost": "Not booked",
   "stCancelled": "Cancelled",
   "payToHold": "Pay {deposit} now to hold the slot, the rest after the ceremony.",
   "@payToHold": {
@@ -339,7 +225,7 @@
   "registerFromAccount": "Register as a provider from Account.",
   "verified": "Verified",
   "underReview": "Under review",
-  "yourPrice": "Your price: {price}",
+  "yourPrice": "Usual price per plate: {price}",
   "@yourPrice": {
     "placeholders": {
       "price": {
@@ -347,22 +233,11 @@
       }
     }
   },
-  "youAsked": "You asked for {price}. Prices are set by Shubhakaryam.",
+  "youAsked": "You asked for {price}.",
   "@youAsked": {
     "placeholders": {
       "price": {
         "type": "String"
-      }
-    }
-  },
-  "biddingShare": "In bidding you get {base} + {percent}% of every rupee bid above it.",
-  "@biddingShare": {
-    "placeholders": {
-      "base": {
-        "type": "String"
-      },
-      "percent": {
-        "type": "int"
       }
     }
   },
@@ -418,7 +293,7 @@
   "confirmedCanCall": "Confirmed. The family can now call you.",
   "confirmedBookings": "Confirmed bookings",
   "noConfirmed": "No confirmed bookings yet.",
-  "wonInBidding": "Won in bidding",
+  "wonInBidding": "Booked (old bidding)",
   "booked": "Booked",
   "overBudgetNote": "Your emergency price {price} is above their budget of {budget}.",
   "@overBudgetNote": {
@@ -467,7 +342,7 @@
     }
   },
   "notGiven": "not given",
-  "priceLine": "Price {price}",
+  "priceLine": "Basic amount {price}",
   "@priceLine": {
     "placeholders": {
       "price": {
@@ -486,7 +361,7 @@
   "viewId": "View ID proof",
   "noId": "No ID proof",
   "noPhoto": "No photo",
-  "setPrice": "Set price",
+  "setPrice": "Set basic amount",
   "approve": "Approve",
   "suspend": "Suspend",
   "nowLive": "{name} is now live.",
@@ -505,9 +380,9 @@
       }
     }
   },
-  "checkPriceFirst": "Check the price with the super admin before approving.",
+  "checkPriceFirst": "Check the basic amount with the super admin before approving.",
   "checkPhotoId": "Check that the photo matches the ID proof.",
-  "priceFor": "Price for {name}",
+  "priceFor": "Basic amount for {name}",
   "@priceFor": {
     "placeholders": {
       "name": {
@@ -523,9 +398,8 @@
       }
     }
   },
-  "pricePer50": "Price per 50 guests",
-  "priceLabel": "Price",
-  "priceSet": "Price set to {price}.",
+  "priceLabel": "Amount",
+  "priceSet": "Set to {price}.",
   "@priceSet": {
     "placeholders": {
       "price": {
@@ -534,72 +408,18 @@
     }
   },
   "onlySuperRates": "Only the super admin can change these.",
-  "rShare": "Your share of the extra over base fee",
-  "rShareHelp": "Bids and emergency surcharge. 50 = half.",
-  "rStandard": "Commission on normal bookings",
-  "rStandardHelp": "0 = normal bookings are free.",
-  "rSurcharge": "Emergency surcharge",
-  "rSurchargeHelp": "Added to the provider's fee for urgent bookings.",
+  "rStandard": "Commission on chef bookings",
+  "rStandardHelp": "0 = chef bookings are free.",
+  "rSurcharge": "Emergency extra on basic dakshina",
+  "rSurchargeHelp": "Poojaris only. Chefs set their own emergency rate per plate.",
   "rWindow": "Emergency window",
   "rWindowHelp": "How soon a booking counts as an emergency.",
-  "rThreshold": "Requests that open bidding",
-  "rThresholdHelp": "For the same provider, date and time.",
-  "rMinRaise": "Minimum bid raise",
-  "rMaxMultiple": "Reject bids above",
-  "rMaxMultipleHelp": "Catches typos such as an extra zero.",
   "rDeposit": "Deposit to hold a slot",
   "unitHours": "hours",
-  "unitRequests": "requests",
-  "unitTimesCurrent": "× current",
   "undoChanges": "Undo changes",
   "saveRates": "Save rates",
   "ratesSaved": "Rates saved. They apply from now on.",
   "whatTheseMean": "What these mean today",
-  "sampleBidding": "Bidding: base {base}, won at {total} → you {mine}, provider {theirs}.",
-  "@sampleBidding": {
-    "placeholders": {
-      "base": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      },
-      "mine": {
-        "type": "String"
-      },
-      "theirs": {
-        "type": "String"
-      }
-    }
-  },
-  "sampleEmergency": "Emergency: base {base} → family pays {total}, you {mine}, provider {theirs}.",
-  "@sampleEmergency": {
-    "placeholders": {
-      "base": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      },
-      "mine": {
-        "type": "String"
-      },
-      "theirs": {
-        "type": "String"
-      }
-    }
-  },
-  "sampleNormal": "Normal booking of {price} → you {mine}.",
-  "@sampleNormal": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      },
-      "mine": {
-        "type": "String"
-      }
-    }
-  },
   "searchUsers": "Search name or phone",
   "onlySuperRoles": "Only the super admin can change roles.",
   "noNameYet": "(no name yet)",
@@ -615,15 +435,15 @@
     }
   },
   "totalCommission": "Total commission",
-  "fromBidding": "From bidding",
+  "fromBidding": "Old bidding (archived)",
   "fromEmergencies": "From emergencies",
-  "fromNormal": "From normal bookings",
+  "fromNormal": "From poojari bookings",
   "bookingsHeading": "Bookings",
   "noEarnings": "No earnings yet.",
-  "srcBidding": "Bidding",
+  "srcBidding": "Old bidding",
   "srcEmergency": "Emergency",
-  "srcNormal": "Normal",
-  "earningLine": "{source} · base {base} · paid {paid} · provider {provider}",
+  "srcNormal": "Poojari",
+  "earningLine": "{source} · amount {base} · paid {paid} · provider {provider}",
   "@earningLine": {
     "placeholders": {
       "source": {
@@ -654,7 +474,7 @@
   "workWithUs": "Work with us",
   "registerAsProvider": "Register as a poojari or chef",
   "editMyListing": "Edit my listing",
-  "registerPitch": "Get bookings in Kadapa. Prices are set with Shubhakaryam.",
+  "registerPitch": "Get bookings in Kadapa. Poojaris set their dakshina; chefs quote for each function.",
   "liveAs": "Live · {type}",
   "@liveAs": {
     "placeholders": {
@@ -684,25 +504,16 @@
   "cityArea": "City and service area",
   "specialities": "Specialities",
   "specHintPoojari": "Griha pravesham, Rudrabhishekam",
-  "specHintChef": "Rayalaseema meals, tiffins",
+  "specHintChef": "Rayalaseema meals, wedding feasts",
   "languagesLabel": "Languages",
   "languagesHint": "Telugu, Sanskrit",
-  "expectedFee": "Your expected fee",
-  "expectedFeePer50": "Your expected fee per 50 guests",
-  "feeRequired": "Enter your expected fee.",
-  "currentPriceNote": "Your current price is {price}, set by Shubhakaryam. Changing the expected fee asks for a review.",
+  "expectedFee": "Basic dakshina (for urgent requests)",
+  "feeRequired": "Enter the amount.",
+  "currentPriceNote": "Now {price}, checked by Shubhakaryam. Changing it asks for a review.",
   "@currentPriceNote": {
     "placeholders": {
       "price": {
         "type": "String"
-      }
-    }
-  },
-  "newPriceNote": "Shubhakaryam confirms the final price with you. In high demand your slot is auctioned and you also get {percent}% of anything bid above it.",
-  "@newPriceNote": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
       }
     }
   },
@@ -748,25 +559,6 @@
     }
   },
   "msgSignIn": "Sign in first.",
-  "msgBiddingClosed": "Bidding for this slot has closed.",
-  "msgOnlyRequesters": "Only families who requested this slot can bid.",
-  "msgAlreadyTop": "You are already the top bidder.",
-  "msgBidAtLeast": "Bid at least {price}.",
-  "@msgBidAtLeast": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "msgTypo": "That is over {times}× the current bid. Check the amount.",
-  "@msgTypo": {
-    "placeholders": {
-      "times": {
-        "type": "String"
-      }
-    }
-  },
   "msgProviderUnavailable": "This provider is not available.",
   "msgPickFuture": "Pick a time in the future.",
   "msgEmergencyWindow": "Emergency requests are for the next {hours} hours. For later dates, book normally.",
@@ -1035,5 +827,735 @@
   "msgEnterName": "Enter the name.",
   "msgEnterFee": "Enter the expected fee.",
   "msgAddPhoto": "Add a photo.",
-  "msgUploadId": "Upload the ID proof."
+  "msgUploadId": "Upload the ID proof.",
+  "bookChefTitle": "Book a Chef",
+  "bookChefSub": "Choose your menu, get sealed quotes, pick one chef.",
+  "notificationsTitle": "Notifications",
+  "noNotifications": "No notifications yet.",
+  "dakshinaFromLabel": "dakshina from",
+  "getQuotes": "Get quotes",
+  "upToPlates": "Up to {count} plates",
+  "@upToPlates": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seniorPoojari": "Senior Poojari",
+  "yearsExperience": "{count} years experience",
+  "@yearsExperience": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingReviews": "★ {rating} ({reviews} reviews) · {done} functions done",
+  "@ratingReviews": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "reviews": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "functionsDone": "{count} functions done",
+  "@functionsDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foodSatvik": "Pure Satvik",
+  "foodVeg": "Veg",
+  "foodNonveg": "Non-Veg",
+  "foodSatvikHelp": "No onion, no garlic. Only Satvik items, only Pure Satvik chefs.",
+  "foodVegHelp": "Vegetarian items, Satvik included.",
+  "foodNonvegHelp": "Veg and non-veg items.",
+  "poojasAndDakshina": "Poojas and dakshina",
+  "muhurthamDakshinaLine": "Muhurtham day: {price}",
+  "@muhurthamDakshinaLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "noPoojasYet": "Dakshina not set yet.",
+  "choosePooja": "Choose the pooja",
+  "chooseDateTime": "Choose date and time",
+  "dakshinaForDay": "Dakshina for {pooja}",
+  "@dakshinaForDay": {
+    "placeholders": {
+      "pooja": {
+        "type": "String"
+      }
+    }
+  },
+  "muhurthamDayNote": "Muhurtham day dakshina applies on this date.",
+  "bookPoojari": "Book Poojari",
+  "booking": "Booking…",
+  "poojariBooked": "Booked. This time is held for you; {name} will confirm and you will be notified.",
+  "@poojariBooked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTakenWarn": "This poojari is already booked near this time. Please choose another time.",
+  "unavailableHint": "Greyed-out dates: the poojari is not available.",
+  "firstComeNote": "First come, first booked. The dakshina is the same for every family.",
+  "needCookTitle": "Need a cook for this function?",
+  "needCookSub": "We fill in the date, time and place. Pure Satvik food to start with.",
+  "needCookBtn": "Find a cook",
+  "reviewsTitle": "Reviews",
+  "noReviews": "No reviews yet.",
+  "cooksLabel": "Cooks",
+  "menuTitle": "Menu",
+  "menuCount": "{count} items",
+  "@menuCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workPhotosTitle": "Photos of work",
+  "askQuotes": "Ask for quotes",
+  "emergencyRateLine": "Emergency rate: {price} per plate",
+  "@emergencyRateLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "stepFood": "Food type",
+  "stepMenu": "Menu",
+  "stepDetails": "Details",
+  "stepChefs": "Chefs",
+  "stepOf": "Step {step} of 4 · {name}",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "next": "Next",
+  "back": "Back",
+  "searchItems": "Search items",
+  "selectedItems": "Selected items ({count})",
+  "@selectedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noneSelected": "Nothing selected yet. Tick the items you want.",
+  "addCustomItem": "Item not in the list? Add it",
+  "customItemHint": "Item name",
+  "add": "Add",
+  "customTag": "your item",
+  "customItemsNote": "Your own items go to the chefs too, and they quote for them.",
+  "noItemsFound": "No items found.",
+  "platesLabel": "Number of plates",
+  "functionTypeLabel": "Function",
+  "functionHint": "Gruhapravesam, wedding, birthday…",
+  "eventAtLabel": "Date and time: {when}",
+  "@eventAtLabel": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "satvikExtras": "Satvik extras",
+  "madiLabel": "Madi cooking (after bath, in madi clothes)",
+  "naivedyamLabel": "Naivedyam to God before serving",
+  "deadlineLabel": "Chefs can send quotes for",
+  "hoursCount": "{count} hours",
+  "@hoursCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "findingChefs": "Finding chefs…",
+  "matchingChefsTitle": "Chefs who cook all {count} items",
+  "@matchingChefsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchingNote": "Free on your date, take {plates} plates, and cook your food type.",
+  "@matchingNote": {
+    "placeholders": {
+      "plates": {
+        "type": "int"
+      }
+    }
+  },
+  "noFullMatch": "No chef cooks all your items. These come closest:",
+  "noChefsAtAll": "No chef is free for this date and number of plates. Try another date or fewer plates.",
+  "canMakeXofY": "Can make {x} of {y} items",
+  "@canMakeXofY": {
+    "placeholders": {
+      "x": {
+        "type": "int"
+      },
+      "y": {
+        "type": "int"
+      }
+    }
+  },
+  "missingItems": "Missing: {items}",
+  "@missingItems": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "sendToAll": "Send to all matching chefs",
+  "sendRequest": "Send Request ({count})",
+  "@sendRequest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestSentChefs": "Request sent to {count} chefs. Quotes come in within {hours} hours.",
+  "@requestSentChefs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "quotesSealedNote": "Each chef sees only their own quote. You see all of them.",
+  "crDetailTitle": "Cooking request",
+  "platesCount": "{count} plates",
+  "@platesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quotesClose": "Quotes close {when}",
+  "@quotesClose": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "quotesClosed": "Quote time is over",
+  "quotesTitle": "Quotes ({count})",
+  "@quotesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortPrice": "Price",
+  "sortRating": "Rating",
+  "sortDone": "Functions",
+  "perPlate": "{price} per plate",
+  "@perPlate": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "totalPrice": "Total {price}",
+  "@totalPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "incGroceries": "Groceries",
+  "incVessels": "Vessels",
+  "incStaff": "Serving staff",
+  "incCleaning": "Cleaning",
+  "incLeaves": "Banana leaves / plates",
+  "cookingOnly": "Cooking only",
+  "noQuotesYet": "No quotes yet. The chefs have been told.",
+  "waitingChefs": "{count} not quoted yet",
+  "@waitingChefs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "declinedChefs": "{count} declined",
+  "@declinedChefs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectChef": "Select",
+  "confirmChefQ": "Book {name} for {total}?",
+  "@confirmChefQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmChefBody": "The other chefs will be told they were not selected this time.",
+  "confirmBtn": "Confirm",
+  "chefBookedMsg": "Booked. {name} has been told.",
+  "@chefBookedMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "extendDeadline": "Extend deadline (once)",
+  "deadlineExtendedMsg": "Deadline extended. The chefs have been told.",
+  "cancelChefRequestQ": "Cancel this cooking request?",
+  "bookedChef": "Booked: {name}",
+  "@bookedChef": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crOpen": "Waiting for quotes",
+  "crBooked": "Booked",
+  "crCancelled": "Cancelled",
+  "crExpired": "No chef chosen",
+  "quotesCount": "{count} quotes",
+  "@quotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cookingRequests": "Cooking requests",
+  "noCookingRequests": "No cooking requests.",
+  "itemsTitle": "Items ({count})",
+  "@itemsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "satvikExtrasLine": "Madi: {madi} · Naivedyam first: {naivedyam}",
+  "@satvikExtrasLine": {
+    "placeholders": {
+      "madi": {
+        "type": "String"
+      },
+      "naivedyam": {
+        "type": "String"
+      }
+    }
+  },
+  "yes": "Yes",
+  "no": "No",
+  "chefInboxTitle": "Cooking requests for you",
+  "noChefInbox": "No cooking requests yet.",
+  "invInvited": "Quote now",
+  "invQuoted": "Quoted",
+  "invDeclined": "Declined",
+  "invSelected": "You're booked",
+  "invNotSelected": "Not selected this time",
+  "quoteTitle": "Your quote",
+  "pricePerPlateLabel": "Your price per plate",
+  "minPerPlateHelp": "At least {price} per plate for {food}",
+  "@minPerPlateHelp": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "totalAuto": "{plates} plates × {per} = {total}",
+  "@totalAuto": {
+    "placeholders": {
+      "plates": {
+        "type": "int"
+      },
+      "per": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteIncludesQ": "Your price includes",
+  "quoteNote": "Note for the family (optional)",
+  "sendQuote": "Send quote",
+  "updateQuote": "Update quote",
+  "quoteSent": "Quote sent. Only the family sees it.",
+  "declineRequestQ": "Decline this request?",
+  "declinedRequestMsg": "Declined. The family will not see you on this request.",
+  "quoteSealedChef": "Sealed quote: other chefs cannot see your price, and you cannot see theirs.",
+  "familyNotes": "Notes from the family",
+  "quoteForNoApp": "Quote for chefs without the app",
+  "quoteForNoAppNote": "Call the chef, read out the menu, and enter their price per plate.",
+  "quoteForName": "Quote for {name}",
+  "@quoteForName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dakshinaCount": "Dakshina set for {count} poojas",
+  "@dakshinaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dakshinaLabel": "Dakshina",
+  "muhurthamDakshinaLabel": "Muhurtham day dakshina (optional)",
+  "muhurthamDakshinaHelp": "For busy auspicious days. At least the normal dakshina.",
+  "dakshinaFamilyNote": "Families see one dakshina for each pooja. The muhurtham day dakshina applies on days the admins mark.",
+  "iPerformThis": "I perform this pooja",
+  "savedShort": "Saved.",
+  "unavailableDates": "Unavailable dates",
+  "addDate": "Add a date",
+  "unavailableNote": "Families cannot book you on these dates.",
+  "noneYet": "None yet.",
+  "myMenu": "My menu and plates",
+  "menuSummary": "{count} items on your menu · up to {plates} plates",
+  "@menuSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "plates": {
+        "type": "int"
+      }
+    }
+  },
+  "menuSummaryNoPlates": "{count} items on your menu · set your maximum plates to get requests",
+  "@menuSummaryNoPlates": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maxPlatesLabel": "Maximum plates you can cook",
+  "foodTypesLabel": "Food you cook",
+  "satvikReviewNote": "Turning on Pure Satvik sends your listing for a quick check again.",
+  "emergencyRateLabel": "Emergency rate per plate (optional)",
+  "tickItems": "Tick the items you cook",
+  "workPhotos": "Photos of my work",
+  "addPhoto": "Add photo",
+  "photosCount": "{count} of 12 photos",
+  "@photosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removePhotoQ": "Remove this photo?",
+  "remove": "Remove",
+  "experienceLabel": "Years of experience",
+  "usualPerPlate": "Usual price per plate",
+  "poojaLine": "{pooja} · dakshina {price}",
+  "@poojaLine": {
+    "placeholders": {
+      "pooja": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "extraDakshinaGot": "Extra dakshina {price}",
+  "@extraDakshinaGot": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "editListingFor": "Dakshina, dates, menu",
+  "giveExtraDakshina": "Give extra dakshina",
+  "extraDakshinaHelp": "Optional. Only you and the poojari see this. It is never shown to others or used for ranking.",
+  "extraDakshinaThanks": "Thank you. The poojari has been told.",
+  "amountLabel": "Amount",
+  "rate": "Rate",
+  "rateTitle": "Rate {name}",
+  "@rateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewComment": "Comment (optional)",
+  "reviewThanks": "Thank you for your review.",
+  "rated": "Rated",
+  "dakshinaAmount": "Dakshina {price}",
+  "@dakshinaAmount": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "viewRequest": "View",
+  "readyNowPlate": "{count} ready now · from {price} per plate",
+  "@readyNowPlate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "setEmergencyRateFirst": "Set your emergency rate per plate in \"My menu and plates\" to accept urgent requests.",
+  "menuTab": "Menu",
+  "addCategory": "Add category",
+  "addItem": "Add item",
+  "editItem": "Edit item",
+  "editCategory": "Edit category",
+  "nameEnLabel": "Name in English letters",
+  "nameEnHelp": "The Telugu name written in English, like \"Vadalu\".",
+  "nameTeLabel": "Name in Telugu",
+  "categoryLabel": "Category",
+  "activeLabel": "Shown to families and chefs",
+  "hiddenChip": "Hidden",
+  "muhurthamDaysTitle": "Muhurtham days",
+  "muhurthamDaysNote": "On these days, poojaris' muhurtham day dakshina applies.",
+  "rPoojariCommission": "Commission on dakshina",
+  "rPoojariCommissionHelp": "0 = poojari bookings are free. Never taken on extra dakshina.",
+  "rMinVeg": "Minimum per plate · Veg",
+  "rMinNonveg": "Minimum per plate · Non-Veg",
+  "rMinSatvik": "Minimum per plate · Pure Satvik",
+  "rMinHelp": "Chef quotes below this are refused.",
+  "samplePoojari": "Dakshina of {total} → you {mine}, poojari {theirs}.",
+  "@samplePoojari": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      },
+      "theirs": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleChef": "Chef booking of {total} → you {mine}, chef {theirs}.",
+  "@sampleChef": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      },
+      "theirs": {
+        "type": "String"
+      }
+    }
+  },
+  "fromChefs": "From chef bookings",
+  "srcChef": "Chef",
+  "nBookingNew": "New booking: {pooja} on {when}",
+  "@nBookingNew": {
+    "placeholders": {
+      "pooja": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "nBookingConfirmed": "{name} confirmed your booking for {when}",
+  "@nBookingConfirmed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "nBookingDeclined": "{name} cannot come on {when}. Please book another.",
+  "@nBookingDeclined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "nExtraDakshina": "A family gave you extra dakshina of {price}",
+  "@nExtraDakshina": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "nChefRequestNew": "New cooking request: {function}, {plates} plates, {when}",
+  "@nChefRequestNew": {
+    "placeholders": {
+      "function": {
+        "type": "String"
+      },
+      "plates": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "nQuoteReceived": "{name} sent a quote for {function}",
+  "@nQuoteReceived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "function": {
+        "type": "String"
+      }
+    }
+  },
+  "nDeadlineExtended": "Quotes for {function} now close {when}",
+  "@nDeadlineExtended": {
+    "placeholders": {
+      "function": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "nChefSelected": "You're booked: {function} on {when}, total {price}",
+  "@nChefSelected": {
+    "placeholders": {
+      "function": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "nChefNotSelected": "Not selected this time: {function}",
+  "@nChefNotSelected": {
+    "placeholders": {
+      "function": {
+        "type": "String"
+      }
+    }
+  },
+  "nChefRequestCancelled": "The family cancelled: {function}",
+  "@nChefRequestCancelled": {
+    "placeholders": {
+      "function": {
+        "type": "String"
+      }
+    }
+  },
+  "nEmergencyAccepted": "{name} accepted your urgent request · {price}",
+  "@nEmergencyAccepted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "msgChefsViaRequest": "Chefs are booked through a cooking request.",
+  "msgNoSuchPooja": "This poojari does not perform this pooja.",
+  "msgPoojariUnavailable": "The poojari is not available on this date.",
+  "msgMinPlate": "The minimum is {price} per plate for this food type. Please quote at least that.",
+  "@msgMinPlate": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "msgDeadlinePassed": "The quote deadline has passed.",
+  "msgNotInvited": "You were not asked to quote on this request.",
+  "msgRequestClosed": "This request is closed.",
+  "msgOnlySatvik": "Only Pure Satvik chefs can quote on this request.",
+  "msgExtendOnce": "The deadline can be extended only once.",
+  "msgPastFunction": "The deadline cannot go past the function.",
+  "msgPlates": "Enter the number of plates (10 to 10,000).",
+  "msgFunctionType": "Enter the function type.",
+  "msgDeadlineBeforeFunction": "The quote deadline must end before the function. Choose a shorter deadline or a later date.",
+  "msgSelectItem": "Select at least one item.",
+  "msgItemsFood": "Some items do not suit the food type.",
+  "msgSelectChef": "Select at least one chef.",
+  "msgUpTo20": "Select up to 20 chefs.",
+  "msgChefsNotFree": "Some selected chefs are not available for this request.",
+  "msgChefNoLongerFree": "This chef is no longer free on that date. Please choose another quote.",
+  "msgFiveRequests": "You already have 5 open cooking requests.",
+  "msgRateAfter": "You can rate after the function.",
+  "msgTwelvePhotos": "You can add up to 12 photos.",
+  "msgAmountMax": "Enter an amount up to ₹1,00,000.",
+  "msgMuhurthamLow": "Muhurtham day dakshina must be at least the normal dakshina.",
+  "msgMorePlates": "This is more plates than your maximum.",
+  "msgSetRate": "Set your emergency rate per plate first.",
+  "msgYouDeclined": "You have declined this request.",
+  "msgBiddingEnded": "Bidding has ended. Book at the fixed dakshina, or ask chefs for quotes."
 }

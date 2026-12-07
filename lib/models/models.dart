@@ -1,6 +1,9 @@
 import 'dart:typed_data';
 
 import '../logic/location.dart';
+import 'menu.dart';
+
+export 'menu.dart';
 
 enum ProviderType { poojari, chef }
 
@@ -68,6 +71,13 @@ class ServiceProvider {
     this.photoBytes,
     this.userId,
     this.addedBy,
+    this.experienceYears,
+    this.maxPlates,
+    this.servesVeg = true,
+    this.servesNonveg = false,
+    this.pureSatvik = false,
+    this.emergencyPlateRate,
+    this.reviewCount = 0,
   });
 
   final String id;
@@ -104,6 +114,30 @@ class ServiceProvider {
   /// Who registered this provider for a referral reward (null = themselves).
   final String? addedBy;
 
+  final int? experienceYears;
+
+  /// "Senior Poojari" from 20 years.
+  bool get isSenior => (experienceYears ?? 0) >= 20;
+
+  // Chefs only.
+  /// Most plates they can cook for at one function.
+  final int? maxPlates;
+  final bool servesVeg;
+  final bool servesNonveg;
+
+  /// Cooks Pure Satvik food: no onion, garlic, egg or non-veg.
+  final bool pureSatvik;
+
+  /// Rate per plate for emergency bookings.
+  final int? emergencyPlateRate;
+  final int reviewCount;
+
+  bool cooks(FoodType f) => switch (f) {
+        FoodType.satvik => pureSatvik,
+        FoodType.veg => servesVeg,
+        FoodType.nonveg => servesNonveg,
+      };
+
   String get initials {
     final words = name
         .replaceFirst(RegExp(r'^(Pt\.|Chef|Acharya)\s+'), '')
@@ -113,11 +147,13 @@ class ServiceProvider {
   }
 
   ServiceProvider copyWith({int? baseFee, bool? verified, bool? emergencyAvailable, String? idProofPath,
-          String? photoUrl, Uint8List? photoBytes, String? userId}) =>
+          String? photoUrl, Uint8List? photoBytes, String? userId, double? rating, int? reviewCount,
+          int? completedBookings, int? maxPlates, bool clearMaxPlates = false, bool? servesVeg, bool? servesNonveg,
+          bool? pureSatvik, int? emergencyPlateRate, bool clearEmergencyRate = false}) =>
       ServiceProvider(
         id: id, type: type, name: name, specialities: specialities, languages: languages, city: city,
-        baseFee: baseFee ?? this.baseFee, expectedFee: expectedFee, rating: rating,
-        completedBookings: completedBookings, availableDays: availableDays,
+        baseFee: baseFee ?? this.baseFee, expectedFee: expectedFee, rating: rating ?? this.rating,
+        completedBookings: completedBookings ?? this.completedBookings, availableDays: availableDays,
         verified: verified ?? this.verified,
         emergencyAvailable: emergencyAvailable ?? this.emergencyAvailable,
         idProofPath: idProofPath ?? this.idProofPath,
@@ -125,6 +161,13 @@ class ServiceProvider {
         photoBytes: photoBytes ?? this.photoBytes,
         userId: userId ?? this.userId,
         addedBy: addedBy,
+        experienceYears: experienceYears,
+        maxPlates: clearMaxPlates ? null : maxPlates ?? this.maxPlates,
+        servesVeg: servesVeg ?? this.servesVeg,
+        servesNonveg: servesNonveg ?? this.servesNonveg,
+        pureSatvik: pureSatvik ?? this.pureSatvik,
+        emergencyPlateRate: clearEmergencyRate ? null : emergencyPlateRate ?? this.emergencyPlateRate,
+        reviewCount: reviewCount ?? this.reviewCount,
       );
 }
 
@@ -210,50 +253,6 @@ String digits10(String? phone) {
 
 bool isValidMobile(String phone) => RegExp(r'^[6-9]\d{9}$').hasMatch(digits10(phone)) && digits10(phone).length == 10;
 
-class Bid {
-  Bid({required this.bidder, required this.amount, required this.placedAt, bool? isMine})
-      : isMine = isMine ?? bidder == Bid.me;
-
-  /// "You" or "Family in `locality`": other bidders are never named.
-  final String bidder;
-  final int amount;
-  final DateTime placedAt;
-  final bool isMine;
-  static const me = 'You';
-}
-
-/// One provider's date/time slot that is open for bidding.
-class Auction {
-  Auction({
-    required this.id,
-    required this.provider,
-    required this.slot,
-    required this.requestCount,
-    required this.closesAt,
-    this.canBid = true,
-    List<Bid>? bids,
-  }) : bids = bids ?? [];
-
-  final String id;
-  final ServiceProvider provider;
-  final DateTime slot;
-  String get slotLabel => formatSlot(slot);
-  final int requestCount;
-  DateTime closesAt;
-
-  /// Only families who requested this slot may bid.
-  final bool canBid;
-
-  /// Newest (highest) bid first.
-  final List<Bid> bids;
-
-  Bid? get topBid => bids.isEmpty ? null : bids.first;
-  int get currentPrice => topBid?.amount ?? provider.baseFee;
-  bool get iAmWinning => topBid?.isMine ?? false;
-  bool get iHaveBid => bids.any((b) => b.isMine);
-  bool isClosed(DateTime now) => !now.isBefore(closesAt);
-}
-
 enum BookingStatus { pending, confirmed, declined, inAuction, won, lost, cancelled }
 
 extension BookingStatusX on BookingStatus {
@@ -295,6 +294,10 @@ class BookingRequest {
     this.providerPayout,
     this.iAmCustomer = true,
     this.providerHasApp = true,
+    this.poojaType,
+    this.extraDakshina = 0,
+    this.chefRequestId,
+    this.reviewed = false,
   });
 
   final String id;
@@ -315,6 +318,16 @@ class BookingRequest {
 
   /// False: the provider has no app yet, so an admin answers for them.
   final bool providerHasApp;
+
+  /// Poojari bookings: which pooja (a key of [PoojaType]).
+  final String? poojaType;
+
+  /// Optional gesture after booking; private to this family and the poojari.
+  int extraDakshina;
+
+  /// Chef bookings made from a cooking request.
+  final String? chefRequestId;
+  bool reviewed;
 }
 
 enum EmergencyStatus { open, accepted, cancelled, expired }
@@ -398,7 +411,8 @@ class EmergencyDraft {
   final String notes;
 }
 
-enum EarningSource { auction, emergency, standard }
+/// auction: old bidding records, kept as an archive.
+enum EarningSource { auction, emergency, standard, chef }
 
 /// One booking the platform earned from, for the admin view.
 class EarningEntry {
@@ -427,9 +441,6 @@ const _months = {
   'te': ['జన', 'ఫిబ్ర', 'మార్చి', 'ఏప్రి', 'మే', 'జూన్', 'జులై', 'ఆగ', 'సెప్టెం', 'అక్టో', 'నవం', 'డిసెం'],
 };
 
-/// App language, chosen once on the first screen ('te' or 'en').
-String appLanguage = 'te';
-
 /// "Sat 19 Dec, 7:30 AM" / "శని 19 డిసెం, ఉదయం 7:30" in the phone's local time.
 String formatSlot(DateTime t, {String? language}) {
   final lang = _weekdays.containsKey(language ?? appLanguage) ? (language ?? appLanguage) : 'en';
@@ -439,6 +450,13 @@ String formatSlot(DateTime t, {String? language}) {
   final day = '${_weekdays[lang]![l.weekday - 1]} ${l.day} ${_months[lang]![l.month - 1]}';
   if (lang == 'te') return '$day, ${_teluguPartOfDay(l.hour)} $h:$m';
   return '$day, $h:$m ${l.hour < 12 ? 'AM' : 'PM'}';
+}
+
+/// "Sat 19 Dec" without the time.
+String formatDay(DateTime t, {String? language}) {
+  final lang = _weekdays.containsKey(language ?? appLanguage) ? (language ?? appLanguage) : 'en';
+  final l = t.toLocal();
+  return '${_weekdays[lang]![l.weekday - 1]} ${l.day} ${_months[lang]![l.month - 1]} ${l.year}';
 }
 
 /// Telugu says the part of the day instead of AM/PM.

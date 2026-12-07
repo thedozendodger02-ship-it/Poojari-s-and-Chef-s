@@ -3,7 +3,8 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../logic/auction_rules.dart';
+import '../logic/rules.dart';
+
 import '../logic/location.dart';
 import '../models/models.dart';
 import 'booking_repository.dart';
@@ -13,7 +14,8 @@ import 'booking_repository.dart';
 class SupabaseBookingRepository extends BookingRepository {
   SupabaseBookingRepository(this._db) {
     _channel = _db.channel('live');
-    for (final table in ['auctions', 'emergency_requests', 'booking_requests']) {
+    for (final table in ['emergency_requests', 'booking_requests', 'chef_requests', 'chef_request_invites',
+        'chef_quotes', 'notifications']) {
       _channel.onPostgresChanges(
         event: PostgresChangeEvent.all, schema: 'public', table: table,
         callback: (_) => _debouncedRefresh(),
@@ -28,7 +30,7 @@ class SupabaseBookingRepository extends BookingRepository {
   Timer? _debounce;
 
   @override
-  AuctionRules rules = const AuctionRules();
+  AppRules rules = const AppRules();
   @override
   Profile? me;
   @override
@@ -36,7 +38,23 @@ class SupabaseBookingRepository extends BookingRepository {
   @override
   List<ServiceProvider> allProviders = [];
   @override
-  List<Auction> auctions = [];
+  List<PoojaType> poojaTypes = [];
+  @override
+  List<MenuCategory> menuCategories = [];
+  @override
+  List<MenuItem> menuItems = [];
+  @override
+  Set<String> muhurthamDays = {};
+  Map<String, List<PoojaDakshina>> _dakshina = {};
+  Map<String, Set<String>> _unavailable = {};
+  Map<String, Set<String>> _menus = {};
+  List<WorkPhoto> _photos = [];
+  List<Review> _reviews = [];
+  List<ChefRequest> _requests = [];
+  List<ChefInvite> _invites = [];
+  List<ChefQuote> _quotes = [];
+  @override
+  List<AppNotification> notifications = [];
   @override
   List<BookingRequest> myBookings = [];
   @override
@@ -95,12 +113,25 @@ class SupabaseBookingRepository extends BookingRepository {
         _db.from('app_rules').select().single(),
         _db.from('profiles').select().eq('id', uid).single(),
         _db.from('providers').select().order('display_name'),
-        _db.from('auction_overview').select().eq('status', 'open'),
+        _db.from('pooja_types').select().order('sort'),
         _db.from('booking_view').select().order('slot_start'),
         _db.from('emergency_view').select().order('needed_at'),
         _db.rpc('emergency_ready_counts'),
         _db.from('provider_private').select(),      // RLS: admins, own, ones I registered
         _db.from('referral_rewards').select().order('created_at', ascending: false),
+        _db.from('pooja_dakshina').select(),
+        _db.from('muhurtham_days').select('day').gte('day', _today()),
+        _db.from('menu_categories').select().order('sort'),
+        _db.from('menu_items').select().order('sort'),
+        _db.from('chef_menu').select(),
+        _db.from('provider_unavailable').select().gte('day', _today()),
+        _db.from('provider_work_photos').select().order('created_at'),
+        _db.from('reviews').select('provider_id, stars, comment, created_at').order('created_at', ascending: false).limit(1000),
+        _db.from('chef_request_view').select().order('created_at', ascending: false).limit(200),
+        _db.from('chef_request_items').select(),
+        _db.from('chef_request_invites').select(),
+        _db.from('chef_quotes').select(),
+        _db.from('notifications').select().order('created_at', ascending: false).limit(100),
       ]);
       rules = _rules(r[0] as Map<String, dynamic>);
       me = _profile(r[1] as Map<String, dynamic>);
@@ -117,34 +148,66 @@ class SupabaseBookingRepository extends BookingRepository {
       final rewards = [for (final row in (r[8] as List).cast<Map<String, dynamic>>()) _reward(row)];
       myRewards = rewards.where((x) => x.referrerId == uid).toList();
       allRewards = rewards;
-      final byId = {for (final p in allProviders) p.id: p};
 
-      final openRows = (r[3] as List).cast<Map<String, dynamic>>();
-      final ids = openRows.map((a) => a['id'] as String).toList();
-      final bidRows = ids.isEmpty
-          ? const <Map<String, dynamic>>[]
-          : (await _db.from('auction_bids').select().inFilter('auction_id', ids).order('amount', ascending: false))
-              .cast<Map<String, dynamic>>();
-      auctions = [
-        for (final a in openRows)
-          if (byId[a['provider_id']] case final p?)
-            Auction(
-              id: a['id'] as String,
-              provider: p,
-              slot: DateTime.parse(a['slot_start'] as String).toLocal(),
-              requestCount: a['request_count'] as int,
-              closesAt: DateTime.parse(a['closes_at'] as String).toLocal(),
-              canBid: a['i_can_bid'] as bool,
-              bids: [
-                for (final b in bidRows.where((b) => b['auction_id'] == a['id']))
-                  Bid(
-                    bidder: b['bidder_label'] as String,
-                    amount: b['amount'] as int,
-                    placedAt: DateTime.parse(b['created_at'] as String),
-                    isMine: b['is_mine'] as bool,
-                  ),
-              ],
-            ),
+      List<Map<String, dynamic>> rows(int i) => (r[i] as List).cast<Map<String, dynamic>>();
+      poojaTypes = [
+        for (final t in rows(3))
+          PoojaType(key: t['key'] as String, nameEn: t['name_en'] as String, nameTe: t['name_te'] as String,
+              sort: t['sort'] as int),
+      ];
+      _dakshina = {};
+      for (final d in rows(9)) {
+        (_dakshina[d['provider_id'] as String] ??= []).add(PoojaDakshina(providerId: d['provider_id'] as String,
+            poojaType: d['pooja_type'] as String, dakshina: d['dakshina'] as int,
+            muhurthamDakshina: d['muhurtham_dakshina'] as int?));
+      }
+      muhurthamDays = {for (final d in rows(10)) d['day'] as String};
+      menuCategories = [
+        for (final c in rows(11))
+          MenuCategory(id: c['id'] as String, nameEn: c['name_en'] as String, nameTe: c['name_te'] as String,
+              sort: c['sort'] as int, active: c['active'] as bool),
+      ];
+      menuItems = [
+        for (final i in rows(12))
+          MenuItem(id: i['id'] as String, categoryId: i['category_id'] as String, nameEn: i['name_en'] as String,
+              nameTe: i['name_te'] as String, diet: FoodTypeX.parse(i['diet']), sort: i['sort'] as int,
+              active: i['active'] as bool),
+      ];
+      _menus = {};
+      for (final m in rows(13)) {
+        (_menus[m['provider_id'] as String] ??= {}).add(m['item_id'] as String);
+      }
+      _unavailable = {};
+      for (final u in rows(14)) {
+        (_unavailable[u['provider_id'] as String] ??= {}).add(u['day'] as String);
+      }
+      _photos = [
+        for (final w in rows(15))
+          WorkPhoto(id: w['id'] as String, providerId: w['provider_id'] as String,
+              url: _db.storage.from('provider-photos').getPublicUrl(w['path'] as String)),
+      ];
+      _reviews = [
+        for (final v in rows(16))
+          Review(providerId: v['provider_id'] as String, stars: v['stars'] as int, comment: v['comment'] as String,
+              createdAt: DateTime.parse(v['created_at'] as String).toLocal()),
+      ];
+      final itemsByRequest = <String, List<RequestItem>>{};
+      for (final i in rows(18)) {
+        (itemsByRequest[i['request_id'] as String] ??= [])
+            .add(RequestItem(itemId: i['item_id'] as String?, customName: i['custom_name'] as String?));
+      }
+      _requests = [for (final c in rows(17)) _chefRequest(c, itemsByRequest[c['id']] ?? const [])];
+      _invites = [
+        for (final i in rows(19))
+          ChefInvite(requestId: i['request_id'] as String, providerId: i['provider_id'] as String,
+              status: InviteStatusX.parse(i['status'])!),
+      ];
+      _quotes = [for (final q in rows(20)) _quote(q)];
+      notifications = [
+        for (final n in rows(21))
+          AppNotification(id: n['id'] as String, kind: n['kind'] as String,
+              params: (n['params'] as Map).cast<String, dynamic>(), refId: n['ref_id'] as String?,
+              read: n['read_at'] != null, createdAt: DateTime.parse(n['created_at'] as String).toLocal()),
       ];
 
       final bookings = [for (final row in (r[4] as List).cast<Map<String, dynamic>>()) _booking(row)];
@@ -193,17 +256,57 @@ class SupabaseBookingRepository extends BookingRepository {
     notifyListeners();
   }
 
-  AuctionRules _rules(Map<String, dynamic> r) => AuctionRules(
-        demandThreshold: r['demand_threshold'] as int,
-        minRaise: r['min_raise'] as int,
-        maxMultipleOfCurrent: r['max_multiple'] as int,
+  static String _today() => dayKey(DateTime.now());
+
+  AppRules _rules(Map<String, dynamic> r) => AppRules(
         holdDepositPercent: r['hold_deposit_percent'] as int,
-        platformSharePercent: ((r['platform_share'] as num) * 100).round(),
         emergencySurchargePercent: r['emergency_surcharge_percent'] as int,
         emergencyWindowHours: _hours(r['emergency_window'] as String),
         standardCommissionPercent: r['standard_commission_percent'] as int,
         referralRewardPoojari: r['referral_reward_poojari'] as int,
         referralRewardChef: r['referral_reward_chef'] as int,
+        poojariCommissionPercent: r['poojari_commission_percent'] as int,
+        minPlateVeg: r['min_plate_veg'] as int,
+        minPlateNonveg: r['min_plate_nonveg'] as int,
+        minPlateSatvik: r['min_plate_satvik'] as int,
+      );
+
+  ChefRequest _chefRequest(Map<String, dynamic> r, List<RequestItem> items) => ChefRequest(
+        id: r['id'] as String,
+        customerId: r['customer_id'] as String,
+        customerName: (r['customer_name'] as String?) ?? '',
+        foodType: FoodTypeX.parse(r['food_type']),
+        plates: r['plates'] as int,
+        functionType: r['function_type'] as String,
+        eventAt: DateTime.parse(r['event_at'] as String).toLocal(),
+        locality: r['locality'] as String,
+        notes: r['notes'] as String,
+        madi: r['madi'] as bool,
+        naivedyamFirst: r['naivedyam_first'] as bool,
+        deadlineHours: r['deadline_hours'] as int,
+        quoteDeadline: DateTime.parse(r['quote_deadline'] as String).toLocal(),
+        extended: r['extended'] as bool,
+        status: ChefRequestStatus.values.byName(r['status'] as String),
+        selectedQuoteId: r['selected_quote_id'] as String?,
+        bookingId: r['booking_id'] as String?,
+        fromBookingId: r['from_booking_id'] as String?,
+        createdAt: DateTime.parse(r['created_at'] as String).toLocal(),
+        iAmCustomer: r['i_am_customer'] as bool,
+        myInviteStatus: InviteStatusX.parse(r['my_invite_status']),
+        items: items,
+      );
+
+  ChefQuote _quote(Map<String, dynamic> q) => ChefQuote(
+        id: q['id'] as String,
+        requestId: q['request_id'] as String,
+        providerId: q['provider_id'] as String,
+        perPlate: q['per_plate'] as int,
+        total: q['total'] as int,
+        includes: QuoteIncludes(groceries: q['groceries'] as bool, vessels: q['vessels'] as bool,
+            servingStaff: q['serving_staff'] as bool, cleaning: q['cleaning'] as bool,
+            leavesPlates: q['leaves_plates'] as bool),
+        note: q['note'] as String,
+        updatedAt: DateTime.parse(q['updated_at'] as String).toLocal(),
       );
 
   /// Postgres interval text such as "48:00:00" or "2 days".
@@ -262,6 +365,13 @@ class SupabaseBookingRepository extends BookingRepository {
             : _db.storage.from('provider-photos').getPublicUrl(r['photo_path'] as String),
         userId: r['user_id'] as String?,
         addedBy: r['added_by'] as String?,
+        experienceYears: r['experience_years'] as int?,
+        maxPlates: r['max_plates'] as int?,
+        servesVeg: r['serves_veg'] as bool,
+        servesNonveg: r['serves_nonveg'] as bool,
+        pureSatvik: r['pure_satvik'] as bool,
+        emergencyPlateRate: r['emergency_plate_rate'] as int?,
+        reviewCount: r['review_count'] as int,
       );
 
   BookingRequest _booking(Map<String, dynamic> r) => BookingRequest(
@@ -279,6 +389,10 @@ class SupabaseBookingRepository extends BookingRepository {
         providerPayout: r['provider_payout'] as int?,
         iAmCustomer: r['i_am_customer'] as bool,
         providerHasApp: (r['provider_has_app'] as bool?) ?? true,
+        poojaType: r['pooja_type'] as String?,
+        extraDakshina: (r['extra_dakshina'] as int?) ?? 0,
+        chefRequestId: r['chef_request_id'] as String?,
+        reviewed: (r['reviewed'] as bool?) ?? false,
       );
 
   EmergencyRequest _emergency(Map<String, dynamic> r) => EmergencyRequest(
@@ -318,25 +432,264 @@ class SupabaseBookingRepository extends BookingRepository {
     }
   }
 
+  // ---- poojaris
   @override
-  Future<String?> placeBid(String auctionId, int amount) =>
-      _act(() => _db.rpc('place_bid', params: {'p_auction': auctionId, 'p_amount': amount}));
+  Future<String?> bookPoojari(String providerId, DateTime when, String poojaType) =>
+      _act(() => _db.rpc('request_booking', params: {
+            'p_provider': providerId,
+            'p_slot': when.toUtc().toIso8601String(),
+            'p_pooja_type': poojaType,
+          }));
 
   @override
-  Future<String> requestBooking(String providerId, DateTime when) async {
-    Map? res;
-    final err = await _act(() async {
-      res = await _db.rpc('request_booking',
-          params: {'p_provider': providerId, 'p_slot': when.toUtc().toIso8601String()}) as Map;
-    });
-    if (err != null) return err;
-    if (res?['status'] == 'in_auction') {
-      return 'This slot is in high demand, so it is now open for bidding. '
-          'Open the provider again to place your bid.';
+  Future<List<DateTime>> takenTimes(String providerId) async {
+    try {
+      final r = await _db.rpc('taken_times', params: {'p_provider': providerId}) as List;
+      return [for (final t in r) DateTime.parse(t as String).toLocal()];
+    } catch (_) {
+      return [];
     }
-    return 'Request sent. The provider confirms within 2 hours; you pay '
-        '${rules.holdDepositPercent}% to hold the slot.';
   }
+
+  @override
+  Future<String?> giveExtraDakshina(String bookingId, int amount) =>
+      _act(() => _db.rpc('give_extra_dakshina', params: {'p_request': bookingId, 'p_amount': amount}));
+
+  @override
+  Future<String?> addReview(String bookingId, int stars, String comment) => _act(() =>
+      _db.rpc('add_review', params: {'p_booking': bookingId, 'p_stars': stars, 'p_comment': comment}));
+
+  @override
+  List<PoojaDakshina> dakshinaFor(String providerId) {
+    final list = [...?_dakshina[providerId]];
+    list.sort((a, b) => (poojaType(a.poojaType)?.sort ?? 0).compareTo(poojaType(b.poojaType)?.sort ?? 0));
+    return list;
+  }
+
+  @override
+  Set<String> unavailableDays(String providerId) => _unavailable[providerId] ?? const {};
+
+  @override
+  Set<String> chefMenu(String providerId) => _menus[providerId] ?? const {};
+
+  @override
+  List<WorkPhoto> workPhotos(String providerId) => [for (final w in _photos) if (w.providerId == providerId) w];
+
+  @override
+  List<Review> reviewsFor(String providerId) => [for (final v in _reviews) if (v.providerId == providerId) v];
+
+  // ---- chef requests
+  @override
+  Future<List<ChefMatch>> matchingChefs(FoodType food, int plates, DateTime at, List<String> itemIds) async {
+    try {
+      final r = await _db.rpc('matching_chefs', params: {
+        'p_food_type': food.name,
+        'p_plates': plates,
+        'p_event_at': at.toUtc().toIso8601String(),
+        'p_items': itemIds,
+      }) as List;
+      final list = [
+        for (final m in r.cast<Map<String, dynamic>>())
+          ChefMatch(
+            providerId: m['provider_id'] as String,
+            matched: m['matched'] as int,
+            total: m['total'] as int,
+            missing: [for (final x in (m['missing'] as List? ?? const [])) x as String],
+          ),
+      ];
+      list.sort((a, b) => b.matched.compareTo(a.matched));
+      return list;
+    } catch (_) {
+      return [];
+    }
+  }
+
+  @override
+  Future<String?> createChefRequest(ChefRequestDraft d) {
+    final problem = chefRequestProblem(d, DateTime.now(), menuItems);
+    if (problem != null) return Future.value(problem);
+    return _act(() => _db.rpc('create_chef_request', params: {
+          'p_food_type': d.foodType.name,
+          'p_plates': d.plates,
+          'p_function_type': d.functionType.trim(),
+          'p_event_at': d.eventAt.toUtc().toIso8601String(),
+          'p_locality': d.locality,
+          'p_notes': d.notes.trim(),
+          'p_madi': d.madi,
+          'p_naivedyam_first': d.naivedyamFirst,
+          'p_deadline_hours': d.deadlineHours,
+          'p_items': d.itemIds,
+          'p_custom_items': d.customItems,
+          'p_chefs': d.chefIds,
+          'p_from_booking': d.fromBookingId,
+        }));
+  }
+
+  @override
+  List<ChefRequest> get myChefRequests => [for (final r in _requests) if (r.iAmCustomer) r];
+
+  @override
+  List<ChefRequest> get chefInbox => [for (final r in _requests) if (r.myInviteStatus != null) r];
+
+  @override
+  ChefRequest? chefRequest(String id) => _requests.where((r) => r.id == id).firstOrNull;
+
+  @override
+  List<ChefQuote> quotesFor(String requestId) => [for (final q in _quotes) if (q.requestId == requestId) q];
+
+  @override
+  List<ChefInvite> invitesFor(String requestId) => [for (final i in _invites) if (i.requestId == requestId) i];
+
+  @override
+  Future<String?> submitQuote(String requestId, int perPlate, QuoteIncludes inc, String note, {String? providerId}) =>
+      _act(() => _db.rpc('submit_quote', params: {
+            'p_request': requestId,
+            'p_per_plate': perPlate,
+            'p_groceries': inc.groceries,
+            'p_vessels': inc.vessels,
+            'p_serving_staff': inc.servingStaff,
+            'p_cleaning': inc.cleaning,
+            'p_leaves_plates': inc.leavesPlates,
+            'p_note': note.trim(),
+            'p_provider': providerId,
+          }));
+
+  @override
+  Future<String?> declineChefRequest(String requestId, {String? providerId}) => _act(() =>
+      _db.rpc('decline_chef_request', params: {'p_request': requestId, 'p_provider': providerId}));
+
+  @override
+  Future<String?> extendDeadline(String requestId) =>
+      _act(() => _db.rpc('extend_quote_deadline', params: {'p_request': requestId}));
+
+  @override
+  Future<String?> selectQuote(String quoteId) => _act(() => _db.rpc('select_quote', params: {'p_quote': quoteId}));
+
+  @override
+  Future<String?> cancelChefRequest(String requestId) =>
+      _act(() => _db.rpc('cancel_chef_request', params: {'p_request': requestId}));
+
+  @override
+  Future<void> markNotificationsRead() async {
+    if (unreadCount == 0) return;
+    await _act(() => _db.rpc('mark_notifications_read'));
+  }
+
+  @override
+  List<ChefInvite> get chefInvitesWithoutApp {
+    if (!isAdmin) return const [];
+    final noApp = {for (final p in allProviders) if (p.type == ProviderType.chef && p.userId == null) p.id};
+    return [
+      for (final i in _invites)
+        if (noApp.contains(i.providerId) && i.status != InviteStatus.declined &&
+            (chefRequest(i.requestId)?.status == ChefRequestStatus.open))
+          i,
+    ];
+  }
+
+  // ---- listing settings
+  @override
+  Future<String?> setDakshina(String providerId, String poojaType, int? dakshina, int? muhurthamDakshina) =>
+      _act(() async {
+        if (dakshina == null) {
+          await _db.from('pooja_dakshina').delete().eq('provider_id', providerId).eq('pooja_type', poojaType);
+        } else {
+          await _db.from('pooja_dakshina').upsert({
+            'provider_id': providerId,
+            'pooja_type': poojaType,
+            'dakshina': dakshina,
+            'muhurtham_dakshina': muhurthamDakshina,
+          });
+        }
+      });
+
+  @override
+  Future<String?> setChefDetails(String providerId,
+          {required int? maxPlates, required bool veg, required bool nonveg, required bool satvik,
+          required int? emergencyPlateRate}) =>
+      _act(() => _db.from('providers').update({
+            'max_plates': maxPlates,
+            'serves_veg': veg,
+            'serves_nonveg': nonveg,
+            'pure_satvik': satvik,
+            'emergency_plate_rate': emergencyPlateRate,
+          }).eq('id', providerId));
+
+  @override
+  Future<String?> setUnavailable(String providerId, DateTime day, bool unavailable) => _act(() async {
+        if (unavailable) {
+          await _db.from('provider_unavailable').upsert({'provider_id': providerId, 'day': dayKey(day)});
+        } else {
+          await _db.from('provider_unavailable').delete().eq('provider_id', providerId).eq('day', dayKey(day));
+        }
+      });
+
+  @override
+  Future<String?> setChefMenu(String providerId, Set<String> itemIds) => _act(() async {
+        final now = chefMenu(providerId);
+        final add = itemIds.difference(now);
+        final remove = now.difference(itemIds);
+        if (remove.isNotEmpty) {
+          await _db.from('chef_menu').delete().eq('provider_id', providerId).inFilter('item_id', remove.toList());
+        }
+        if (add.isNotEmpty) {
+          await _db.from('chef_menu').insert([for (final i in add) {'provider_id': providerId, 'item_id': i}]);
+        }
+      });
+
+  @override
+  Future<String?> addWorkPhoto(String providerId, Uint8List bytes, String fileName) async {
+    final uid = _uid;
+    if (uid == null) return 'Sign in first.';
+    final ext = fileName.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
+    final path = '$uid/work-${DateTime.now().millisecondsSinceEpoch}.$ext';
+    return _act(() async {
+      await _db.storage.from('provider-photos').uploadBinary(path, bytes,
+          fileOptions: FileOptions(contentType: ext == 'png' ? 'image/png' : 'image/jpeg'));
+      await _db.from('provider_work_photos').insert({'provider_id': providerId, 'path': path});
+    });
+  }
+
+  @override
+  Future<String?> removeWorkPhoto(WorkPhoto photo) =>
+      _act(() => _db.from('provider_work_photos').delete().eq('id', photo.id));
+
+  // ---- admin catalogue
+  @override
+  Future<String?> saveMenuCategory(MenuCategory c) => _act(() async {
+        final row = {'name_en': c.nameEn.trim(), 'name_te': c.nameTe.trim(), 'sort': c.sort, 'active': c.active};
+        if (c.id.isEmpty) {
+          await _db.from('menu_categories').insert(row);
+        } else {
+          await _db.from('menu_categories').update(row).eq('id', c.id);
+        }
+      });
+
+  @override
+  Future<String?> saveMenuItem(MenuItem i) => _act(() async {
+        final row = {
+          'category_id': i.categoryId,
+          'name_en': i.nameEn.trim(),
+          'name_te': i.nameTe.trim(),
+          'diet': i.diet.name,
+          'sort': i.sort,
+          'active': i.active,
+        };
+        if (i.id.isEmpty) {
+          await _db.from('menu_items').insert(row);
+        } else {
+          await _db.from('menu_items').update(row).eq('id', i.id);
+        }
+      });
+
+  @override
+  Future<String?> setMuhurthamDay(DateTime day, bool on) => _act(() async {
+        if (on) {
+          await _db.from('muhurtham_days').upsert({'day': dayKey(day)});
+        } else {
+          await _db.from('muhurtham_days').delete().eq('day', dayKey(day));
+        }
+      });
 
   @override
   Future<String?> cancelBooking(String requestId) =>
@@ -373,6 +726,7 @@ class SupabaseBookingRepository extends BookingRepository {
           'base_fee': myListing?.baseFee ?? p.expectedFee ?? p.baseFee,
           'expected_fee': p.expectedFee ?? p.baseFee,
           'available_days': p.availableDays.toList(),
+          'experience_years': p.experienceYears,
           if ((p.idProofPath ?? _pendingIdProof) != null) 'id_proof_path': p.idProofPath ?? _pendingIdProof,
           if (_pendingPhotoPath != null) 'photo_path': _pendingPhotoPath,
         });
@@ -510,15 +864,16 @@ class SupabaseBookingRepository extends BookingRepository {
       _act(() => _db.from('providers').update({'base_fee': fee}).eq('id', providerId));
 
   @override
-  Future<String?> updateRules(AuctionRules r) {
+  Future<String?> updateRules(AppRules r) {
     final problem = r.problem();
     if (problem != null) return Future.value(problem);
-    return _act(() => _db.from('app_rules').update({
-          'demand_threshold': r.demandThreshold,
-          'min_raise': r.minRaise,
-          'max_multiple': r.maxMultipleOfCurrent,
+    return _act(() =>
+        _db.from('app_rules').update({
           'hold_deposit_percent': r.holdDepositPercent,
-          'platform_share': r.platformSharePercent / 100,
+          'poojari_commission_percent': r.poojariCommissionPercent,
+          'min_plate_veg': r.minPlateVeg,
+          'min_plate_nonveg': r.minPlateNonveg,
+          'min_plate_satvik': r.minPlateSatvik,
           'emergency_surcharge_percent': r.emergencySurchargePercent,
           'emergency_window': '${r.emergencyWindowHours} hours',
           'standard_commission_percent': r.standardCommissionPercent,

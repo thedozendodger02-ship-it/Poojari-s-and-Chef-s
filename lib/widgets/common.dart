@@ -1,10 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
-import '../logic/auction_rules.dart';
+import '../logic/rules.dart';
 import '../models/models.dart';
 import '../l10n/l10n.dart';
+import '../main.dart';
 import '../theme.dart';
 
 /// Round face photo; initials when there is no photo or it fails to load.
@@ -79,26 +81,45 @@ class ProviderPhotoHeader extends StatelessWidget {
   }
 }
 
-class HighDemandChip extends StatelessWidget {
-  const HighDemandChip({super.key, this.label, this.color});
-  final String? label;
+/// Small coloured label: "Senior Poojari", "Pure Satvik", "Hidden".
+class Tag extends StatelessWidget {
+  const Tag(this.label, {super.key, this.color, this.icon});
+  final String label;
   final Color? color;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(top: 4),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(
-            color: color ?? AppColors.kumkum, borderRadius: BorderRadius.circular(99)),
-        child: Text(label ?? context.l.highDemandChip,
-            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+        decoration: BoxDecoration(color: color ?? AppColors.kumkum, borderRadius: BorderRadius.circular(99)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[Icon(icon, size: 13, color: Colors.white), const SizedBox(width: 3)],
+          Flexible(
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+          ),
+        ]),
       );
 }
 
+/// Badges shown wherever a provider appears.
+List<Widget> providerTags(BuildContext context, ServiceProvider p) => [
+      if (p.type == ProviderType.poojari && p.isSenior) Tag(context.l.seniorPoojari, color: AppColors.saffronDark, icon: Icons.workspace_premium),
+      if (p.type == ProviderType.chef && p.pureSatvik) Tag(context.l.foodSatvik, color: AppColors.leaf, icon: Icons.spa),
+    ];
+
+/// Rating, reviews and functions done; experience when given.
+String trustLine(AppLocalizations l, ServiceProvider p) => [
+      p.rating == null
+          ? '${l.newNotRated} · ${l.functionsDone(p.completedBookings)}'
+          : l.ratingReviews(p.rating!.toStringAsFixed(1), p.reviewCount, p.completedBookings),
+      if (p.experienceYears != null) l.yearsExperience(p.experienceYears!),
+    ].join(' · ');
+
 class ProviderTile extends StatelessWidget {
-  const ProviderTile({super.key, required this.provider, this.auction, required this.onTap, this.chip});
+  const ProviderTile({super.key, required this.provider, required this.onTap, this.chip});
   final ServiceProvider provider;
-  final Auction? auction;
   final VoidCallback onTap;
   final Widget? chip;
 
@@ -106,7 +127,11 @@ class ProviderTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final l = context.l;
+    final repo = RepoScope.of(context);
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final p = provider;
+    final isChef = p.type == ProviderType.chef;
+    final from = isChef ? null : repo.lowestDakshina(p.id);
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       clipBehavior: Clip.antiAlias,
@@ -115,30 +140,61 @@ class ProviderTile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(children: [
-            ProviderAvatar(provider),
+            ProviderAvatar(p),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(provider.name, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                Text(provider.specialities, style: t.bodySmall?.copyWith(color: muted)),
-                Text(provider.rating == null
-                    ? l.newNotRated
-                    : l.ratingLine('${provider.rating}', provider.completedBookings),
-                    style: t.bodySmall?.copyWith(color: muted)),
-                if (chip != null) chip! else if (auction != null) const HighDemandChip(),
+                Text(p.name, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                Text(p.specialities, style: t.bodySmall?.copyWith(color: muted)),
+                Text(trustLine(l, p), style: t.bodySmall?.copyWith(color: muted)),
+                Wrap(spacing: 4, children: [...providerTags(context, p), ?chip]),
               ]),
             ),
             const SizedBox(width: 8),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(formatInr(auction?.currentPrice ?? provider.baseFee),
-                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-              Text(auction != null ? l.topBid : l.base, style: t.bodySmall?.copyWith(color: muted)),
+              if (isChef) ...[
+                Text(l.getQuotes, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                if (p.maxPlates != null) Text(l.upToPlates(p.maxPlates!), style: t.bodySmall?.copyWith(color: muted)),
+              ] else if (from != null) ...[
+                Text(formatInr(from), style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                Text(l.dakshinaFromLabel, style: t.bodySmall?.copyWith(color: muted)),
+              ],
             ]),
           ]),
         ),
       ),
     );
   }
+}
+
+/// Five stars; tappable when [onChanged] is given.
+class Stars extends StatelessWidget {
+  const Stars(this.value, {super.key, this.onChanged, this.size = 20});
+  final int value;
+  final ValueChanged<int>? onChanged;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        for (var i = 1; i <= 5; i++)
+          onChanged == null
+              ? Icon(i <= value ? Icons.star : Icons.star_border, size: size, color: AppColors.saffronDark)
+              : IconButton(
+                  tooltip: '$i',
+                  icon: Icon(i <= value ? Icons.star : Icons.star_border, size: size, color: AppColors.saffronDark),
+                  onPressed: () => onChanged!(i),
+                ),
+      ]);
+}
+
+/// A photo of a provider's work (network, asset or picked bytes).
+Widget workPhotoImage(WorkPhoto w, {double size = 110}) {
+  Widget err(BuildContext _, Object _, StackTrace? _) => const ColoredBox(color: Colors.black12);
+  final px = (size * 3).round();
+  if (w.bytes != null) return Image.memory(Uint8List.fromList(w.bytes!), fit: BoxFit.cover, cacheWidth: px, errorBuilder: err);
+  final url = w.url ?? '';
+  if (url.startsWith('asset:')) return Image.asset(url.substring(6), fit: BoxFit.cover, cacheWidth: px, errorBuilder: err);
+  return Image.network(url, fit: BoxFit.cover, cacheWidth: px, errorBuilder: err);
 }
 
 /// Tap to call. Shown only once a booking is confirmed.

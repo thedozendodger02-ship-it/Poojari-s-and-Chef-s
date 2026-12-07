@@ -335,12 +335,6 @@ abstract class AppLocalizations {
   /// **'Your area in Kadapa'**
   String get yourArea;
 
-  /// No description provided for @bidPrivacy.
-  ///
-  /// In en, this message translates to:
-  /// **'When you bid, others see only \"{label}\", never your name.'**
-  String bidPrivacy(String label);
-
   /// No description provided for @continueBtn.
   ///
   /// In en, this message translates to:
@@ -365,24 +359,6 @@ abstract class AppLocalizations {
   /// **'No providers yet.'**
   String get noProviders;
 
-  /// No description provided for @topBid.
-  ///
-  /// In en, this message translates to:
-  /// **'top bid'**
-  String get topBid;
-
-  /// No description provided for @base.
-  ///
-  /// In en, this message translates to:
-  /// **'base'**
-  String get base;
-
-  /// No description provided for @highDemandChip.
-  ///
-  /// In en, this message translates to:
-  /// **'High demand · bidding'**
-  String get highDemandChip;
-
   /// No description provided for @ratingLine.
   ///
   /// In en, this message translates to:
@@ -395,24 +371,6 @@ abstract class AppLocalizations {
   /// **'New · not yet rated'**
   String get newNotRated;
 
-  /// No description provided for @detailIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'{spec}. {count} completed bookings. Base fee {price}.'**
-  String detailIntro(String spec, int count, String price);
-
-  /// No description provided for @notInDemand.
-  ///
-  /// In en, this message translates to:
-  /// **'Not in high demand: book now at the base fee.'**
-  String get notInDemand;
-
-  /// No description provided for @bookAt.
-  ///
-  /// In en, this message translates to:
-  /// **'Book at {price}'**
-  String bookAt(String price);
-
   /// No description provided for @sending.
   ///
   /// In en, this message translates to:
@@ -424,96 +382,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Muhurtham time'**
   String get muhurthamTime;
-
-  /// No description provided for @noBidsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No bids yet · starts at base fee'**
-  String get noBidsYet;
-
-  /// No description provided for @topBidBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Top bid · {name}'**
-  String topBidBy(String name);
-
-  /// No description provided for @familiesBids.
-  ///
-  /// In en, this message translates to:
-  /// **'{families} families\n{bids} bids'**
-  String familiesBids(int families, int bids);
-
-  /// No description provided for @biddingClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'Bidding closed'**
-  String get biddingClosed;
-
-  /// No description provided for @onlyRequestersShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Only families who requested this slot can bid'**
-  String get onlyRequestersShort;
-
-  /// No description provided for @youAreTop.
-  ///
-  /// In en, this message translates to:
-  /// **'You are the top bidder'**
-  String get youAreTop;
-
-  /// No description provided for @outbidRaise.
-  ///
-  /// In en, this message translates to:
-  /// **'You were outbid. Raise to stay in'**
-  String get outbidRaise;
-
-  /// No description provided for @minNextBid.
-  ///
-  /// In en, this message translates to:
-  /// **'Minimum next bid {price}'**
-  String minNextBid(String price);
-
-  /// No description provided for @orEnterBid.
-  ///
-  /// In en, this message translates to:
-  /// **'Or enter your bid'**
-  String get orEnterBid;
-
-  /// No description provided for @bid.
-  ///
-  /// In en, this message translates to:
-  /// **'Bid'**
-  String get bid;
-
-  /// No description provided for @enterAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter an amount.'**
-  String get enterAmount;
-
-  /// No description provided for @ifWins.
-  ///
-  /// In en, this message translates to:
-  /// **'If this bid wins, the provider gets {payout} (base {base} + half of {extra} extra). You pay {deposit} now to hold the slot.'**
-  String ifWins(String payout, String base, String extra, String deposit);
-
-  /// No description provided for @bidHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'Bid history'**
-  String get bidHistory;
-
-  /// No description provided for @requestSent.
-  ///
-  /// In en, this message translates to:
-  /// **'Request sent. The provider confirms within 2 hours; you pay {percent}% to hold the slot.'**
-  String requestSent(int percent);
-
-  /// No description provided for @slotNowAuction.
-  ///
-  /// In en, this message translates to:
-  /// **'This slot is in high demand, so it is now open for bidding. Open the provider again to place your bid.'**
-  String get slotNowAuction;
 
   /// No description provided for @viewPhoto.
   ///
@@ -560,7 +428,7 @@ abstract class AppLocalizations {
   /// No description provided for @emergencyPriceNote.
   ///
   /// In en, this message translates to:
-  /// **'Emergency price = provider\'s fee + {percent}%. You can set a maximum budget.'**
+  /// **'Poojari: basic dakshina + {percent}%. Chef: their emergency rate per plate. You can set a maximum budget.'**
   String emergencyPriceNote(int percent);
 
   /// No description provided for @yourRequests.
@@ -602,7 +470,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} guests'**
+  /// **'{count} plates'**
   String guestsCount(int count);
 
   /// No description provided for @budgetOf.
@@ -674,13 +542,13 @@ abstract class AppLocalizations {
   /// No description provided for @guestsLabel.
   ///
   /// In en, this message translates to:
-  /// **'Number of guests'**
+  /// **'Number of plates'**
   String get guestsLabel;
 
   /// No description provided for @guestsRequired.
   ///
   /// In en, this message translates to:
-  /// **'Enter the number of guests.'**
+  /// **'Enter the number of plates.'**
   String get guestsRequired;
 
   /// No description provided for @maxBudgetLabel.
@@ -704,7 +572,7 @@ abstract class AppLocalizations {
   /// No description provided for @emergencyFormNote.
   ///
   /// In en, this message translates to:
-  /// **'Price is the provider\'s fee + {percent}% emergency charge. Only providers within your budget can accept.'**
+  /// **'Poojari: basic dakshina + {percent}% for the short notice. Chef: their emergency rate × plates. Only those within your budget can accept.'**
   String emergencyFormNote(int percent);
 
   /// No description provided for @sendEmergency.
@@ -724,30 +592,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My bookings'**
   String get myBookings;
-
-  /// No description provided for @bidding.
-  ///
-  /// In en, this message translates to:
-  /// **'Bidding'**
-  String get bidding;
-
-  /// No description provided for @noBids.
-  ///
-  /// In en, this message translates to:
-  /// **'No bids. Providers marked \"High demand\" in Explore are open for bidding.'**
-  String get noBids;
-
-  /// No description provided for @winningSlot.
-  ///
-  /// In en, this message translates to:
-  /// **'Winning · {slot}'**
-  String winningSlot(String slot);
-
-  /// No description provided for @outbidSlot.
-  ///
-  /// In en, this message translates to:
-  /// **'Outbid · {slot}'**
-  String outbidSlot(String slot);
 
   /// No description provided for @upcoming.
   ///
@@ -782,19 +626,19 @@ abstract class AppLocalizations {
   /// No description provided for @stInAuction.
   ///
   /// In en, this message translates to:
-  /// **'In bidding'**
+  /// **'Old bidding (closed)'**
   String get stInAuction;
 
   /// No description provided for @stWon.
   ///
   /// In en, this message translates to:
-  /// **'Won'**
+  /// **'Booked'**
   String get stWon;
 
   /// No description provided for @stLost.
   ///
   /// In en, this message translates to:
-  /// **'Outbid'**
+  /// **'Not booked'**
   String get stLost;
 
   /// No description provided for @stCancelled.
@@ -860,20 +704,14 @@ abstract class AppLocalizations {
   /// No description provided for @yourPrice.
   ///
   /// In en, this message translates to:
-  /// **'Your price: {price}'**
+  /// **'Usual price per plate: {price}'**
   String yourPrice(String price);
 
   /// No description provided for @youAsked.
   ///
   /// In en, this message translates to:
-  /// **'You asked for {price}. Prices are set by Shubhakaryam.'**
+  /// **'You asked for {price}.'**
   String youAsked(String price);
-
-  /// No description provided for @biddingShare.
-  ///
-  /// In en, this message translates to:
-  /// **'In bidding you get {base} + {percent}% of every rupee bid above it.'**
-  String biddingShare(String base, int percent);
 
   /// No description provided for @emergencyPay.
   ///
@@ -1004,7 +842,7 @@ abstract class AppLocalizations {
   /// No description provided for @wonInBidding.
   ///
   /// In en, this message translates to:
-  /// **'Won in bidding'**
+  /// **'Booked (old bidding)'**
   String get wonInBidding;
 
   /// No description provided for @booked.
@@ -1112,7 +950,7 @@ abstract class AppLocalizations {
   /// No description provided for @priceLine.
   ///
   /// In en, this message translates to:
-  /// **'Price {price}'**
+  /// **'Basic amount {price}'**
   String priceLine(String price);
 
   /// No description provided for @askedLine.
@@ -1142,7 +980,7 @@ abstract class AppLocalizations {
   /// No description provided for @setPrice.
   ///
   /// In en, this message translates to:
-  /// **'Set price'**
+  /// **'Set basic amount'**
   String get setPrice;
 
   /// No description provided for @approve.
@@ -1172,7 +1010,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkPriceFirst.
   ///
   /// In en, this message translates to:
-  /// **'Check the price with the super admin before approving.'**
+  /// **'Check the basic amount with the super admin before approving.'**
   String get checkPriceFirst;
 
   /// No description provided for @checkPhotoId.
@@ -1184,7 +1022,7 @@ abstract class AppLocalizations {
   /// No description provided for @priceFor.
   ///
   /// In en, this message translates to:
-  /// **'Price for {name}'**
+  /// **'Basic amount for {name}'**
   String priceFor(String name);
 
   /// No description provided for @theyAsked.
@@ -1193,22 +1031,16 @@ abstract class AppLocalizations {
   /// **'They asked for {price}.'**
   String theyAsked(String price);
 
-  /// No description provided for @pricePer50.
-  ///
-  /// In en, this message translates to:
-  /// **'Price per 50 guests'**
-  String get pricePer50;
-
   /// No description provided for @priceLabel.
   ///
   /// In en, this message translates to:
-  /// **'Price'**
+  /// **'Amount'**
   String get priceLabel;
 
   /// No description provided for @priceSet.
   ///
   /// In en, this message translates to:
-  /// **'Price set to {price}.'**
+  /// **'Set to {price}.'**
   String priceSet(String price);
 
   /// No description provided for @onlySuperRates.
@@ -1217,40 +1049,28 @@ abstract class AppLocalizations {
   /// **'Only the super admin can change these.'**
   String get onlySuperRates;
 
-  /// No description provided for @rShare.
-  ///
-  /// In en, this message translates to:
-  /// **'Your share of the extra over base fee'**
-  String get rShare;
-
-  /// No description provided for @rShareHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Bids and emergency surcharge. 50 = half.'**
-  String get rShareHelp;
-
   /// No description provided for @rStandard.
   ///
   /// In en, this message translates to:
-  /// **'Commission on normal bookings'**
+  /// **'Commission on chef bookings'**
   String get rStandard;
 
   /// No description provided for @rStandardHelp.
   ///
   /// In en, this message translates to:
-  /// **'0 = normal bookings are free.'**
+  /// **'0 = chef bookings are free.'**
   String get rStandardHelp;
 
   /// No description provided for @rSurcharge.
   ///
   /// In en, this message translates to:
-  /// **'Emergency surcharge'**
+  /// **'Emergency extra on basic dakshina'**
   String get rSurcharge;
 
   /// No description provided for @rSurchargeHelp.
   ///
   /// In en, this message translates to:
-  /// **'Added to the provider\'s fee for urgent bookings.'**
+  /// **'Poojaris only. Chefs set their own emergency rate per plate.'**
   String get rSurchargeHelp;
 
   /// No description provided for @rWindow.
@@ -1265,36 +1085,6 @@ abstract class AppLocalizations {
   /// **'How soon a booking counts as an emergency.'**
   String get rWindowHelp;
 
-  /// No description provided for @rThreshold.
-  ///
-  /// In en, this message translates to:
-  /// **'Requests that open bidding'**
-  String get rThreshold;
-
-  /// No description provided for @rThresholdHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'For the same provider, date and time.'**
-  String get rThresholdHelp;
-
-  /// No description provided for @rMinRaise.
-  ///
-  /// In en, this message translates to:
-  /// **'Minimum bid raise'**
-  String get rMinRaise;
-
-  /// No description provided for @rMaxMultiple.
-  ///
-  /// In en, this message translates to:
-  /// **'Reject bids above'**
-  String get rMaxMultiple;
-
-  /// No description provided for @rMaxMultipleHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Catches typos such as an extra zero.'**
-  String get rMaxMultipleHelp;
-
   /// No description provided for @rDeposit.
   ///
   /// In en, this message translates to:
@@ -1306,18 +1096,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'hours'**
   String get unitHours;
-
-  /// No description provided for @unitRequests.
-  ///
-  /// In en, this message translates to:
-  /// **'requests'**
-  String get unitRequests;
-
-  /// No description provided for @unitTimesCurrent.
-  ///
-  /// In en, this message translates to:
-  /// **'× current'**
-  String get unitTimesCurrent;
 
   /// No description provided for @undoChanges.
   ///
@@ -1342,24 +1120,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What these mean today'**
   String get whatTheseMean;
-
-  /// No description provided for @sampleBidding.
-  ///
-  /// In en, this message translates to:
-  /// **'Bidding: base {base}, won at {total} → you {mine}, provider {theirs}.'**
-  String sampleBidding(String base, String total, String mine, String theirs);
-
-  /// No description provided for @sampleEmergency.
-  ///
-  /// In en, this message translates to:
-  /// **'Emergency: base {base} → family pays {total}, you {mine}, provider {theirs}.'**
-  String sampleEmergency(String base, String total, String mine, String theirs);
-
-  /// No description provided for @sampleNormal.
-  ///
-  /// In en, this message translates to:
-  /// **'Normal booking of {price} → you {mine}.'**
-  String sampleNormal(String price, String mine);
 
   /// No description provided for @searchUsers.
   ///
@@ -1394,7 +1154,7 @@ abstract class AppLocalizations {
   /// No description provided for @fromBidding.
   ///
   /// In en, this message translates to:
-  /// **'From bidding'**
+  /// **'Old bidding (archived)'**
   String get fromBidding;
 
   /// No description provided for @fromEmergencies.
@@ -1406,7 +1166,7 @@ abstract class AppLocalizations {
   /// No description provided for @fromNormal.
   ///
   /// In en, this message translates to:
-  /// **'From normal bookings'**
+  /// **'From poojari bookings'**
   String get fromNormal;
 
   /// No description provided for @bookingsHeading.
@@ -1424,7 +1184,7 @@ abstract class AppLocalizations {
   /// No description provided for @srcBidding.
   ///
   /// In en, this message translates to:
-  /// **'Bidding'**
+  /// **'Old bidding'**
   String get srcBidding;
 
   /// No description provided for @srcEmergency.
@@ -1436,13 +1196,13 @@ abstract class AppLocalizations {
   /// No description provided for @srcNormal.
   ///
   /// In en, this message translates to:
-  /// **'Normal'**
+  /// **'Poojari'**
   String get srcNormal;
 
   /// No description provided for @earningLine.
   ///
   /// In en, this message translates to:
-  /// **'{source} · base {base} · paid {paid} · provider {provider}'**
+  /// **'{source} · amount {base} · paid {paid} · provider {provider}'**
   String earningLine(String source, String base, String paid, String provider);
 
   /// No description provided for @couldNotOpenFile.
@@ -1490,7 +1250,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerPitch.
   ///
   /// In en, this message translates to:
-  /// **'Get bookings in Kadapa. Prices are set with Shubhakaryam.'**
+  /// **'Get bookings in Kadapa. Poojaris set their dakshina; chefs quote for each function.'**
   String get registerPitch;
 
   /// No description provided for @liveAs.
@@ -1586,7 +1346,7 @@ abstract class AppLocalizations {
   /// No description provided for @specHintChef.
   ///
   /// In en, this message translates to:
-  /// **'Rayalaseema meals, tiffins'**
+  /// **'Rayalaseema meals, wedding feasts'**
   String get specHintChef;
 
   /// No description provided for @languagesLabel.
@@ -1604,32 +1364,20 @@ abstract class AppLocalizations {
   /// No description provided for @expectedFee.
   ///
   /// In en, this message translates to:
-  /// **'Your expected fee'**
+  /// **'Basic dakshina (for urgent requests)'**
   String get expectedFee;
-
-  /// No description provided for @expectedFeePer50.
-  ///
-  /// In en, this message translates to:
-  /// **'Your expected fee per 50 guests'**
-  String get expectedFeePer50;
 
   /// No description provided for @feeRequired.
   ///
   /// In en, this message translates to:
-  /// **'Enter your expected fee.'**
+  /// **'Enter the amount.'**
   String get feeRequired;
 
   /// No description provided for @currentPriceNote.
   ///
   /// In en, this message translates to:
-  /// **'Your current price is {price}, set by Shubhakaryam. Changing the expected fee asks for a review.'**
+  /// **'Now {price}, checked by Shubhakaryam. Changing it asks for a review.'**
   String currentPriceNote(String price);
-
-  /// No description provided for @newPriceNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Shubhakaryam confirms the final price with you. In high demand your slot is auctioned and you also get {percent}% of anything bid above it.'**
-  String newPriceNote(int percent);
 
   /// No description provided for @availableOn.
   ///
@@ -1798,36 +1546,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in first.'**
   String get msgSignIn;
-
-  /// No description provided for @msgBiddingClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'Bidding for this slot has closed.'**
-  String get msgBiddingClosed;
-
-  /// No description provided for @msgOnlyRequesters.
-  ///
-  /// In en, this message translates to:
-  /// **'Only families who requested this slot can bid.'**
-  String get msgOnlyRequesters;
-
-  /// No description provided for @msgAlreadyTop.
-  ///
-  /// In en, this message translates to:
-  /// **'You are already the top bidder.'**
-  String get msgAlreadyTop;
-
-  /// No description provided for @msgBidAtLeast.
-  ///
-  /// In en, this message translates to:
-  /// **'Bid at least {price}.'**
-  String msgBidAtLeast(String price);
-
-  /// No description provided for @msgTypo.
-  ///
-  /// In en, this message translates to:
-  /// **'That is over {times}× the current bid. Check the amount.'**
-  String msgTypo(String times);
 
   /// No description provided for @msgProviderUnavailable.
   ///
@@ -2494,6 +2212,1464 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload the ID proof.'**
   String get msgUploadId;
+
+  /// No description provided for @bookChefTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a Chef'**
+  String get bookChefTitle;
+
+  /// No description provided for @bookChefSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your menu, get sealed quotes, pick one chef.'**
+  String get bookChefSub;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet.'**
+  String get noNotifications;
+
+  /// No description provided for @dakshinaFromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'dakshina from'**
+  String get dakshinaFromLabel;
+
+  /// No description provided for @getQuotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Get quotes'**
+  String get getQuotes;
+
+  /// No description provided for @upToPlates.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} plates'**
+  String upToPlates(int count);
+
+  /// No description provided for @seniorPoojari.
+  ///
+  /// In en, this message translates to:
+  /// **'Senior Poojari'**
+  String get seniorPoojari;
+
+  /// No description provided for @yearsExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} years experience'**
+  String yearsExperience(int count);
+
+  /// No description provided for @ratingReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'★ {rating} ({reviews} reviews) · {done} functions done'**
+  String ratingReviews(String rating, int reviews, int done);
+
+  /// No description provided for @functionsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} functions done'**
+  String functionsDone(int count);
+
+  /// No description provided for @foodSatvik.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure Satvik'**
+  String get foodSatvik;
+
+  /// No description provided for @foodVeg.
+  ///
+  /// In en, this message translates to:
+  /// **'Veg'**
+  String get foodVeg;
+
+  /// No description provided for @foodNonveg.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-Veg'**
+  String get foodNonveg;
+
+  /// No description provided for @foodSatvikHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'No onion, no garlic. Only Satvik items, only Pure Satvik chefs.'**
+  String get foodSatvikHelp;
+
+  /// No description provided for @foodVegHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetarian items, Satvik included.'**
+  String get foodVegHelp;
+
+  /// No description provided for @foodNonvegHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Veg and non-veg items.'**
+  String get foodNonvegHelp;
+
+  /// No description provided for @poojasAndDakshina.
+  ///
+  /// In en, this message translates to:
+  /// **'Poojas and dakshina'**
+  String get poojasAndDakshina;
+
+  /// No description provided for @muhurthamDakshinaLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Muhurtham day: {price}'**
+  String muhurthamDakshinaLine(String price);
+
+  /// No description provided for @noPoojasYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Dakshina not set yet.'**
+  String get noPoojasYet;
+
+  /// No description provided for @choosePooja.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the pooja'**
+  String get choosePooja;
+
+  /// No description provided for @chooseDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date and time'**
+  String get chooseDateTime;
+
+  /// No description provided for @dakshinaForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Dakshina for {pooja}'**
+  String dakshinaForDay(String pooja);
+
+  /// No description provided for @muhurthamDayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Muhurtham day dakshina applies on this date.'**
+  String get muhurthamDayNote;
+
+  /// No description provided for @bookPoojari.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Poojari'**
+  String get bookPoojari;
+
+  /// No description provided for @booking.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking…'**
+  String get booking;
+
+  /// No description provided for @poojariBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked. This time is held for you; {name} will confirm and you will be notified.'**
+  String poojariBooked(String name);
+
+  /// No description provided for @timeTakenWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'This poojari is already booked near this time. Please choose another time.'**
+  String get timeTakenWarn;
+
+  /// No description provided for @unavailableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Greyed-out dates: the poojari is not available.'**
+  String get unavailableHint;
+
+  /// No description provided for @firstComeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'First come, first booked. The dakshina is the same for every family.'**
+  String get firstComeNote;
+
+  /// No description provided for @needCookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Need a cook for this function?'**
+  String get needCookTitle;
+
+  /// No description provided for @needCookSub.
+  ///
+  /// In en, this message translates to:
+  /// **'We fill in the date, time and place. Pure Satvik food to start with.'**
+  String get needCookSub;
+
+  /// No description provided for @needCookBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a cook'**
+  String get needCookBtn;
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get reviewsTitle;
+
+  /// No description provided for @noReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet.'**
+  String get noReviews;
+
+  /// No description provided for @cooksLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooks'**
+  String get cooksLabel;
+
+  /// No description provided for @menuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menuTitle;
+
+  /// No description provided for @menuCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String menuCount(int count);
+
+  /// No description provided for @workPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of work'**
+  String get workPhotosTitle;
+
+  /// No description provided for @askQuotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for quotes'**
+  String get askQuotes;
+
+  /// No description provided for @emergencyRateLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency rate: {price} per plate'**
+  String emergencyRateLine(String price);
+
+  /// No description provided for @stepFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food type'**
+  String get stepFood;
+
+  /// No description provided for @stepMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get stepMenu;
+
+  /// No description provided for @stepDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get stepDetails;
+
+  /// No description provided for @stepChefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Chefs'**
+  String get stepChefs;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 4 · {name}'**
+  String stepOf(int step, String name);
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @searchItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items'**
+  String get searchItems;
+
+  /// No description provided for @selectedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected items ({count})'**
+  String selectedItems(int count);
+
+  /// No description provided for @noneSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing selected yet. Tick the items you want.'**
+  String get noneSelected;
+
+  /// No description provided for @addCustomItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item not in the list? Add it'**
+  String get addCustomItem;
+
+  /// No description provided for @customItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get customItemHint;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @customTag.
+  ///
+  /// In en, this message translates to:
+  /// **'your item'**
+  String get customTag;
+
+  /// No description provided for @customItemsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own items go to the chefs too, and they quote for them.'**
+  String get customItemsNote;
+
+  /// No description provided for @noItemsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No items found.'**
+  String get noItemsFound;
+
+  /// No description provided for @platesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of plates'**
+  String get platesLabel;
+
+  /// No description provided for @functionTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Function'**
+  String get functionTypeLabel;
+
+  /// No description provided for @functionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Gruhapravesam, wedding, birthday…'**
+  String get functionHint;
+
+  /// No description provided for @eventAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date and time: {when}'**
+  String eventAtLabel(String when);
+
+  /// No description provided for @satvikExtras.
+  ///
+  /// In en, this message translates to:
+  /// **'Satvik extras'**
+  String get satvikExtras;
+
+  /// No description provided for @madiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Madi cooking (after bath, in madi clothes)'**
+  String get madiLabel;
+
+  /// No description provided for @naivedyamLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Naivedyam to God before serving'**
+  String get naivedyamLabel;
+
+  /// No description provided for @deadlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chefs can send quotes for'**
+  String get deadlineLabel;
+
+  /// No description provided for @hoursCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hours'**
+  String hoursCount(int count);
+
+  /// No description provided for @findingChefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding chefs…'**
+  String get findingChefs;
+
+  /// No description provided for @matchingChefsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chefs who cook all {count} items'**
+  String matchingChefsTitle(int count);
+
+  /// No description provided for @matchingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Free on your date, take {plates} plates, and cook your food type.'**
+  String matchingNote(int plates);
+
+  /// No description provided for @noFullMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No chef cooks all your items. These come closest:'**
+  String get noFullMatch;
+
+  /// No description provided for @noChefsAtAll.
+  ///
+  /// In en, this message translates to:
+  /// **'No chef is free for this date and number of plates. Try another date or fewer plates.'**
+  String get noChefsAtAll;
+
+  /// No description provided for @canMakeXofY.
+  ///
+  /// In en, this message translates to:
+  /// **'Can make {x} of {y} items'**
+  String canMakeXofY(int x, int y);
+
+  /// No description provided for @missingItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing: {items}'**
+  String missingItems(String items);
+
+  /// No description provided for @sendToAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to all matching chefs'**
+  String get sendToAll;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Request ({count})'**
+  String sendRequest(int count);
+
+  /// No description provided for @requestSentChefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent to {count} chefs. Quotes come in within {hours} hours.'**
+  String requestSentChefs(int count, int hours);
+
+  /// No description provided for @quotesSealedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each chef sees only their own quote. You see all of them.'**
+  String get quotesSealedNote;
+
+  /// No description provided for @crDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking request'**
+  String get crDetailTitle;
+
+  /// No description provided for @platesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} plates'**
+  String platesCount(int count);
+
+  /// No description provided for @quotesClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotes close {when}'**
+  String quotesClose(String when);
+
+  /// No description provided for @quotesClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote time is over'**
+  String get quotesClosed;
+
+  /// No description provided for @quotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotes ({count})'**
+  String quotesTitle(int count);
+
+  /// No description provided for @sortPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get sortPrice;
+
+  /// No description provided for @sortRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get sortRating;
+
+  /// No description provided for @sortDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Functions'**
+  String get sortDone;
+
+  /// No description provided for @perPlate.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per plate'**
+  String perPlate(String price);
+
+  /// No description provided for @totalPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {price}'**
+  String totalPrice(String price);
+
+  /// No description provided for @incGroceries.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get incGroceries;
+
+  /// No description provided for @incVessels.
+  ///
+  /// In en, this message translates to:
+  /// **'Vessels'**
+  String get incVessels;
+
+  /// No description provided for @incStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Serving staff'**
+  String get incStaff;
+
+  /// No description provided for @incCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaning'**
+  String get incCleaning;
+
+  /// No description provided for @incLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Banana leaves / plates'**
+  String get incLeaves;
+
+  /// No description provided for @cookingOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking only'**
+  String get cookingOnly;
+
+  /// No description provided for @noQuotesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No quotes yet. The chefs have been told.'**
+  String get noQuotesYet;
+
+  /// No description provided for @waitingChefs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} not quoted yet'**
+  String waitingChefs(int count);
+
+  /// No description provided for @declinedChefs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} declined'**
+  String declinedChefs(int count);
+
+  /// No description provided for @selectChef.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectChef;
+
+  /// No description provided for @confirmChefQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Book {name} for {total}?'**
+  String confirmChefQ(String name, String total);
+
+  /// No description provided for @confirmChefBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The other chefs will be told they were not selected this time.'**
+  String get confirmChefBody;
+
+  /// No description provided for @confirmBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirmBtn;
+
+  /// No description provided for @chefBookedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked. {name} has been told.'**
+  String chefBookedMsg(String name);
+
+  /// No description provided for @extendDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend deadline (once)'**
+  String get extendDeadline;
+
+  /// No description provided for @deadlineExtendedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline extended. The chefs have been told.'**
+  String get deadlineExtendedMsg;
+
+  /// No description provided for @cancelChefRequestQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this cooking request?'**
+  String get cancelChefRequestQ;
+
+  /// No description provided for @bookedChef.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked: {name}'**
+  String bookedChef(String name);
+
+  /// No description provided for @crOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for quotes'**
+  String get crOpen;
+
+  /// No description provided for @crBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get crBooked;
+
+  /// No description provided for @crCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get crCancelled;
+
+  /// No description provided for @crExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'No chef chosen'**
+  String get crExpired;
+
+  /// No description provided for @quotesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} quotes'**
+  String quotesCount(int count);
+
+  /// No description provided for @cookingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking requests'**
+  String get cookingRequests;
+
+  /// No description provided for @noCookingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No cooking requests.'**
+  String get noCookingRequests;
+
+  /// No description provided for @itemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Items ({count})'**
+  String itemsTitle(int count);
+
+  /// No description provided for @satvikExtrasLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Madi: {madi} · Naivedyam first: {naivedyam}'**
+  String satvikExtrasLine(String madi, String naivedyam);
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @chefInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking requests for you'**
+  String get chefInboxTitle;
+
+  /// No description provided for @noChefInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'No cooking requests yet.'**
+  String get noChefInbox;
+
+  /// No description provided for @invInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote now'**
+  String get invInvited;
+
+  /// No description provided for @invQuoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Quoted'**
+  String get invQuoted;
+
+  /// No description provided for @invDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get invDeclined;
+
+  /// No description provided for @invSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re booked'**
+  String get invSelected;
+
+  /// No description provided for @invNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not selected this time'**
+  String get invNotSelected;
+
+  /// No description provided for @quoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your quote'**
+  String get quoteTitle;
+
+  /// No description provided for @pricePerPlateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your price per plate'**
+  String get pricePerPlateLabel;
+
+  /// No description provided for @minPerPlateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {price} per plate for {food}'**
+  String minPerPlateHelp(String price, String food);
+
+  /// No description provided for @totalAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'{plates} plates × {per} = {total}'**
+  String totalAuto(int plates, String per, String total);
+
+  /// No description provided for @quoteIncludesQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Your price includes'**
+  String get quoteIncludesQ;
+
+  /// No description provided for @quoteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for the family (optional)'**
+  String get quoteNote;
+
+  /// No description provided for @sendQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Send quote'**
+  String get sendQuote;
+
+  /// No description provided for @updateQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Update quote'**
+  String get updateQuote;
+
+  /// No description provided for @quoteSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote sent. Only the family sees it.'**
+  String get quoteSent;
+
+  /// No description provided for @declineRequestQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this request?'**
+  String get declineRequestQ;
+
+  /// No description provided for @declinedRequestMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined. The family will not see you on this request.'**
+  String get declinedRequestMsg;
+
+  /// No description provided for @quoteSealedChef.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed quote: other chefs cannot see your price, and you cannot see theirs.'**
+  String get quoteSealedChef;
+
+  /// No description provided for @familyNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes from the family'**
+  String get familyNotes;
+
+  /// No description provided for @quoteForNoApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote for chefs without the app'**
+  String get quoteForNoApp;
+
+  /// No description provided for @quoteForNoAppNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the chef, read out the menu, and enter their price per plate.'**
+  String get quoteForNoAppNote;
+
+  /// No description provided for @quoteForName.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote for {name}'**
+  String quoteForName(String name);
+
+  /// No description provided for @dakshinaCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Dakshina set for {count} poojas'**
+  String dakshinaCount(int count);
+
+  /// No description provided for @dakshinaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dakshina'**
+  String get dakshinaLabel;
+
+  /// No description provided for @muhurthamDakshinaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Muhurtham day dakshina (optional)'**
+  String get muhurthamDakshinaLabel;
+
+  /// No description provided for @muhurthamDakshinaHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For busy auspicious days. At least the normal dakshina.'**
+  String get muhurthamDakshinaHelp;
+
+  /// No description provided for @dakshinaFamilyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Families see one dakshina for each pooja. The muhurtham day dakshina applies on days the admins mark.'**
+  String get dakshinaFamilyNote;
+
+  /// No description provided for @iPerformThis.
+  ///
+  /// In en, this message translates to:
+  /// **'I perform this pooja'**
+  String get iPerformThis;
+
+  /// No description provided for @savedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get savedShort;
+
+  /// No description provided for @unavailableDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable dates'**
+  String get unavailableDates;
+
+  /// No description provided for @addDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a date'**
+  String get addDate;
+
+  /// No description provided for @unavailableNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Families cannot book you on these dates.'**
+  String get unavailableNote;
+
+  /// No description provided for @noneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet.'**
+  String get noneYet;
+
+  /// No description provided for @myMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'My menu and plates'**
+  String get myMenu;
+
+  /// No description provided for @menuSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items on your menu · up to {plates} plates'**
+  String menuSummary(int count, int plates);
+
+  /// No description provided for @menuSummaryNoPlates.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items on your menu · set your maximum plates to get requests'**
+  String menuSummaryNoPlates(int count);
+
+  /// No description provided for @maxPlatesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum plates you can cook'**
+  String get maxPlatesLabel;
+
+  /// No description provided for @foodTypesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Food you cook'**
+  String get foodTypesLabel;
+
+  /// No description provided for @satvikReviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning on Pure Satvik sends your listing for a quick check again.'**
+  String get satvikReviewNote;
+
+  /// No description provided for @emergencyRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency rate per plate (optional)'**
+  String get emergencyRateLabel;
+
+  /// No description provided for @tickItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the items you cook'**
+  String get tickItems;
+
+  /// No description provided for @workPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of my work'**
+  String get workPhotos;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get addPhoto;
+
+  /// No description provided for @photosCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 12 photos'**
+  String photosCount(int count);
+
+  /// No description provided for @removePhotoQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this photo?'**
+  String get removePhotoQ;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @experienceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Years of experience'**
+  String get experienceLabel;
+
+  /// No description provided for @usualPerPlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual price per plate'**
+  String get usualPerPlate;
+
+  /// No description provided for @poojaLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{pooja} · dakshina {price}'**
+  String poojaLine(String pooja, String price);
+
+  /// No description provided for @extraDakshinaGot.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra dakshina {price}'**
+  String extraDakshinaGot(String price);
+
+  /// No description provided for @editListingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Dakshina, dates, menu'**
+  String get editListingFor;
+
+  /// No description provided for @giveExtraDakshina.
+  ///
+  /// In en, this message translates to:
+  /// **'Give extra dakshina'**
+  String get giveExtraDakshina;
+
+  /// No description provided for @extraDakshinaHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Only you and the poojari see this. It is never shown to others or used for ranking.'**
+  String get extraDakshinaHelp;
+
+  /// No description provided for @extraDakshinaThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. The poojari has been told.'**
+  String get extraDakshinaThanks;
+
+  /// No description provided for @amountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amountLabel;
+
+  /// No description provided for @rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get rate;
+
+  /// No description provided for @rateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate {name}'**
+  String rateTitle(String name);
+
+  /// No description provided for @reviewComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment (optional)'**
+  String get reviewComment;
+
+  /// No description provided for @reviewThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your review.'**
+  String get reviewThanks;
+
+  /// No description provided for @rated.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated'**
+  String get rated;
+
+  /// No description provided for @dakshinaAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Dakshina {price}'**
+  String dakshinaAmount(String price);
+
+  /// No description provided for @viewRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewRequest;
+
+  /// No description provided for @readyNowPlate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ready now · from {price} per plate'**
+  String readyNowPlate(int count, String price);
+
+  /// No description provided for @setEmergencyRateFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your emergency rate per plate in \"My menu and plates\" to accept urgent requests.'**
+  String get setEmergencyRateFirst;
+
+  /// No description provided for @menuTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menuTab;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get addCategory;
+
+  /// No description provided for @addItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addItem;
+
+  /// No description provided for @editItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit item'**
+  String get editItem;
+
+  /// No description provided for @editCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get editCategory;
+
+  /// No description provided for @nameEnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in English letters'**
+  String get nameEnLabel;
+
+  /// No description provided for @nameEnHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The Telugu name written in English, like \"Vadalu\".'**
+  String get nameEnHelp;
+
+  /// No description provided for @nameTeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in Telugu'**
+  String get nameTeLabel;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get categoryLabel;
+
+  /// No description provided for @activeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to families and chefs'**
+  String get activeLabel;
+
+  /// No description provided for @hiddenChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get hiddenChip;
+
+  /// No description provided for @muhurthamDaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Muhurtham days'**
+  String get muhurthamDaysTitle;
+
+  /// No description provided for @muhurthamDaysNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On these days, poojaris\' muhurtham day dakshina applies.'**
+  String get muhurthamDaysNote;
+
+  /// No description provided for @rPoojariCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission on dakshina'**
+  String get rPoojariCommission;
+
+  /// No description provided for @rPoojariCommissionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'0 = poojari bookings are free. Never taken on extra dakshina.'**
+  String get rPoojariCommissionHelp;
+
+  /// No description provided for @rMinVeg.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum per plate · Veg'**
+  String get rMinVeg;
+
+  /// No description provided for @rMinNonveg.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum per plate · Non-Veg'**
+  String get rMinNonveg;
+
+  /// No description provided for @rMinSatvik.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum per plate · Pure Satvik'**
+  String get rMinSatvik;
+
+  /// No description provided for @rMinHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Chef quotes below this are refused.'**
+  String get rMinHelp;
+
+  /// No description provided for @samplePoojari.
+  ///
+  /// In en, this message translates to:
+  /// **'Dakshina of {total} → you {mine}, poojari {theirs}.'**
+  String samplePoojari(String total, String mine, String theirs);
+
+  /// No description provided for @sampleChef.
+  ///
+  /// In en, this message translates to:
+  /// **'Chef booking of {total} → you {mine}, chef {theirs}.'**
+  String sampleChef(String total, String mine, String theirs);
+
+  /// No description provided for @fromChefs.
+  ///
+  /// In en, this message translates to:
+  /// **'From chef bookings'**
+  String get fromChefs;
+
+  /// No description provided for @srcChef.
+  ///
+  /// In en, this message translates to:
+  /// **'Chef'**
+  String get srcChef;
+
+  /// No description provided for @nBookingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New booking: {pooja} on {when}'**
+  String nBookingNew(String pooja, String when);
+
+  /// No description provided for @nBookingConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} confirmed your booking for {when}'**
+  String nBookingConfirmed(String name, String when);
+
+  /// No description provided for @nBookingDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} cannot come on {when}. Please book another.'**
+  String nBookingDeclined(String name, String when);
+
+  /// No description provided for @nExtraDakshina.
+  ///
+  /// In en, this message translates to:
+  /// **'A family gave you extra dakshina of {price}'**
+  String nExtraDakshina(String price);
+
+  /// No description provided for @nChefRequestNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New cooking request: {function}, {plates} plates, {when}'**
+  String nChefRequestNew(String function, int plates, String when);
+
+  /// No description provided for @nQuoteReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sent a quote for {function}'**
+  String nQuoteReceived(String name, String function);
+
+  /// No description provided for @nDeadlineExtended.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotes for {function} now close {when}'**
+  String nDeadlineExtended(String function, String when);
+
+  /// No description provided for @nChefSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re booked: {function} on {when}, total {price}'**
+  String nChefSelected(String function, String when, String price);
+
+  /// No description provided for @nChefNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not selected this time: {function}'**
+  String nChefNotSelected(String function);
+
+  /// No description provided for @nChefRequestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The family cancelled: {function}'**
+  String nChefRequestCancelled(String function);
+
+  /// No description provided for @nEmergencyAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} accepted your urgent request · {price}'**
+  String nEmergencyAccepted(String name, String price);
+
+  /// No description provided for @msgChefsViaRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Chefs are booked through a cooking request.'**
+  String get msgChefsViaRequest;
+
+  /// No description provided for @msgNoSuchPooja.
+  ///
+  /// In en, this message translates to:
+  /// **'This poojari does not perform this pooja.'**
+  String get msgNoSuchPooja;
+
+  /// No description provided for @msgPoojariUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The poojari is not available on this date.'**
+  String get msgPoojariUnavailable;
+
+  /// No description provided for @msgMinPlate.
+  ///
+  /// In en, this message translates to:
+  /// **'The minimum is {price} per plate for this food type. Please quote at least that.'**
+  String msgMinPlate(String price);
+
+  /// No description provided for @msgDeadlinePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The quote deadline has passed.'**
+  String get msgDeadlinePassed;
+
+  /// No description provided for @msgNotInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'You were not asked to quote on this request.'**
+  String get msgNotInvited;
+
+  /// No description provided for @msgRequestClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is closed.'**
+  String get msgRequestClosed;
+
+  /// No description provided for @msgOnlySatvik.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Pure Satvik chefs can quote on this request.'**
+  String get msgOnlySatvik;
+
+  /// No description provided for @msgExtendOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'The deadline can be extended only once.'**
+  String get msgExtendOnce;
+
+  /// No description provided for @msgPastFunction.
+  ///
+  /// In en, this message translates to:
+  /// **'The deadline cannot go past the function.'**
+  String get msgPastFunction;
+
+  /// No description provided for @msgPlates.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the number of plates (10 to 10,000).'**
+  String get msgPlates;
+
+  /// No description provided for @msgFunctionType.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the function type.'**
+  String get msgFunctionType;
+
+  /// No description provided for @msgDeadlineBeforeFunction.
+  ///
+  /// In en, this message translates to:
+  /// **'The quote deadline must end before the function. Choose a shorter deadline or a later date.'**
+  String get msgDeadlineBeforeFunction;
+
+  /// No description provided for @msgSelectItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one item.'**
+  String get msgSelectItem;
+
+  /// No description provided for @msgItemsFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items do not suit the food type.'**
+  String get msgItemsFood;
+
+  /// No description provided for @msgSelectChef.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one chef.'**
+  String get msgSelectChef;
+
+  /// No description provided for @msgUpTo20.
+  ///
+  /// In en, this message translates to:
+  /// **'Select up to 20 chefs.'**
+  String get msgUpTo20;
+
+  /// No description provided for @msgChefsNotFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Some selected chefs are not available for this request.'**
+  String get msgChefsNotFree;
+
+  /// No description provided for @msgChefNoLongerFree.
+  ///
+  /// In en, this message translates to:
+  /// **'This chef is no longer free on that date. Please choose another quote.'**
+  String get msgChefNoLongerFree;
+
+  /// No description provided for @msgFiveRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have 5 open cooking requests.'**
+  String get msgFiveRequests;
+
+  /// No description provided for @msgRateAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'You can rate after the function.'**
+  String get msgRateAfter;
+
+  /// No description provided for @msgTwelvePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to 12 photos.'**
+  String get msgTwelvePhotos;
+
+  /// No description provided for @msgAmountMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount up to ₹1,00,000.'**
+  String get msgAmountMax;
+
+  /// No description provided for @msgMuhurthamLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Muhurtham day dakshina must be at least the normal dakshina.'**
+  String get msgMuhurthamLow;
+
+  /// No description provided for @msgMorePlates.
+  ///
+  /// In en, this message translates to:
+  /// **'This is more plates than your maximum.'**
+  String get msgMorePlates;
+
+  /// No description provided for @msgSetRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your emergency rate per plate first.'**
+  String get msgSetRate;
+
+  /// No description provided for @msgYouDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'You have declined this request.'**
+  String get msgYouDeclined;
+
+  /// No description provided for @msgBiddingEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Bidding has ended. Book at the fixed dakshina, or ask chefs for quotes.'**
+  String get msgBiddingEnded;
 }
 
 class _AppLocalizationsDelegate

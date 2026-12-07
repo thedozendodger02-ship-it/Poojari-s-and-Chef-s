@@ -2,14 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../config.dart';
 import '../l10n/l10n.dart';
-import '../logic/auction_rules.dart';
+import '../logic/rules.dart';
 import '../main.dart';
 import '../models/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
 /// For sudden needs: post once, every available provider of that type sees
-/// it, the first to accept gets the booking at base fee + emergency surcharge.
+/// it, the first to accept gets the booking (poojari: basic dakshina +
+/// surcharge; chef: their emergency rate per plate × plates).
 class EmergencyScreen extends StatelessWidget {
   const EmergencyScreen({super.key});
 
@@ -41,7 +42,11 @@ class EmergencyScreen extends StatelessWidget {
                     Text(t == ProviderType.poojari ? l.urgentPoojari : l.urgentChef,
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17)),
                     Text(
-                      ready[t] == null ? l.noneAvailable : l.readyNow(ready[t]!.ready, formatInr(ready[t]!.fromPrice)),
+                      ready[t] == null
+                          ? l.noneAvailable
+                          : t == ProviderType.chef
+                              ? l.readyNowPlate(ready[t]!.ready, formatInr(ready[t]!.fromPrice))
+                              : l.readyNow(ready[t]!.ready, formatInr(ready[t]!.fromPrice)),
                       style: const TextStyle(color: Colors.white, fontSize: 13),
                     ),
                   ]),

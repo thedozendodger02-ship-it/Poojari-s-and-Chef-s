@@ -18,7 +18,8 @@ insert into providers (id, type, display_name, base_fee, expected_fee) values (a
 update providers set photo_path = 'c/photo.jpg', id_proof_path = 'c/id.png' where id = auth.uid();
 select set_listing_location(auth.uid(), 14.47, 78.83, 20, false);
 select t.expect_error($$update providers set base_fee = 30000 where id = auth.uid()$$, 'Only the super admin can set prices');
-update providers set specialities = 'Satvik meals', emergency_available = true where id = auth.uid();
+update providers set specialities = 'Satvik meals', emergency_available = true, emergency_plate_rate = 300, max_plates = 200
+  where id = auth.uid();
 
 -- an admin can verify but not set prices, rates or roles
 select t.login('00000000-0000-0000-0000-0000000000ad');
@@ -45,27 +46,28 @@ reset role;
 create temp table em (id uuid);
 grant all on em to authenticated;
 set role authenticated;
-insert into em select create_emergency('chef', 'Grihapravesam lunch', now() + interval '20 hours', 'Ravindra Nagar', 60, 22000);
-do $$ begin assert (select ready = 1 and from_price = 23400 from emergency_ready_counts() where type = 'chef'), 'ready count and price'; end $$;
+select t.expect_error($$select create_emergency('chef', 'Lunch', now() + interval '20 hours', 'Ravindra Nagar')$$, 'number of guests');
+insert into em select create_emergency('chef', 'Grihapravesam lunch', now() + interval '20 hours', 'Ravindra Nagar', 60, 15000);
+do $$ begin assert (select ready = 1 and from_price = 300 from emergency_ready_counts() where type = 'chef'), 'ready count and rate per plate'; end $$;
 
 -- the open request is visible to available chefs, not to poojaris
 select t.login('00000000-0000-0000-0000-00000000000b');
 do $$ begin assert (select count(*) from emergency_view) = 0, 'poojari does not see chef emergency'; end $$;
 select t.expect_error($$select accept_emergency((select id from em))$$, 'emergency availability');
 
--- budget check: 18000 + 30% = 23400 > 22000
+-- budget check: ₹300 a plate x 60 = 18000 > 15000
 select t.login('00000000-0000-0000-0000-00000000000c');
-do $$ begin assert (select my_price from emergency_view) = 23400 and (select customer_phone from emergency_view) is null, 'chef sees price, not phone'; end $$;
-select t.expect_error($$select accept_emergency((select id from em))$$, 'above this family''s budget of ₹22,000');
+do $$ begin assert (select my_price from emergency_view) = 18000 and (select customer_phone from emergency_view) is null, 'chef sees price, not phone'; end $$;
+select t.expect_error($$select accept_emergency((select id from em))$$, 'above this family''s budget of ₹15,000');
 
--- second request without a budget: accepted, 50% of the ₹5,400 surcharge to the platform
+-- second request without a budget: 80 x 300 = 24000, 10% chef commission
 select t.login('00000000-0000-0000-0000-000000000001');
 delete from em;
 insert into em select create_emergency('chef', 'Annadanam', now() + interval '6 hours', 'Ravindra Nagar', 80);
 select t.login('00000000-0000-0000-0000-00000000000c');
 select accept_emergency((select id from em));
 do $$ begin
-  assert (select price = 23400 and platform_commission = 2700 and provider_payout = 20700
+  assert (select price = 24000 and platform_commission = 2400 and provider_payout = 21600
             and customer_phone = '+919848012345' from emergency_view where id = (select id from em)), 'accepted split and contact';
 end $$;
 select t.login('00000000-0000-0000-0000-000000000001');
@@ -73,25 +75,31 @@ select t.expect_error($$select accept_emergency((select id from em))$$, 'verifie
 select t.expect_error($$select cancel_emergency((select id from em))$$, 'Only open requests');
 select t.expect_error($$update emergency_requests set price = 1$$, 'permission denied');
 
--- standard booking with the 10% rate: phone hidden until confirmed
+-- chefs are booked through cooking requests, not directly
+select t.expect_error($$select request_booking('00000000-0000-0000-0000-00000000000c', now() + interval '30 days')$$, 'cooking request');
+
+-- poojari booking: no commission even with a 10% chef rate; phone hidden until confirmed
 create temp table sb (id uuid);
 reset role; grant all on sb to authenticated; set role authenticated;
-select request_booking('00000000-0000-0000-0000-00000000000c', now() + interval '30 days');
-do $$ begin assert (select provider_phone is null and price = 18000 from booking_view where provider_id::text like '%000c'), 'phone hidden while pending'; end $$;
-select t.login('00000000-0000-0000-0000-00000000000c');
-insert into sb select id from booking_view where status = 'pending' and provider_id = auth.uid();
+select request_booking('00000000-0000-0000-0000-00000000000b', now() + interval '30 days', 'griha_pravesam');
+do $$ begin assert (select provider_phone is null and price = 5100 from booking_view where status = 'pending'
+                     and provider_id::text like '%000b'), 'phone hidden while pending'; end $$;
+select t.login('00000000-0000-0000-0000-00000000000b');
+insert into sb select id from booking_view where status = 'pending' and provider_id = auth.uid() and customer_id::text like '%0001';
 select respond_to_request((select id from sb), true);
 select t.login('00000000-0000-0000-0000-000000000001');
 do $$ begin
-  assert (select status = 'confirmed' and platform_commission = 1800 and provider_payout = 16200
-            and provider_phone is null from booking_view where id = (select id from sb)), 'chef has no phone set';
+  assert (select status = 'confirmed' and platform_commission = 0 and provider_payout = 5100
+            and provider_phone = '+919000000001' from booking_view where id = (select id from sb)), 'confirmed, phone shared';
+  assert (select count(*) from notifications where kind = 'booking_confirmed') = 2, 'family told';
 end $$;
 
--- earnings include all three kinds, for admins only
+-- earnings by source, for admins only
 select t.login('00000000-0000-0000-0000-0000000000ad');
 do $$ begin
-  assert (select string_agg(source || ':' || platform_commission, ',' order by source) from admin_earnings())
-         = 'auction:250,emergency:2700,standard:1800', 'earnings by source';
+  assert (select string_agg(source || ':' || c, ',' order by source)
+            from (select source, sum(platform_commission) c from admin_earnings() group by source) x)
+         = 'emergency:2400,standard:0', 'earnings by source';
 end $$;
 
 -- expiry
@@ -117,6 +125,8 @@ do $$ begin assert (select verified from providers where id = '00000000-0000-000
 select t.login('00000000-0000-0000-0000-00000000000c');
 update providers set specialities = 'Tiffins too' where id = auth.uid();
 do $$ begin assert (select verified from providers where id = auth.uid()), 'text edits keep approval'; end $$;
+update providers set pure_satvik = true where id = auth.uid();
+do $$ begin assert (select not verified from providers where id = auth.uid()), 'turning on Pure Satvik needs review'; end $$;
 -- language
 update profiles set language = 'en' where id = auth.uid();
 select t.expect_error($$update profiles set language = 'hi' where id = auth.uid()$$, 'check constraint');

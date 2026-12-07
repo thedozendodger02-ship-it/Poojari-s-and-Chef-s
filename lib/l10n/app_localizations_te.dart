@@ -142,11 +142,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get yourArea => 'కడపలో మీ ప్రాంతం';
 
   @override
-  String bidPrivacy(String label) {
-    return 'మీరు బిడ్ వేసినప్పుడు ఇతరులకు \"$label\" అని మాత్రమే కనిపిస్తుంది, మీ పేరు కాదు.';
-  }
-
-  @override
   String get continueBtn => 'కొనసాగించండి';
 
   @override
@@ -159,15 +154,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get noProviders => 'ఇంకా ఎవరూ లేరు.';
 
   @override
-  String get topBid => 'పై బిడ్';
-
-  @override
-  String get base => 'ధర';
-
-  @override
-  String get highDemandChip => 'ఎక్కువ డిమాండ్ · వేలం';
-
-  @override
   String ratingLine(String rating, int count) {
     return '★ $rating · $count బుకింగ్‌లు';
   }
@@ -176,80 +162,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get newNotRated => 'కొత్తవారు · ఇంకా రేటింగ్ లేదు';
 
   @override
-  String detailIntro(String spec, int count, String price) {
-    return '$spec. $count బుకింగ్‌లు పూర్తి. ధర $price.';
-  }
-
-  @override
-  String get notInDemand => 'ఎక్కువ డిమాండ్ లేదు: ఇప్పుడే ఈ ధరకు బుక్ చేయండి.';
-
-  @override
-  String bookAt(String price) {
-    return '$price కు బుక్ చేయండి';
-  }
-
-  @override
   String get sending => 'పంపుతున్నాం…';
 
   @override
   String get muhurthamTime => 'ముహూర్తం సమయం';
-
-  @override
-  String get noBidsYet => 'ఇంకా బిడ్‌లు లేవు · ధర నుండి మొదలు';
-
-  @override
-  String topBidBy(String name) {
-    return 'పై బిడ్ · $name';
-  }
-
-  @override
-  String familiesBids(int families, int bids) {
-    return '$families కుటుంబాలు\n$bids బిడ్‌లు';
-  }
-
-  @override
-  String get biddingClosed => 'వేలం ముగిసింది';
-
-  @override
-  String get onlyRequestersShort =>
-      'ఈ సమయం అడిగిన కుటుంబాలు మాత్రమే బిడ్ వేయగలరు';
-
-  @override
-  String get youAreTop => 'మీదే పై బిడ్';
-
-  @override
-  String get outbidRaise => 'మీ బిడ్ దాటిపోయింది. పెంచి పోటీలో ఉండండి';
-
-  @override
-  String minNextBid(String price) {
-    return 'తదుపరి కనీస బిడ్ $price';
-  }
-
-  @override
-  String get orEnterBid => 'లేదా మీ బిడ్ ఇవ్వండి';
-
-  @override
-  String get bid => 'బిడ్';
-
-  @override
-  String get enterAmount => 'మొత్తం ఇవ్వండి.';
-
-  @override
-  String ifWins(String payout, String base, String extra, String deposit) {
-    return 'ఈ బిడ్ గెలిస్తే సేవాదారుకి $payout (ధర $base + అదనపు $extra లో సగం). సమయం ఖాయం చేసుకోవడానికి ఇప్పుడు $deposit చెల్లించాలి.';
-  }
-
-  @override
-  String get bidHistory => 'బిడ్‌ల చరిత్ర';
-
-  @override
-  String requestSent(int percent) {
-    return 'అభ్యర్థన పంపాం. సేవాదారు 2 గంటల్లో నిర్ధారిస్తారు; సమయం ఖాయం చేసుకోవడానికి $percent% చెల్లించాలి.';
-  }
-
-  @override
-  String get slotNowAuction =>
-      'ఈ సమయానికి ఎక్కువ డిమాండ్ ఉంది, అందుకే వేలం మొదలైంది. బిడ్ వేయడానికి సేవాదారుని మళ్ళీ తెరవండి.';
 
   @override
   String viewPhoto(String name) {
@@ -280,7 +196,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String emergencyPriceNote(int percent) {
-    return 'అత్యవసర ధర = సేవాదారు ధర + $percent%. మీరు గరిష్ట బడ్జెట్ పెట్టవచ్చు.';
+    return 'పూజారి: ప్రాథమిక దక్షిణ + $percent%. వంటవారు: వారి అత్యవసర ధర ప్లేట్‌కు. మీరు గరిష్ట బడ్జెట్ పెట్టవచ్చు.';
   }
 
   @override
@@ -303,7 +219,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String guestsCount(int count) {
-    return '$count మంది అతిథులు';
+    return '$count ప్లేట్లు';
   }
 
   @override
@@ -346,10 +262,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get areaInKadapa => 'కడపలో ప్రాంతం';
 
   @override
-  String get guestsLabel => 'అతిథుల సంఖ్య';
+  String get guestsLabel => 'ప్లేట్ల సంఖ్య';
 
   @override
-  String get guestsRequired => 'అతిథుల సంఖ్య ఇవ్వండి.';
+  String get guestsRequired => 'ప్లేట్ల సంఖ్య ఇవ్వండి.';
 
   @override
   String get maxBudgetLabel => 'గరిష్ట బడ్జెట్ (ఐచ్ఛికం)';
@@ -362,7 +278,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String emergencyFormNote(int percent) {
-    return 'ధర = సేవాదారు ధర + $percent% అత్యవసర రుసుము. మీ బడ్జెట్‌లో ఉన్నవారు మాత్రమే అంగీకరించగలరు.';
+    return 'పూజారి: ప్రాథమిక దక్షిణ + $percent% అత్యవసరానికి. వంటవారు: వారి అత్యవసర ధర × ప్లేట్లు. మీ బడ్జెట్‌లో ఉన్నవారు మాత్రమే అంగీకరించగలరు.';
   }
 
   @override
@@ -373,23 +289,6 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get myBookings => 'నా బుకింగ్‌లు';
-
-  @override
-  String get bidding => 'వేలం';
-
-  @override
-  String get noBids =>
-      'బిడ్‌లు లేవు. హోమ్‌లో \"ఎక్కువ డిమాండ్\" అని ఉన్నవారికి వేలం జరుగుతోంది.';
-
-  @override
-  String winningSlot(String slot) {
-    return 'గెలుస్తున్నారు · $slot';
-  }
-
-  @override
-  String outbidSlot(String slot) {
-    return 'దాటిపోయింది · $slot';
-  }
 
   @override
   String get upcoming => 'రాబోయేవి';
@@ -407,13 +306,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get stDeclined => 'తిరస్కరించారు';
 
   @override
-  String get stInAuction => 'వేలంలో ఉంది';
+  String get stInAuction => 'పాత వేలం (ముగిసింది)';
 
   @override
-  String get stWon => 'గెలిచారు';
+  String get stWon => 'బుక్ అయింది';
 
   @override
-  String get stLost => 'దాటిపోయింది';
+  String get stLost => 'బుక్ కాలేదు';
 
   @override
   String get stCancelled => 'రద్దయింది';
@@ -449,17 +348,12 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String yourPrice(String price) {
-    return 'మీ ధర: $price';
+    return 'సాధారణంగా ప్లేట్‌కు: $price';
   }
 
   @override
   String youAsked(String price) {
-    return 'మీరు $price అడిగారు. ధరలు శుభకార్యం నిర్ణయిస్తుంది.';
-  }
-
-  @override
-  String biddingShare(String base, int percent) {
-    return 'వేలంలో మీకు $base + దానికి మించిన ప్రతి రూపాయిలో $percent%.';
+    return 'మీరు $price అడిగారు.';
   }
 
   @override
@@ -536,7 +430,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get noConfirmed => 'ఇంకా ఖాయమైన బుకింగ్‌లు లేవు.';
 
   @override
-  String get wonInBidding => 'వేలంలో గెలిచారు';
+  String get wonInBidding => 'బుక్ అయింది (పాత వేలం)';
 
   @override
   String get booked => 'బుక్ అయింది';
@@ -600,7 +494,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String priceLine(String price) {
-    return 'ధర $price';
+    return 'ప్రాథమిక మొత్తం $price';
   }
 
   @override
@@ -618,7 +512,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get noPhoto => 'ఫోటో లేదు';
 
   @override
-  String get setPrice => 'ధర పెట్టండి';
+  String get setPrice => 'ప్రాథమిక మొత్తం పెట్టండి';
 
   @override
   String get approve => 'ఆమోదించండి';
@@ -638,14 +532,14 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get checkPriceFirst =>
-      'ఆమోదించే ముందు ధర సూపర్ అడ్మిన్‌తో ఖాయం చేసుకోండి.';
+      'ఆమోదించే ముందు ప్రాథమిక మొత్తం సూపర్ అడ్మిన్‌తో ఖాయం చేసుకోండి.';
 
   @override
   String get checkPhotoId => 'ఫోటో, గుర్తింపు పత్రం సరిపోతున్నాయో చూడండి.';
 
   @override
   String priceFor(String name) {
-    return '$name ధర';
+    return '$name ప్రాథమిక మొత్తం';
   }
 
   @override
@@ -654,36 +548,28 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get pricePer50 => '50 మందికి ధర';
-
-  @override
-  String get priceLabel => 'ధర';
+  String get priceLabel => 'మొత్తం';
 
   @override
   String priceSet(String price) {
-    return 'ధర $price గా పెట్టాం.';
+    return '$price గా పెట్టాం.';
   }
 
   @override
   String get onlySuperRates => 'వీటిని సూపర్ అడ్మిన్ మాత్రమే మార్చగలరు.';
 
   @override
-  String get rShare => 'ధరకు మించిన అదనంలో మీ వాటా';
+  String get rStandard => 'వంటవారి బుకింగ్‌లపై కమీషన్';
 
   @override
-  String get rShareHelp => 'బిడ్‌లు, అత్యవసర రుసుము. 50 = సగం.';
+  String get rStandardHelp => '0 = వంటవారి బుకింగ్‌లు ఉచితం.';
 
   @override
-  String get rStandard => 'సాధారణ బుకింగ్‌లపై కమీషన్';
+  String get rSurcharge => 'ప్రాథమిక దక్షిణపై అత్యవసర అదనం';
 
   @override
-  String get rStandardHelp => '0 = సాధారణ బుకింగ్‌లు ఉచితం.';
-
-  @override
-  String get rSurcharge => 'అత్యవసర రుసుము';
-
-  @override
-  String get rSurchargeHelp => 'అత్యవసర బుకింగ్‌లకు సేవాదారు ధరపై అదనం.';
+  String get rSurchargeHelp =>
+      'పూజారులకు మాత్రమే. వంటవారు తమ అత్యవసర ధర తామే పెడతారు.';
 
   @override
   String get rWindow => 'అత్యవసర గడువు';
@@ -692,31 +578,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get rWindowHelp => 'ఎంత త్వరలో అయితే అత్యవసరంగా లెక్క.';
 
   @override
-  String get rThreshold => 'వేలం మొదలయ్యే అభ్యర్థనలు';
-
-  @override
-  String get rThresholdHelp => 'ఒకే సేవాదారు, తేదీ, సమయానికి.';
-
-  @override
-  String get rMinRaise => 'కనీస బిడ్ పెంపు';
-
-  @override
-  String get rMaxMultiple => 'దీని కంటే ఎక్కువ బిడ్ తిరస్కరణ';
-
-  @override
-  String get rMaxMultipleHelp => 'ఎక్కువ సున్నా వంటి పొరపాట్లు ఆపుతుంది.';
-
-  @override
   String get rDeposit => 'సమయం ఖాయానికి ముందస్తు';
 
   @override
   String get unitHours => 'గంటలు';
-
-  @override
-  String get unitRequests => 'అభ్యర్థనలు';
-
-  @override
-  String get unitTimesCurrent => '× ప్రస్తుత';
 
   @override
   String get undoChanges => 'మార్పులు వెనక్కి';
@@ -729,26 +594,6 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get whatTheseMean => 'ఇవి ఇప్పుడు ఎలా పనిచేస్తాయి';
-
-  @override
-  String sampleBidding(String base, String total, String mine, String theirs) {
-    return 'వేలం: ధర $base, $total కు గెలుపు → మీకు $mine, సేవాదారుకి $theirs.';
-  }
-
-  @override
-  String sampleEmergency(
-    String base,
-    String total,
-    String mine,
-    String theirs,
-  ) {
-    return 'అత్యవసరం: ధర $base → కుటుంబం $total, మీకు $mine, సేవాదారుకి $theirs.';
-  }
-
-  @override
-  String sampleNormal(String price, String mine) {
-    return '$price సాధారణ బుకింగ్ → మీకు $mine.';
-  }
 
   @override
   String get searchUsers => 'పేరు లేదా ఫోన్ వెతకండి';
@@ -768,13 +613,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get totalCommission => 'మొత్తం కమీషన్';
 
   @override
-  String get fromBidding => 'వేలం నుండి';
+  String get fromBidding => 'పాత వేలం (భద్రపరిచింది)';
 
   @override
   String get fromEmergencies => 'అత్యవసరాల నుండి';
 
   @override
-  String get fromNormal => 'సాధారణ బుకింగ్‌ల నుండి';
+  String get fromNormal => 'పూజారి బుకింగ్‌ల నుండి';
 
   @override
   String get bookingsHeading => 'బుకింగ్‌లు';
@@ -783,17 +628,17 @@ class AppLocalizationsTe extends AppLocalizations {
   String get noEarnings => 'ఇంకా ఆదాయం లేదు.';
 
   @override
-  String get srcBidding => 'వేలం';
+  String get srcBidding => 'పాత వేలం';
 
   @override
   String get srcEmergency => 'అత్యవసరం';
 
   @override
-  String get srcNormal => 'సాధారణం';
+  String get srcNormal => 'పూజారి';
 
   @override
   String earningLine(String source, String base, String paid, String provider) {
-    return '$source · ధర $base · చెల్లింపు $paid · సేవాదారు $provider';
+    return '$source · మొత్తం $base · చెల్లింపు $paid · సేవాదారు $provider';
   }
 
   @override
@@ -821,7 +666,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get registerPitch =>
-      'కడపలో బుకింగ్‌లు పొందండి. ధరలు శుభకార్యంతో కలిసి నిర్ణయం.';
+      'కడపలో బుకింగ్‌లు పొందండి. పూజారులు దక్షిణ పెడతారు; వంటవారు ప్రతి కార్యక్రమానికి కొటేషన్ ఇస్తారు.';
 
   @override
   String liveAs(String type) {
@@ -874,7 +719,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get specHintPoojari => 'గృహ ప్రవేశం, రుద్రాభిషేకం';
 
   @override
-  String get specHintChef => 'రాయలసీమ భోజనం, టిఫిన్లు';
+  String get specHintChef => 'రాయలసీమ భోజనం, పెళ్ళి విందులు';
 
   @override
   String get languagesLabel => 'భాషలు';
@@ -883,22 +728,14 @@ class AppLocalizationsTe extends AppLocalizations {
   String get languagesHint => 'తెలుగు, సంస్కృతం';
 
   @override
-  String get expectedFee => 'మీరు ఆశించే ధర';
+  String get expectedFee => 'ప్రాథమిక దక్షిణ (అత్యవసర అభ్యర్థనలకు)';
 
   @override
-  String get expectedFeePer50 => '50 మందికి మీరు ఆశించే ధర';
-
-  @override
-  String get feeRequired => 'మీరు ఆశించే ధర ఇవ్వండి.';
+  String get feeRequired => 'మొత్తం ఇవ్వండి.';
 
   @override
   String currentPriceNote(String price) {
-    return 'మీ ప్రస్తుత ధర $price, శుభకార్యం నిర్ణయించింది. ఆశించే ధర మారిస్తే మళ్ళీ పరిశీలిస్తాం.';
-  }
-
-  @override
-  String newPriceNote(int percent) {
-    return 'చివరి ధర శుభకార్యం మీతో మాట్లాడి ఖాయం చేస్తుంది. ఎక్కువ డిమాండ్ ఉంటే వేలం జరుగుతుంది, ధరకు మించిన బిడ్‌లో $percent% మీకు వస్తుంది.';
+    return 'ఇప్పుడు $price, శుభకార్యం పరిశీలించింది. మారిస్తే మళ్ళీ పరిశీలిస్తాం.';
   }
 
   @override
@@ -991,26 +828,6 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get msgSignIn => 'ముందుగా లాగిన్ అవ్వండి.';
-
-  @override
-  String get msgBiddingClosed => 'ఈ సమయానికి వేలం ముగిసింది.';
-
-  @override
-  String get msgOnlyRequesters =>
-      'ఈ సమయం అడిగిన కుటుంబాలు మాత్రమే బిడ్ వేయగలరు.';
-
-  @override
-  String get msgAlreadyTop => 'ఇప్పటికే మీదే పై బిడ్.';
-
-  @override
-  String msgBidAtLeast(String price) {
-    return 'కనీసం $price బిడ్ వేయండి.';
-  }
-
-  @override
-  String msgTypo(String times) {
-    return 'ఇది ప్రస్తుత బిడ్‌కు $times రెట్లు మించింది. మొత్తం చూసుకోండి.';
-  }
 
   @override
   String get msgProviderUnavailable => 'ఈ సేవాదారు అందుబాటులో లేరు.';
@@ -1403,4 +1220,875 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get msgUploadId => 'గుర్తింపు పత్రం అప్‌లోడ్ చేయండి.';
+
+  @override
+  String get bookChefTitle => 'వంటవారిని బుక్ చేయండి';
+
+  @override
+  String get bookChefSub =>
+      'మెనూ ఎంచుకోండి, కొటేషన్లు పొందండి, ఒకరిని ఎంచుకోండి.';
+
+  @override
+  String get notificationsTitle => 'సందేశాలు';
+
+  @override
+  String get noNotifications => 'ఇంకా సందేశాలు లేవు.';
+
+  @override
+  String get dakshinaFromLabel => 'దక్షిణ నుండి';
+
+  @override
+  String get getQuotes => 'కొటేషన్';
+
+  @override
+  String upToPlates(int count) {
+    return '$count ప్లేట్ల వరకు';
+  }
+
+  @override
+  String get seniorPoojari => 'సీనియర్ పూజారి';
+
+  @override
+  String yearsExperience(int count) {
+    return '$count సంవత్సరాల అనుభవం';
+  }
+
+  @override
+  String ratingReviews(String rating, int reviews, int done) {
+    return '★ $rating ($reviews సమీక్షలు) · $done కార్యక్రమాలు';
+  }
+
+  @override
+  String functionsDone(int count) {
+    return '$count కార్యక్రమాలు పూర్తి';
+  }
+
+  @override
+  String get foodSatvik => 'శుద్ధ సాత్విక';
+
+  @override
+  String get foodVeg => 'శాకాహారం';
+
+  @override
+  String get foodNonveg => 'మాంసాహారం';
+
+  @override
+  String get foodSatvikHelp =>
+      'ఉల్లి, వెల్లుల్లి లేకుండా. సాత్విక వంటకాలు, శుద్ధ సాత్విక వంటవారు మాత్రమే.';
+
+  @override
+  String get foodVegHelp => 'శాకాహార వంటకాలు, సాత్వికతో సహా.';
+
+  @override
+  String get foodNonvegHelp => 'శాకాహారం, మాంసాహారం వంటకాలు.';
+
+  @override
+  String get poojasAndDakshina => 'పూజలు మరియు దక్షిణ';
+
+  @override
+  String muhurthamDakshinaLine(String price) {
+    return 'ముహూర్తం రోజు: $price';
+  }
+
+  @override
+  String get noPoojasYet => 'దక్షిణ ఇంకా పెట్టలేదు.';
+
+  @override
+  String get choosePooja => 'పూజ ఎంచుకోండి';
+
+  @override
+  String get chooseDateTime => 'తేదీ, సమయం ఎంచుకోండి';
+
+  @override
+  String dakshinaForDay(String pooja) {
+    return '$pooja కి దక్షిణ';
+  }
+
+  @override
+  String get muhurthamDayNote =>
+      'ఈ తేదీ ముహూర్తం రోజు, ముహూర్తం దక్షిణ వర్తిస్తుంది.';
+
+  @override
+  String get bookPoojari => 'పూజారిని బుక్ చేయండి';
+
+  @override
+  String get booking => 'బుక్ చేస్తున్నాం…';
+
+  @override
+  String poojariBooked(String name) {
+    return 'బుక్ అయింది. ఈ సమయం మీకోసం ఉంచాం; $name ఖాయం చేస్తారు, మీకు సందేశం వస్తుంది.';
+  }
+
+  @override
+  String get timeTakenWarn =>
+      'ఈ సమయానికి దగ్గరలో పూజారి బుక్ అయ్యారు. వేరే సమయం ఎంచుకోండి.';
+
+  @override
+  String get unavailableHint => 'బూడిద రంగు తేదీల్లో పూజారి అందుబాటులో లేరు.';
+
+  @override
+  String get firstComeNote => 'ముందు వచ్చినవారికి ముందు. దక్షిణ అందరికీ ఒకటే.';
+
+  @override
+  String get needCookTitle => 'ఈ కార్యక్రమానికి వంటవారు కావాలా?';
+
+  @override
+  String get needCookSub =>
+      'తేదీ, సమయం, ప్రాంతం మేమే నింపుతాం. మొదట శుద్ధ సాత్విక ఆహారం.';
+
+  @override
+  String get needCookBtn => 'వంటవారిని చూడండి';
+
+  @override
+  String get reviewsTitle => 'సమీక్షలు';
+
+  @override
+  String get noReviews => 'ఇంకా సమీక్షలు లేవు.';
+
+  @override
+  String get cooksLabel => 'వండేవి';
+
+  @override
+  String get menuTitle => 'మెనూ';
+
+  @override
+  String menuCount(int count) {
+    return '$count వంటకాలు';
+  }
+
+  @override
+  String get workPhotosTitle => 'పని ఫోటోలు';
+
+  @override
+  String get askQuotes => 'కొటేషన్ అడగండి';
+
+  @override
+  String emergencyRateLine(String price) {
+    return 'అత్యవసర ధర: ప్లేట్‌కు $price';
+  }
+
+  @override
+  String get stepFood => 'ఆహార రకం';
+
+  @override
+  String get stepMenu => 'మెనూ';
+
+  @override
+  String get stepDetails => 'వివరాలు';
+
+  @override
+  String get stepChefs => 'వంటవారు';
+
+  @override
+  String stepOf(int step, String name) {
+    return 'దశ $step/4 · $name';
+  }
+
+  @override
+  String get next => 'తర్వాత';
+
+  @override
+  String get back => 'వెనక్కి';
+
+  @override
+  String get searchItems => 'వంటకాలు వెతకండి';
+
+  @override
+  String selectedItems(int count) {
+    return 'ఎంచుకున్న వంటకాలు ($count)';
+  }
+
+  @override
+  String get noneSelected =>
+      'ఇంకా ఏమీ ఎంచుకోలేదు. కావలసిన వంటకాలు టిక్ చేయండి.';
+
+  @override
+  String get addCustomItem => 'జాబితాలో లేదా? చేర్చండి';
+
+  @override
+  String get customItemHint => 'వంటకం పేరు';
+
+  @override
+  String get add => 'చేర్చండి';
+
+  @override
+  String get customTag => 'మీ వంటకం';
+
+  @override
+  String get customItemsNote =>
+      'మీరు చేర్చిన వంటకాలు కూడా వంటవారికి వెళ్తాయి, వాటికీ కొటేషన్ ఇస్తారు.';
+
+  @override
+  String get noItemsFound => 'వంటకాలు దొరకలేదు.';
+
+  @override
+  String get platesLabel => 'ప్లేట్ల సంఖ్య';
+
+  @override
+  String get functionTypeLabel => 'కార్యక్రమం';
+
+  @override
+  String get functionHint => 'గృహప్రవేశం, పెళ్ళి, పుట్టినరోజు…';
+
+  @override
+  String eventAtLabel(String when) {
+    return 'తేదీ, సమయం: $when';
+  }
+
+  @override
+  String get satvikExtras => 'సాత్విక ప్రత్యేకతలు';
+
+  @override
+  String get madiLabel => 'మడి వంట (స్నానం చేసి, మడి బట్టలతో)';
+
+  @override
+  String get naivedyamLabel => 'వడ్డించే ముందు దేవునికి నైవేద్యం';
+
+  @override
+  String get deadlineLabel => 'కొటేషన్లకు సమయం';
+
+  @override
+  String hoursCount(int count) {
+    return '$count గంటలు';
+  }
+
+  @override
+  String get findingChefs => 'వంటవారిని వెతుకుతున్నాం…';
+
+  @override
+  String matchingChefsTitle(int count) {
+    return 'అన్ని $count వంటకాలు చేసే వంటవారు';
+  }
+
+  @override
+  String matchingNote(int plates) {
+    return 'మీ తేదీన ఖాళీగా ఉన్నారు, $plates ప్లేట్లు చేయగలరు, మీ ఆహార రకం వండుతారు.';
+  }
+
+  @override
+  String get noFullMatch => 'అన్ని వంటకాలు చేసేవారు లేరు. దగ్గరగా ఉన్నవారు:';
+
+  @override
+  String get noChefsAtAll =>
+      'ఈ తేదీకి, ఇన్ని ప్లేట్లకు ఎవరూ ఖాళీగా లేరు. వేరే తేదీ లేదా తక్కువ ప్లేట్లు ప్రయత్నించండి.';
+
+  @override
+  String canMakeXofY(int x, int y) {
+    return '$y లో $x వంటకాలు చేయగలరు';
+  }
+
+  @override
+  String missingItems(String items) {
+    return 'లేనివి: $items';
+  }
+
+  @override
+  String get sendToAll => 'సరిపోయే అందరికీ పంపండి';
+
+  @override
+  String sendRequest(int count) {
+    return 'అభ్యర్థన పంపండి ($count)';
+  }
+
+  @override
+  String requestSentChefs(int count, int hours) {
+    return '$count మంది వంటవారికి పంపాం. $hours గంటల్లో కొటేషన్లు వస్తాయి.';
+  }
+
+  @override
+  String get quotesSealedNote =>
+      'ప్రతి వంటవారికి వారి కొటేషన్ మాత్రమే కనిపిస్తుంది. మీకు అన్నీ కనిపిస్తాయి.';
+
+  @override
+  String get crDetailTitle => 'వంట అభ్యర్థన';
+
+  @override
+  String platesCount(int count) {
+    return '$count ప్లేట్లు';
+  }
+
+  @override
+  String quotesClose(String when) {
+    return 'కొటేషన్లు $when కి ముగుస్తాయి';
+  }
+
+  @override
+  String get quotesClosed => 'కొటేషన్ల సమయం ముగిసింది';
+
+  @override
+  String quotesTitle(int count) {
+    return 'కొటేషన్లు ($count)';
+  }
+
+  @override
+  String get sortPrice => 'ధర';
+
+  @override
+  String get sortRating => 'రేటింగ్';
+
+  @override
+  String get sortDone => 'కార్యక్రమాలు';
+
+  @override
+  String perPlate(String price) {
+    return 'ప్లేట్‌కు $price';
+  }
+
+  @override
+  String totalPrice(String price) {
+    return 'మొత్తం $price';
+  }
+
+  @override
+  String get incGroceries => 'సరుకులు';
+
+  @override
+  String get incVessels => 'పాత్రలు';
+
+  @override
+  String get incStaff => 'వడ్డించేవారు';
+
+  @override
+  String get incCleaning => 'శుభ్రం';
+
+  @override
+  String get incLeaves => 'అరిటాకులు / ప్లేట్లు';
+
+  @override
+  String get cookingOnly => 'వంట మాత్రమే';
+
+  @override
+  String get noQuotesYet => 'ఇంకా కొటేషన్లు రాలేదు. వంటవారికి తెలియజేశాం.';
+
+  @override
+  String waitingChefs(int count) {
+    return '$count మంది ఇంకా ఇవ్వలేదు';
+  }
+
+  @override
+  String declinedChefs(int count) {
+    return '$count మంది నిరాకరించారు';
+  }
+
+  @override
+  String get selectChef => 'ఎంచుకోండి';
+
+  @override
+  String confirmChefQ(String name, String total) {
+    return '$name ను $total కు బుక్ చేయాలా?';
+  }
+
+  @override
+  String get confirmChefBody =>
+      'మిగతా వంటవారికి ఈసారి ఎంపిక కాలేదని తెలియజేస్తాం.';
+
+  @override
+  String get confirmBtn => 'ఖాయం చేయండి';
+
+  @override
+  String chefBookedMsg(String name) {
+    return 'బుక్ అయింది. $name కి తెలియజేశాం.';
+  }
+
+  @override
+  String get extendDeadline => 'గడువు పొడిగించండి (ఒక్కసారి)';
+
+  @override
+  String get deadlineExtendedMsg => 'గడువు పొడిగించాం. వంటవారికి తెలియజేశాం.';
+
+  @override
+  String get cancelChefRequestQ => 'ఈ వంట అభ్యర్థన రద్దు చేయాలా?';
+
+  @override
+  String bookedChef(String name) {
+    return 'బుక్ అయింది: $name';
+  }
+
+  @override
+  String get crOpen => 'కొటేషన్ల కోసం';
+
+  @override
+  String get crBooked => 'బుక్ అయింది';
+
+  @override
+  String get crCancelled => 'రద్దయింది';
+
+  @override
+  String get crExpired => 'ఎవరినీ ఎంచుకోలేదు';
+
+  @override
+  String quotesCount(int count) {
+    return '$count కొటేషన్లు';
+  }
+
+  @override
+  String get cookingRequests => 'వంట అభ్యర్థనలు';
+
+  @override
+  String get noCookingRequests => 'వంట అభ్యర్థనలు లేవు.';
+
+  @override
+  String itemsTitle(int count) {
+    return 'వంటకాలు ($count)';
+  }
+
+  @override
+  String satvikExtrasLine(String madi, String naivedyam) {
+    return 'మడి: $madi · ముందు నైవేద్యం: $naivedyam';
+  }
+
+  @override
+  String get yes => 'అవును';
+
+  @override
+  String get no => 'కాదు';
+
+  @override
+  String get chefInboxTitle => 'మీకు వచ్చిన వంట అభ్యర్థనలు';
+
+  @override
+  String get noChefInbox => 'ఇంకా వంట అభ్యర్థనలు లేవు.';
+
+  @override
+  String get invInvited => 'కొటేషన్ ఇవ్వండి';
+
+  @override
+  String get invQuoted => 'కొటేషన్ ఇచ్చారు';
+
+  @override
+  String get invDeclined => 'నిరాకరించారు';
+
+  @override
+  String get invSelected => 'మీరు బుక్ అయ్యారు';
+
+  @override
+  String get invNotSelected => 'ఈసారి ఎంపిక కాలేదు';
+
+  @override
+  String get quoteTitle => 'మీ కొటేషన్';
+
+  @override
+  String get pricePerPlateLabel => 'ప్లేట్‌కు మీ ధర';
+
+  @override
+  String minPerPlateHelp(String price, String food) {
+    return '$food కు ప్లేట్‌కు కనీసం $price';
+  }
+
+  @override
+  String totalAuto(int plates, String per, String total) {
+    return '$plates ప్లేట్లు × $per = $total';
+  }
+
+  @override
+  String get quoteIncludesQ => 'మీ ధరలో ఉన్నవి';
+
+  @override
+  String get quoteNote => 'కుటుంబానికి సందేశం (ఐచ్ఛికం)';
+
+  @override
+  String get sendQuote => 'కొటేషన్ పంపండి';
+
+  @override
+  String get updateQuote => 'కొటేషన్ మార్చండి';
+
+  @override
+  String get quoteSent => 'కొటేషన్ పంపాం. కుటుంబానికి మాత్రమే కనిపిస్తుంది.';
+
+  @override
+  String get declineRequestQ => 'ఈ అభ్యర్థన నిరాకరించాలా?';
+
+  @override
+  String get declinedRequestMsg => 'నిరాకరించారు.';
+
+  @override
+  String get quoteSealedChef =>
+      'మీ కొటేషన్ రహస్యం: ఇతరులకు మీ ధర కనిపించదు, మీకు వారిది కనిపించదు.';
+
+  @override
+  String get familyNotes => 'కుటుంబం సూచనలు';
+
+  @override
+  String get quoteForNoApp => 'యాప్ లేని వంటవారి తరఫున కొటేషన్';
+
+  @override
+  String get quoteForNoAppNote =>
+      'వంటవారికి కాల్ చేసి, మెనూ చెప్పి, వారి ప్లేట్ ధర ఇక్కడ ఇవ్వండి.';
+
+  @override
+  String quoteForName(String name) {
+    return '$name తరఫున కొటేషన్';
+  }
+
+  @override
+  String dakshinaCount(int count) {
+    return '$count పూజలకు దక్షిణ పెట్టారు';
+  }
+
+  @override
+  String get dakshinaLabel => 'దక్షిణ';
+
+  @override
+  String get muhurthamDakshinaLabel => 'ముహూర్తం రోజు దక్షిణ (ఐచ్ఛికం)';
+
+  @override
+  String get muhurthamDakshinaHelp =>
+      'రద్దీ ముహూర్తం రోజులకు. సాధారణ దక్షిణ కంటే తక్కువ కాకూడదు.';
+
+  @override
+  String get dakshinaFamilyNote =>
+      'ప్రతి పూజకు కుటుంబాలకు ఒకే దక్షిణ కనిపిస్తుంది. అడ్మిన్ గుర్తించిన రోజుల్లో ముహూర్తం దక్షిణ వర్తిస్తుంది.';
+
+  @override
+  String get iPerformThis => 'ఈ పూజ చేస్తాను';
+
+  @override
+  String get savedShort => 'సేవ్ అయింది.';
+
+  @override
+  String get unavailableDates => 'అందుబాటులో లేని తేదీలు';
+
+  @override
+  String get addDate => 'తేదీ చేర్చండి';
+
+  @override
+  String get unavailableNote => 'ఈ తేదీల్లో కుటుంబాలు మిమ్మల్ని బుక్ చేయలేరు.';
+
+  @override
+  String get noneYet => 'ఇంకా లేవు.';
+
+  @override
+  String get myMenu => 'నా మెనూ, ప్లేట్లు';
+
+  @override
+  String menuSummary(int count, int plates) {
+    return 'మీ మెనూలో $count వంటకాలు · $plates ప్లేట్ల వరకు';
+  }
+
+  @override
+  String menuSummaryNoPlates(int count) {
+    return 'మీ మెనూలో $count వంటకాలు · అభ్యర్థనలు రావాలంటే గరిష్ట ప్లేట్లు పెట్టండి';
+  }
+
+  @override
+  String get maxPlatesLabel => 'మీరు వండగల గరిష్ట ప్లేట్లు';
+
+  @override
+  String get foodTypesLabel => 'మీరు వండే ఆహారం';
+
+  @override
+  String get satvikReviewNote =>
+      'శుద్ధ సాత్విక ఆన్ చేస్తే మీ వివరాలు మళ్ళీ పరిశీలిస్తాం.';
+
+  @override
+  String get emergencyRateLabel => 'అత్యవసర ధర ప్లేట్‌కు (ఐచ్ఛికం)';
+
+  @override
+  String get tickItems => 'మీరు వండే వంటకాలు టిక్ చేయండి';
+
+  @override
+  String get workPhotos => 'నా పని ఫోటోలు';
+
+  @override
+  String get addPhoto => 'ఫోటో చేర్చండి';
+
+  @override
+  String photosCount(int count) {
+    return '12 లో $count ఫోటోలు';
+  }
+
+  @override
+  String get removePhotoQ => 'ఈ ఫోటో తీసివేయాలా?';
+
+  @override
+  String get remove => 'తీసివేయండి';
+
+  @override
+  String get experienceLabel => 'అనుభవం (సంవత్సరాలు)';
+
+  @override
+  String get usualPerPlate => 'సాధారణంగా ప్లేట్‌కు ధర';
+
+  @override
+  String poojaLine(String pooja, String price) {
+    return '$pooja · దక్షిణ $price';
+  }
+
+  @override
+  String extraDakshinaGot(String price) {
+    return 'అదనపు దక్షిణ $price';
+  }
+
+  @override
+  String get editListingFor => 'దక్షిణ, తేదీలు, మెనూ';
+
+  @override
+  String get giveExtraDakshina => 'అదనపు దక్షిణ ఇవ్వండి';
+
+  @override
+  String get extraDakshinaHelp =>
+      'ఐచ్ఛికం. మీకు, పూజారికి మాత్రమే కనిపిస్తుంది. ఇతరులకు చూపించం, ర్యాంకింగ్‌కు వాడం.';
+
+  @override
+  String get extraDakshinaThanks => 'ధన్యవాదాలు. పూజారికి తెలియజేశాం.';
+
+  @override
+  String get amountLabel => 'మొత్తం';
+
+  @override
+  String get rate => 'రేటింగ్ ఇవ్వండి';
+
+  @override
+  String rateTitle(String name) {
+    return '$name కు రేటింగ్';
+  }
+
+  @override
+  String get reviewComment => 'అభిప్రాయం (ఐచ్ఛికం)';
+
+  @override
+  String get reviewThanks => 'మీ సమీక్షకు ధన్యవాదాలు.';
+
+  @override
+  String get rated => 'రేటింగ్ ఇచ్చారు';
+
+  @override
+  String dakshinaAmount(String price) {
+    return 'దక్షిణ $price';
+  }
+
+  @override
+  String get viewRequest => 'చూడండి';
+
+  @override
+  String readyNowPlate(int count, String price) {
+    return '$count మంది సిద్ధం · ప్లేట్‌కు $price నుండి';
+  }
+
+  @override
+  String get setEmergencyRateFirst =>
+      'అత్యవసర అభ్యర్థనలు అంగీకరించడానికి \"నా మెనూ, ప్లేట్లు\" లో అత్యవసర ధర పెట్టండి.';
+
+  @override
+  String get menuTab => 'మెనూ';
+
+  @override
+  String get addCategory => 'విభాగం చేర్చండి';
+
+  @override
+  String get addItem => 'వంటకం చేర్చండి';
+
+  @override
+  String get editItem => 'వంటకం మార్చండి';
+
+  @override
+  String get editCategory => 'విభాగం మార్చండి';
+
+  @override
+  String get nameEnLabel => 'ఆంగ్ల అక్షరాల్లో పేరు';
+
+  @override
+  String get nameEnHelp => 'తెలుగు పేరునే ఆంగ్ల అక్షరాల్లో, ఉదా. \"Vadalu\".';
+
+  @override
+  String get nameTeLabel => 'తెలుగులో పేరు';
+
+  @override
+  String get categoryLabel => 'విభాగం';
+
+  @override
+  String get activeLabel => 'కుటుంబాలకు, వంటవారికి కనిపిస్తుంది';
+
+  @override
+  String get hiddenChip => 'దాచబడింది';
+
+  @override
+  String get muhurthamDaysTitle => 'ముహూర్తం రోజులు';
+
+  @override
+  String get muhurthamDaysNote =>
+      'ఈ రోజుల్లో పూజారుల ముహూర్తం దక్షిణ వర్తిస్తుంది.';
+
+  @override
+  String get rPoojariCommission => 'దక్షిణపై కమీషన్';
+
+  @override
+  String get rPoojariCommissionHelp =>
+      '0 = పూజారి బుకింగ్‌లు ఉచితం. అదనపు దక్షిణపై ఎప్పుడూ తీసుకోం.';
+
+  @override
+  String get rMinVeg => 'ప్లేట్‌కు కనీసం · శాకాహారం';
+
+  @override
+  String get rMinNonveg => 'ప్లేట్‌కు కనీసం · మాంసాహారం';
+
+  @override
+  String get rMinSatvik => 'ప్లేట్‌కు కనీసం · శుద్ధ సాత్విక';
+
+  @override
+  String get rMinHelp => 'దీనికంటే తక్కువ కొటేషన్లు అంగీకరించం.';
+
+  @override
+  String samplePoojari(String total, String mine, String theirs) {
+    return '$total దక్షిణ → మీకు $mine, పూజారికి $theirs.';
+  }
+
+  @override
+  String sampleChef(String total, String mine, String theirs) {
+    return '$total వంట బుకింగ్ → మీకు $mine, వంటవారికి $theirs.';
+  }
+
+  @override
+  String get fromChefs => 'వంటవారి బుకింగ్‌ల నుండి';
+
+  @override
+  String get srcChef => 'వంటవారు';
+
+  @override
+  String nBookingNew(String pooja, String when) {
+    return 'కొత్త బుకింగ్: $when న $pooja';
+  }
+
+  @override
+  String nBookingConfirmed(String name, String when) {
+    return '$name మీ $when బుకింగ్ ఖాయం చేశారు';
+  }
+
+  @override
+  String nBookingDeclined(String name, String when) {
+    return '$name $when న రాలేరు. వేరొకరిని బుక్ చేయండి.';
+  }
+
+  @override
+  String nExtraDakshina(String price) {
+    return 'ఒక కుటుంబం మీకు $price అదనపు దక్షిణ ఇచ్చారు';
+  }
+
+  @override
+  String nChefRequestNew(String function, int plates, String when) {
+    return 'కొత్త వంట అభ్యర్థన: $function, $plates ప్లేట్లు, $when';
+  }
+
+  @override
+  String nQuoteReceived(String name, String function) {
+    return '$function కి $name కొటేషన్ పంపారు';
+  }
+
+  @override
+  String nDeadlineExtended(String function, String when) {
+    return '$function కొటేషన్లు ఇప్పుడు $when కి ముగుస్తాయి';
+  }
+
+  @override
+  String nChefSelected(String function, String when, String price) {
+    return 'మీరు బుక్ అయ్యారు: $when న $function, మొత్తం $price';
+  }
+
+  @override
+  String nChefNotSelected(String function) {
+    return 'ఈసారి ఎంపిక కాలేదు: $function';
+  }
+
+  @override
+  String nChefRequestCancelled(String function) {
+    return 'కుటుంబం రద్దు చేసింది: $function';
+  }
+
+  @override
+  String nEmergencyAccepted(String name, String price) {
+    return '$name మీ అత్యవసర అభ్యర్థన అంగీకరించారు · $price';
+  }
+
+  @override
+  String get msgChefsViaRequest => 'వంటవారిని వంట అభ్యర్థన ద్వారా బుక్ చేయాలి.';
+
+  @override
+  String get msgNoSuchPooja => 'ఈ పూజారి ఈ పూజ చేయరు.';
+
+  @override
+  String get msgPoojariUnavailable => 'ఈ తేదీన పూజారి అందుబాటులో లేరు.';
+
+  @override
+  String msgMinPlate(String price) {
+    return 'ఈ ఆహార రకానికి ప్లేట్‌కు కనీసం $price. కనీసం అంత కొటేషన్ ఇవ్వండి.';
+  }
+
+  @override
+  String get msgDeadlinePassed => 'కొటేషన్ గడువు ముగిసింది.';
+
+  @override
+  String get msgNotInvited => 'ఈ అభ్యర్థనకు మిమ్మల్ని అడగలేదు.';
+
+  @override
+  String get msgRequestClosed => 'ఈ అభ్యర్థన ముగిసింది.';
+
+  @override
+  String get msgOnlySatvik =>
+      'శుద్ధ సాత్విక వంటవారు మాత్రమే ఈ అభ్యర్థనకు కొటేషన్ ఇవ్వగలరు.';
+
+  @override
+  String get msgExtendOnce => 'గడువు ఒక్కసారి మాత్రమే పొడిగించవచ్చు.';
+
+  @override
+  String get msgPastFunction => 'గడువు కార్యక్రమం దాటకూడదు.';
+
+  @override
+  String get msgPlates => 'ప్లేట్ల సంఖ్య ఇవ్వండి (10 నుండి 10,000).';
+
+  @override
+  String get msgFunctionType => 'కార్యక్రమం ఏమిటో ఇవ్వండి.';
+
+  @override
+  String get msgDeadlineBeforeFunction =>
+      'కొటేషన్ గడువు కార్యక్రమానికి ముందే ముగియాలి. తక్కువ గడువు లేదా తర్వాతి తేదీ ఎంచుకోండి.';
+
+  @override
+  String get msgSelectItem => 'కనీసం ఒక వంటకం ఎంచుకోండి.';
+
+  @override
+  String get msgItemsFood => 'కొన్ని వంటకాలు ఈ ఆహార రకానికి సరిపోవు.';
+
+  @override
+  String get msgSelectChef => 'కనీసం ఒక వంటవారిని ఎంచుకోండి.';
+
+  @override
+  String get msgUpTo20 => '20 మంది వరకు ఎంచుకోండి.';
+
+  @override
+  String get msgChefsNotFree =>
+      'ఎంచుకున్న కొందరు వంటవారు ఈ అభ్యర్థనకు అందుబాటులో లేరు.';
+
+  @override
+  String get msgChefNoLongerFree =>
+      'ఈ వంటవారు ఆ తేదీన ఇప్పుడు ఖాళీగా లేరు. వేరే కొటేషన్ ఎంచుకోండి.';
+
+  @override
+  String get msgFiveRequests =>
+      'మీకు ఇప్పటికే 5 వంట అభ్యర్థనలు తెరిచి ఉన్నాయి.';
+
+  @override
+  String get msgRateAfter => 'కార్యక్రమం తర్వాత రేటింగ్ ఇవ్వవచ్చు.';
+
+  @override
+  String get msgTwelvePhotos => '12 ఫోటోల వరకు చేర్చవచ్చు.';
+
+  @override
+  String get msgAmountMax => '₹1,00,000 వరకు మొత్తం ఇవ్వండి.';
+
+  @override
+  String get msgMuhurthamLow =>
+      'ముహూర్తం దక్షిణ సాధారణ దక్షిణ కంటే తక్కువ కాకూడదు.';
+
+  @override
+  String get msgMorePlates => 'ఇది మీ గరిష్ట ప్లేట్ల కంటే ఎక్కువ.';
+
+  @override
+  String get msgSetRate => 'ముందుగా అత్యవసర ధర ప్లేట్‌కు పెట్టండి.';
+
+  @override
+  String get msgYouDeclined => 'మీరు ఈ అభ్యర్థన నిరాకరించారు.';
+
+  @override
+  String get msgBiddingEnded =>
+      'వేలం ముగిసింది. స్థిర దక్షిణతో బుక్ చేయండి, లేదా వంటవారిని కొటేషన్ అడగండి.';
 }

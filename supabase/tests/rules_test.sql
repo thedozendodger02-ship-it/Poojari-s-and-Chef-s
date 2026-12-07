@@ -19,148 +19,149 @@ exception when others then
 end $$;
 grant execute on all functions in schema t to authenticated, anon;
 
--- money
-do $$ declare s record; begin
-  select * into s from commission_split(5100, 8100);
-  assert s.platform_commission = 1500 and s.provider_payout = 6600, 'split 5100/8100';
-  select * into s from commission_split(1000, 1251);
-  assert s.platform_commission = 125 and s.provider_payout = 1126, 'odd rupee to provider';
-  select * into s from commission_split(5100, 5100);
-  assert s.platform_commission = 0, 'no extra, no commission';
+do $$ begin
   assert inr(1234567) = '₹12,34,567' and inr(250) = '₹250', 'inr format';
 end $$;
 
 -- people (ids end in a digit so they are easy to read)
 insert into auth.users (id) values
-  ('00000000-0000-0000-0000-00000000000a'),  -- admin
+  ('00000000-0000-0000-0000-00000000000a'),  -- super admin
   ('00000000-0000-0000-0000-00000000000b'),  -- poojari
   ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002'),
   ('00000000-0000-0000-0000-000000000003'), ('00000000-0000-0000-0000-000000000004'),
   ('00000000-0000-0000-0000-000000000005');
 update profiles set role = 'super_admin' where id = '00000000-0000-0000-0000-00000000000a';
 update profiles set locality = 'Ravindra Nagar' where id::text like '%0002';
-
+-- a time 10 days ahead, and a day the admin marks as muhurtham
+create temp table slot as select date_trunc('hour', now()) + interval '10 days 7 hours' as s;
+grant select on slot to authenticated;
 set role authenticated;
 
 -- provider registers; cannot verify themselves
 select t.login('00000000-0000-0000-0000-00000000000b');
 insert into providers (id, type, display_name, base_fee, verified, rating)
 values (auth.uid(), 'poojari', 'Pt. Raghavendra Sharma', 5100, true, 5.0);
-update providers set photo_path = 'b/photo.jpg', id_proof_path = 'b/id.png' where id = auth.uid();
+update providers set photo_path = 'b/photo.jpg', id_proof_path = 'b/id.png', experience_years = 25 where id = auth.uid();
 select set_listing_location(auth.uid(), 14.4673, 78.8242, 12, false);
 do $$ begin
   assert (select not verified and rating is null from providers), 'self-verification blocked';
 end $$;
 select t.expect_error($$update providers set verified = true$$, 'Only an admin');
+select t.expect_error($$update providers set review_count = 50$$, 'Only an admin');
 select t.expect_error($$update profiles set role = 'admin' where id = auth.uid()$$, 'Only the super admin');
+
+-- the poojari sets a dakshina per pooja (muhurtham-day dakshina optional)
+insert into pooja_dakshina (provider_id, pooja_type, dakshina, muhurtham_dakshina) values
+  (auth.uid(), 'griha_pravesam', 5100, 7100),
+  (auth.uid(), 'satyanarayana_vratham', 3100, null);
+select t.expect_error($$insert into pooja_dakshina values (auth.uid(), 'vivaham', 9000, 8000)$$, 'check constraint');
 
 -- unverified provider cannot be booked
 select t.login('00000000-0000-0000-0000-000000000001');
-select t.expect_error($$select request_booking('00000000-0000-0000-0000-00000000000b', now() + interval '10 days')$$,
+select t.expect_error($$select request_booking('00000000-0000-0000-0000-00000000000b', now() + interval '10 days', 'griha_pravesam')$$,
                       'not available');
 do $$ begin assert (select count(*) from providers) = 0, 'customers do not see unverified providers'; end $$;
+select t.expect_error($$insert into pooja_dakshina values ('00000000-0000-0000-0000-00000000000b', 'vivaham', 1, null)$$, 'row-level security');
+select t.expect_error($$insert into muhurtham_days values (current_date)$$, 'row-level security');
 
--- admin verifies
+-- admin verifies and marks the muhurtham day
 select t.login('00000000-0000-0000-0000-00000000000a');
 update providers set verified = true;
+insert into muhurtham_days (day, note) select ist_day(s), 'Magha masam' from slot;
 
--- three families ask for the same slot: an auction opens on the third
-create temp table slot as select date_trunc('hour', now()) + interval '10 days 7 hours' as s;
-grant select on slot to authenticated;
+-- booking: one clear price; muhurtham dakshina on muhurtham days
 select t.login('00000000-0000-0000-0000-000000000001');
-do $$ begin assert (select request_booking('00000000-0000-0000-0000-00000000000b', s) ->> 'status' from slot) = 'pending'; end $$;
+select t.expect_error($$select request_booking('00000000-0000-0000-0000-00000000000b', (select s from slot))$$, 'Choose the pooja');
+select t.expect_error($$select request_booking('00000000-0000-0000-0000-00000000000b', (select s from slot), 'vivaham')$$,
+                      'does not perform');
+do $$ begin
+  assert (select (request_booking('00000000-0000-0000-0000-00000000000b', s, 'griha_pravesam') ->> 'price')::int from slot) = 7100,
+    'muhurtham dakshina';
+end $$;
+
+-- first come, first booked: nobody else within 3 hours
 select t.login('00000000-0000-0000-0000-000000000002');
-do $$ begin assert (select request_booking('00000000-0000-0000-0000-00000000000b', s) ->> 'status' from slot) = 'pending'; end $$;
-select t.login('00000000-0000-0000-0000-000000000003');
-do $$ begin assert (select request_booking('00000000-0000-0000-0000-00000000000b', s) ->> 'status' from slot) = 'in_auction', 'third request opens auction'; end $$;
-select t.login('00000000-0000-0000-0000-000000000004');
-do $$ begin assert (select request_booking('00000000-0000-0000-0000-00000000000b', s) ->> 'status' from slot) = 'in_auction', 'late request joins'; end $$;
+select t.expect_error($$select request_booking('00000000-0000-0000-0000-00000000000b', (select s + interval '1 hour' from slot), 'griha_pravesam')$$,
+                      'already booked');
 do $$ begin
-  assert (select closes_at = (select s from slot) - interval '24 hours' and base_fee = 5100 from auctions), 'closes 24h before slot';
+  assert (select (request_booking('00000000-0000-0000-0000-00000000000b', s + interval '4 hours', 'satyanarayana_vratham') ->> 'price')::int
+            from slot) = 3100, 'no muhurtham dakshina set: normal dakshina';
 end $$;
 
--- bidding rules
-create temp table au as select id from auctions;
-grant select on au to authenticated;
-select t.login('00000000-0000-0000-0000-000000000005');
-select t.expect_error($$select place_bid((select id from au), 6000)$$, 'Only families who requested');
-select t.login('00000000-0000-0000-0000-000000000001');
-select t.expect_error($$select place_bid((select id from au), 5000)$$, 'Bid at least ₹5,100');
-select place_bid((select id from au), 5100);
-select t.expect_error($$select place_bid((select id from au), 6000)$$, 'already the top bidder');
+-- the poojari marks a day unavailable
+select t.login('00000000-0000-0000-0000-00000000000b');
+insert into provider_unavailable select auth.uid(), ist_day(s + interval '2 days') from slot;
+select t.login('00000000-0000-0000-0000-000000000003');
+select t.expect_error($$select request_booking('00000000-0000-0000-0000-00000000000b', (select s + interval '2 days' from slot), 'griha_pravesam')$$,
+                      'not available on this date');
+do $$ begin
+  assert (select (request_booking('00000000-0000-0000-0000-00000000000b', s + interval '5 days', 'griha_pravesam') ->> 'price')::int
+            from slot) = 5100, 'ordinary day';
+  assert (select count(*) from taken_times('00000000-0000-0000-0000-00000000000b')) = 2, 'others'' times are shown as taken';
+end $$;
+
+-- nobody writes bookings, quotes or bids directly; bidding is switched off
+select t.expect_error($$update booking_requests set status = 'confirmed'$$, 'permission denied');
+select t.expect_error($$insert into chef_quotes (request_id, provider_id, per_plate, total) values (gen_random_uuid(), gen_random_uuid(), 1, 1)$$,
+                      'permission denied');
+select t.expect_error($$select place_bid(gen_random_uuid(), 5000)$$, 'permission denied');
+
+-- the poojari confirms; no commission on dakshina
+reset role;
+create temp table rq as select id, customer_id from booking_requests;
+grant select on rq to authenticated;
+set role authenticated;
+select t.login('00000000-0000-0000-0000-00000000000b');
+select respond_to_request((select id from rq where customer_id::text like '%0001'), true);
+do $$ begin
+  assert (select status = 'confirmed' and price = 7100 and platform_commission = 0 and provider_payout = 7100
+            from booking_view where customer_id::text like '%0001'), 'confirmed at full dakshina';
+end $$;
+
+-- extra dakshina: only on a confirmed booking, private to that booking
 select t.login('00000000-0000-0000-0000-000000000002');
-select t.expect_error($$select place_bid((select id from au), 5200)$$, 'Bid at least ₹5,350');
-select place_bid((select id from au), 5350);
-select t.login('00000000-0000-0000-0000-000000000003');
-select t.expect_error($$select place_bid((select id from au), 20000)$$, 'over 3x');
-
--- nobody can write bids or auctions directly, or read raw bids
-select t.expect_error($$select * from bids$$, 'permission denied');
-select t.expect_error($$insert into bids (auction_id, bidder_id, amount) select id, auth.uid(), 99999 from au$$, 'permission denied');
-select t.expect_error($$update auctions set top_bid = 1$$, 'permission denied');
-select t.expect_error($$update booking_requests set status = 'won'$$, 'permission denied');
-
--- anti-sniping: a bid in the last 5 minutes adds 5 minutes
-reset role;
-update auctions set closes_at = now() + interval '2 minutes';
-set role authenticated;
+select t.expect_error($$select give_extra_dakshina((select id from rq where customer_id::text like '%0002'), 500)$$, 'confirmed poojari booking');
 select t.login('00000000-0000-0000-0000-000000000001');
-select place_bid((select id from au), 5600);
-do $$ begin assert (select closes_at between now() + interval '6 minutes 50 seconds' and now() + interval '7 minutes' from auctions), 'anti-snipe extension'; end $$;
-
--- history hides other bidders' identities
+select give_extra_dakshina((select id from rq where customer_id::text like '%0001'), 1116);
+select t.login('00000000-0000-0000-0000-000000000003');
+do $$ begin assert (select count(*) from booking_view where extra_dakshina > 0) = 0, 'other families never see it'; end $$;
+select t.login('00000000-0000-0000-0000-00000000000b');
 do $$ begin
-  assert (select array_agg(bidder_label order by amount) from auction_bids)
-       = array['You', 'Family in Ravindra Nagar', 'You'], 'bid labels';
+  assert (select extra_dakshina from booking_view where customer_id::text like '%0001') = 1116, 'the poojari sees it';
+  assert (select count(*) from notifications where kind = 'extra_dakshina') = 1, 'poojari told';
+  assert (select count(*) from notifications where kind = 'booking_new') = 3, 'poojari told of each request';
 end $$;
 
--- the app's overview of the auction
-do $$ begin
-  assert (select i_am_top and i_have_bid and i_can_bid and request_count = 4 and top_bid = 5600
-            from auction_overview), 'overview for top bidder';
-end $$;
-select t.login('00000000-0000-0000-0000-000000000005');
-do $$ begin
-  assert (select not i_am_top and not i_have_bid and not i_can_bid from auction_overview), 'overview for outsider';
-end $$;
+-- reviews: own confirmed booking, after the function
+select t.login('00000000-0000-0000-0000-000000000001');
+select t.expect_error($$select add_review((select id from rq where customer_id::text like '%0001'), 5, 'Very good')$$, 'after the function');
 reset role;
-set role anon;
-select t.expect_error($$select * from auction_overview$$, 'permission denied');
+update booking_requests set slot_start = now() - interval '1 day' where customer_id::text like '%0001';
 set role authenticated;
-
--- closing settles the money: (5600 - 5100) / 2 = 250 each
-select t.expect_error($$select close_due_auctions()$$, 'permission denied');
-reset role;
-update auctions set closes_at = now() - interval '1 second';
-do $$ begin assert close_due_auctions() = 1; end $$;
+select add_review((select id from rq where customer_id::text like '%0001'), 5, 'Explained every step');
+select t.login('00000000-0000-0000-0000-000000000003');
+select t.expect_error($$select add_review((select id from rq where customer_id::text like '%0001'), 1)$$, 'only your own');
 do $$ begin
-  assert (select status = 'closed' and platform_commission = 250 and provider_payout = 5350 from auctions), 'settled';
-  assert (select count(*) from booking_requests where status = 'won' and customer_id::text like '%0001') = 1, 'winner';
-  assert (select count(*) from booking_requests where status = 'lost') = 3, 'losers';
+  assert (select rating = 5.0 and review_count = 1 from providers), 'rating updated';
+  assert (select stars from reviews) = 5, 'reviews are public';
 end $$;
+select t.expect_error($$select customer_id from reviews$$, 'permission denied');
+
+-- finished bookings count towards "functions done"
+reset role;
+select close_due_auctions();
+do $$ begin assert (select completed_bookings from providers) = 1, 'completed count'; end $$;
 set role authenticated;
-select t.expect_error($$select place_bid((select id from au), 9000)$$, 'closed');
 
 -- earnings are admin-only
 select t.login('00000000-0000-0000-0000-000000000001');
 select t.expect_error($$select * from admin_earnings()$$, 'Admins only');
-select t.login('00000000-0000-0000-0000-00000000000a');
-do $$ begin assert (select platform_commission from admin_earnings() where source = 'auction') = 250; end $$;
+select t.expect_error($$select respond_to_request((select id from rq where customer_id::text like '%0002'), true)$$, 'not found');
 
--- normal booking: provider confirms, customer cancels; nobody else can
-select t.login('00000000-0000-0000-0000-000000000005');
-create temp table r2 as select (request_booking('00000000-0000-0000-0000-00000000000b', now() + interval '20 days')) as res;
-select t.login('00000000-0000-0000-0000-000000000001');
-select t.expect_error($$select respond_to_request((select id from booking_requests limit 1), true)$$, 'not found');
+-- a family cancels their own request; the time is free again
+select t.login('00000000-0000-0000-0000-000000000003');
+select cancel_request((select id from rq where customer_id::text like '%0003'));
 reset role;
-create temp table rq as select id from booking_requests where customer_id::text like '%0005';
-grant select on rq to authenticated;
-set role authenticated;
-select t.login('00000000-0000-0000-0000-00000000000b');
-select respond_to_request((select id from rq), true);
-select t.login('00000000-0000-0000-0000-000000000005');
-select cancel_request((select id from rq));
-reset role;
-do $$ begin assert (select status from booking_requests where id = (select id from rq)) = 'cancelled'; end $$;
+do $$ begin assert (select status from booking_requests where customer_id::text like '%0003') = 'cancelled'; end $$;
 
 \echo ALL DATABASE TESTS PASSED

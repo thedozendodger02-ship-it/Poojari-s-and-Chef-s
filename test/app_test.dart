@@ -15,7 +15,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.6;
     addTearDown(tester.view.reset);
-    final repo = MockBookingRepository(simulateRivals: false)..switchDemoRole(role);
+    final repo = MockBookingRepository(simulateOthers: false)..switchDemoRole(role);
     addTearDown(repo.dispose);
     await tester.pumpWidget(ShubhakaryamApp(repository: repo, locale: locale));
     await tester.pumpAndSettle();
@@ -29,16 +29,129 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('browse, open an auction and place a bid', (tester) async {
-    await start(tester);
+  testWidgets('book a poojari at the fixed dakshina, then offered a cook', (tester) async {
+    final repo = await start(tester);
     await tester.tap(find.text('Pt. Raghavendra Sharma'));
-    await tester.pumpAndSettle(const Duration(milliseconds: 500));
-    expect(find.text('₹7,600'), findsWidgets);
-    await tester.tap(find.text('+₹500'));
-    await tester.pump();
-    expect(find.text('You are the top bidder'), findsOneWidget);
-    await tester.pageBack();
     await tester.pumpAndSettle();
+    expect(find.text('Senior Poojari'), findsWidgets);
+    expect(find.text('Poojas and dakshina'), findsOneWidget);
+    // Never price, fee, bid or hire on a poojari's page.
+    for (final word in ['price', 'Price', 'fee', 'Fee', 'bid', 'Bid', 'hire', 'Hire']) {
+      expect(find.textContaining(word), findsNothing, reason: word);
+    }
+    await tester.tap(find.text('Satyanarayana Vratham'));
+    await tester.pumpAndSettle();
+    expect(find.text('Book Poojari'), findsOneWidget);
+    await see(tester, find.text('Choose date and time'));
+    await tester.tap(find.text('Choose date and time'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('₹3,100'), findsWidgets);
+    await see(tester, find.text('Book Poojari'));
+    await tester.tap(find.text('Book Poojari'));
+    await tester.pumpAndSettle();
+    expect(repo.myBookings.first.poojaType, 'satyanarayana_vratham');
+    expect(repo.myBookings.first.price, 3100);
+
+    // Part 4: "Need a cook for this function?" opens the chef flow, Pure Satvik chosen.
+    await see(tester, find.text('Find a cook'));
+    expect(find.text('Need a cook for this function?'), findsOneWidget);
+    await tester.tap(find.text('Find a cook'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 1 of 4 · Food type'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing selected yet. Tick the items you want.'), findsWidgets);
+  });
+
+  testWidgets('Book a Chef: Satvik menu, 300 plates, two chefs, then sealed quotes arrive', (tester) async {
+    final repo = await start(tester);
+    await tester.tap(find.text('Book a Chef'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pure Satvik'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    // Only Satvik items are offered.
+    expect(find.byIcon(Icons.set_meal), findsNothing);
+    for (var i = 0; i < 8; i++) {
+      final box = find.byType(CheckboxListTile).at(i);
+      await tester.ensureVisible(box);
+      await tester.pumpAndSettle();
+      await tester.tap(box);
+      await tester.pump();
+    }
+    expect(repo.menuItems.isNotEmpty, isTrue);
+    await see(tester, find.text('Selected items (8)'), step: -300);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Number of plates'), '300');
+    await tester.enterText(find.widgetWithText(TextField, 'Function'), 'Gruhapravesam');
+    expect(find.text('Madi cooking (after bath, in madi clothes)'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chefs who cook all 8 items'), findsOneWidget);
+    expect(find.text('Chef Lakshmi Narayanan'), findsOneWidget);
+    expect(find.text('Chef Arjun Rao'), findsOneWidget);
+    expect(find.text('Chef Ramana Reddy'), findsNothing, reason: 'not Pure Satvik');
+    await tester.tap(find.text('Chef Lakshmi Narayanan'));
+    await tester.tap(find.text('Chef Arjun Rao'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send Request (2)'));
+    await tester.pumpAndSettle();
+    final r = repo.myChefRequests.firstWhere((x) => x.plates == 300);
+    expect(repo.invitesFor(r.id).map((i) => i.providerId).toSet(), {'c1', 'c2'});
+    expect(find.text('Cooking request'), findsOneWidget);
+    expect(find.text('No quotes yet. The chefs have been told.'), findsOneWidget);
+
+    // Both chefs quote; the family compares and selects one.
+    repo.switchDemoPersona('chef');
+    await repo.submitQuote(r.id, 220, const QuoteIncludes(groceries: true), '');
+    repo.switchDemoPersona('chef2');
+    await repo.submitQuote(r.id, 200, const QuoteIncludes(), '');
+    repo.switchDemoPersona('customer');
+    await tester.pumpAndSettle();
+    expect(find.text('Quotes (2)'), findsOneWidget);
+    expect(find.text('₹60,000'), findsOneWidget);
+    expect(find.text('₹66,000'), findsOneWidget);
+    await see(tester, find.text('₹60,000'));
+    await tester.tap(find.text('₹60,000'));
+    await tester.pumpAndSettle();
+    await see(tester, find.text('Select'));
+    await tester.tap(find.text('Select'));
+    await tester.pumpAndSettle();
+    expect(find.text('Book Chef Arjun Rao for ₹60,000?'), findsOneWidget);
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    expect(r.status, ChefRequestStatus.booked);
+    await see(tester, find.text('Booked: Chef Arjun Rao'), step: -300);
+  });
+
+  testWidgets('a chef sees only their own quote and can update it', (tester) async {
+    final repo = await start(tester);
+    repo.switchDemoPersona('chef');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Work'));
+    await tester.pumpAndSettle();
+    await see(tester, find.text('Cooking requests for you'));
+    await see(tester, find.textContaining('Satyanarayana Vratham ·'));
+    await tester.tap(find.textContaining('Satyanarayana Vratham ·'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Pesarattu'), findsOneWidget, reason: "the family's own item");
+    await see(tester, find.text('Update quote'));
+    expect(find.text('150 plates × ₹220 = ₹33,000'), findsOneWidget);
+    expect(find.textContaining('195'), findsNothing, reason: "the other chef's quote is sealed");
+    await tester.enterText(find.widgetWithText(TextField, 'Your price per plate'), '100');
+    await tester.pump();
+    await tester.tap(find.text('Update quote'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('The minimum is ₹150 per plate'), findsOneWidget);
   });
 
   testWidgets('customers see no Work or Admin tab', (tester) async {
@@ -66,11 +179,12 @@ void main() {
     final repo = await start(tester, role: UserRole.provider);
     await tester.tap(find.text('Work'));
     await tester.pumpAndSettle();
+    await see(tester, find.text('Accept this job'));
     expect(find.text('Shanti puja after a death in the family'), findsOneWidget);
     await tester.tap(find.text('Accept this job'));
     await tester.pumpAndSettle();
     expect(repo.myEmergencyJobs, hasLength(1));
-    expect(find.text('Emergency jobs you accepted'), findsOneWidget);
+    await see(tester, find.text('Emergency jobs you accepted'));
   });
 
   testWidgets('super admin sets a price; admin cannot', (tester) async {
@@ -78,8 +192,8 @@ void main() {
     await tester.tap(find.text('Admin'));
     await tester.pumpAndSettle();
     expect(find.text('Pt. Srinivasa Charyulu'), findsOneWidget);
-    await see(tester, find.text('Set price').first);
-    await tester.tap(find.text('Set price').first);
+    await see(tester, find.text('Set basic amount').first);
+    await tester.tap(find.text('Set basic amount').first);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, '5500');
     await tester.tap(find.text('Save'));
@@ -88,7 +202,7 @@ void main() {
 
     repo.switchDemoRole(UserRole.admin);
     await tester.pumpAndSettle();
-    expect(find.text('Set price'), findsNothing);
+    expect(find.text('Set basic amount'), findsNothing);
     await see(tester, find.text('Approve').first);
     expect(find.text('Approve'), findsWidgets);
   });
@@ -97,13 +211,37 @@ void main() {
     final repo = await start(tester, role: UserRole.superAdmin);
     await tester.tap(find.text('Admin'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Rates & rules'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Rates & rules'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Emergency surcharge'), '40');
+    await tester.enterText(find.widgetWithText(TextField, 'Minimum per plate · Pure Satvik'), '175');
+    await see(tester, find.widgetWithText(TextField, 'Emergency extra on basic dakshina'));
+    await tester.enterText(find.widgetWithText(TextField, 'Emergency extra on basic dakshina'), '40');
     await see(tester, find.text('Save rates'));
     await tester.tap(find.text('Save rates'));
     await tester.pumpAndSettle();
     expect(repo.rules.emergencySurchargePercent, 40);
+    expect(repo.rules.minPlateSatvik, 175);
+  });
+
+  testWidgets('admin adds a menu item', (tester) async {
+    final repo = await start(tester, role: UserRole.admin);
+    await tester.tap(find.text('Admin'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Muhurtham days'), findsOneWidget);
+    final before = repo.menuItems.length;
+    await tester.tap(find.text('Add item'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Name in English letters'), 'Ariselu');
+    await tester.enterText(find.widgetWithText(TextField, 'Name in Telugu'), 'అరిసెలు');
+    await tester.tap(find.text('Pure Satvik').last);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(repo.menuItems.length, before + 1);
+    expect(repo.menuItems.last.diet, FoodType.satvik);
   });
 
   group('language', () {
@@ -223,6 +361,8 @@ void main() {
     final submit = find.text('Submit');
     await tester.scrollUntilVisible(submit, 200,
         scrollable: find.descendant(of: find.byType(Form), matching: find.byType(Scrollable)).first);
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
     await tester.tap(submit);
     await tester.pumpAndSettle();
     expect(find.text('Add your photo.'), findsOneWidget);

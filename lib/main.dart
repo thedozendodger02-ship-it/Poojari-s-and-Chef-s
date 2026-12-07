@@ -127,4 +127,8 @@ class RepoScope extends InheritedNotifier<BookingRepository> {
 
   static BookingRepository of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RepoScope>()!.notifier!;
+
+  /// Without listening for changes (for initState and callbacks).
+  static BookingRepository read(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<RepoScope>()!.notifier!;
 }

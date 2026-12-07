@@ -7,14 +7,14 @@ import 'package:shubhakaryam/models/models.dart';
 
 void main() {
   late MockBookingRepository repo;
-  setUp(() => repo = MockBookingRepository(simulateRivals: false));
+  setUp(() => repo = MockBookingRepository(simulateOthers: false));
   tearDown(() => repo.dispose());
 
   test('only the super admin sets prices, rates and roles', () async {
     repo.switchDemoRole(UserRole.admin);
     expect(await repo.setVerified('c4', true), isNull);
     expect(await repo.setBaseFee('p4', 5000), contains('super admin'));
-    expect(await repo.updateRules(repo.rules.copyWith(minRaise: 500)), contains('super admin'));
+    expect(await repo.updateRules(repo.rules.copyWith(minPlateVeg: 500)), contains('super admin'));
     expect(await repo.setRole('u2', UserRole.admin), contains('super admin'));
 
     repo.switchDemoRole(UserRole.superAdmin);
@@ -22,7 +22,7 @@ void main() {
     expect(repo.allProviders.firstWhere((p) => p.id == 'p4').baseFee, 5000);
     expect(await repo.updateRules(repo.rules.copyWith(emergencySurchargePercent: 40)), isNull);
     expect(repo.rules.emergencySurchargePercent, 40);
-    expect(await repo.updateRules(repo.rules.copyWith(demandThreshold: 1)), isNotNull);
+    expect(await repo.updateRules(repo.rules.copyWith(minPlateVeg: 0)), isNotNull);
     expect(await repo.setRole('u2', UserRole.admin), isNull);
     expect(await repo.setRole(repo.me.id, UserRole.customer), contains('own role'));
   });
@@ -40,7 +40,7 @@ void main() {
         neededAt: soon, locality: 'Nagarajupet', maxBudget: 6000)), isNull);
     final mine = repo.myEmergencies.first;
 
-    // Provider p1 (base 5100 + 30% = 6630) is above the 6000 budget.
+    // Provider p1 (basic dakshina 5100 + 30% = 6630) is above the 6000 budget.
     repo.switchDemoRole(UserRole.provider);
     expect(repo.openEmergencies.map((e) => e.id), contains(mine.id));
     expect(await repo.acceptEmergency(mine.id), contains('budget'));
@@ -48,7 +48,7 @@ void main() {
     expect(await repo.acceptEmergency('e1'), isNull);
     final job = repo.myEmergencyJobs.single;
     expect(job.price, 6630);
-    expect(job.providerPayout, 5100 + 765);
+    expect(job.providerPayout, 6630, reason: 'no commission on dakshina');
     expect(await repo.acceptEmergency('e1'), contains('already been taken'));
 
     await repo.setEmergencyAvailable(false);

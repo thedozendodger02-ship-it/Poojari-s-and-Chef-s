@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../logic/auction_rules.dart';
+import '../logic/rules.dart';
 import '../logic/commission.dart';
 import '../main.dart';
 import '../l10n/l10n.dart';
 import '../models/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'chef_request_screen.dart';
+import 'provider_settings_screen.dart';
 import 'register_screen.dart';
 
 /// Provider's side: listing status, emergency availability, requests to answer.
@@ -22,8 +24,14 @@ class WorkScreen extends StatelessWidget {
     final pending = repo.incomingRequests.where((b) => b.status == BookingStatus.pending).toList();
     final booked = repo.incomingRequests.where((b) => b.status.isBooked).toList();
     final t = Theme.of(context).textTheme;
-    final emergency = CommissionSplit.emergency(baseFee: me.baseFee,
-        surchargePercent: repo.rules.emergencySurchargePercent, platformShare: repo.rules.platformSharePercent / 100);
+    final isChef = me.type == ProviderType.chef;
+    final pct = repo.rules.commissionPercent(me.type);
+    // Chefs: emergency price is their own rate per plate; poojaris: basic dakshina + surcharge.
+    final emergency = isChef ? null : CommissionSplit.of(price: repo.rules.emergencyPrice(me.baseFee), commissionPercent: pct);
+    InviteStatus? st(ChefRequest r) => repo.myInviteStatus(r.id) ?? r.myInviteStatus;
+    final inbox = repo.chefInbox.where((r) => r.status == ChefRequestStatus.open
+        || st(r) == InviteStatus.selected).toList()
+      ..sort((a, b) => a.quoteDeadline.compareTo(b.quoteDeadline));
 
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
       PageTitle(l.myWork),
@@ -42,12 +50,17 @@ class WorkScreen extends StatelessWidget {
               StatusChip(me.verified ? l.verified : l.underReview, good: me.verified),
             ]),
             const SizedBox(height: 10),
-            Text(l.yourPrice(formatInr(me.baseFee)), style: const TextStyle(fontWeight: FontWeight.w700)),
-            if (me.expectedFee != null && me.expectedFee != me.baseFee)
-              Text(l.youAsked(formatInr(me.expectedFee!)), style: t.bodySmall),
-            Text('${l.biddingShare(formatInr(me.baseFee), 100 - repo.rules.platformSharePercent)} '
-                '${l.emergencyPay(formatInr(emergency.total), formatInr(emergency.providerPayout))}',
-                style: t.bodySmall),
+            if (isChef) ...[
+              Text(me.maxPlates == null
+                  ? l.menuSummaryNoPlates(repo.chefMenu(me.id).length)
+                  : l.menuSummary(repo.chefMenu(me.id).length, me.maxPlates!),
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(l.yourPrice(formatInr(me.baseFee)), style: t.bodySmall),
+            ] else
+              Text(l.dakshinaCount(repo.dakshinaFor(me.id).length), style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(trustLine(l, me), style: t.bodySmall),
+            if (emergency != null)
+              Text(l.emergencyPay(formatInr(emergency.total), formatInr(emergency.providerPayout)), style: t.bodySmall),
             if (!me.verified)
               Text(me.idProofPath == null || !me.hasPhoto ? l.uploadIdNote : l.idReceived,
                   style: t.bodySmall?.copyWith(color: AppColors.saffronDark, fontWeight: FontWeight.w600)),
@@ -58,6 +71,7 @@ class WorkScreen extends StatelessWidget {
                 child: Text(l.editListing),
               ),
             ),
+            ...listingSettingsButtons(context, me),
           ]),
         ),
       ),
@@ -80,10 +94,38 @@ class WorkScreen extends StatelessWidget {
         value: me.emergencyAvailable,
         onChanged: me.verified ? (on) => runAction(context, () => repo.setEmergencyAvailable(on)) : null,
       ),
+      if (isChef && me.emergencyAvailable && me.emergencyPlateRate == null)
+        Text(l.setEmergencyRateFirst, style: t.bodySmall?.copyWith(color: AppColors.kumkum, fontWeight: FontWeight.w600)),
+      if (isChef) ...[
+        SectionTitle(l.chefInboxTitle,
+            trailing: inbox.any((r) => st(r) == InviteStatus.invited)
+                ? StatusChip(l.newCount(inbox.where((r) => st(r) == InviteStatus.invited).length), bad: true)
+                : null),
+        if (inbox.isEmpty) EmptyNote(l.noChefInbox),
+        for (final r in inbox)
+          Card(
+            margin: const EdgeInsets.only(bottom: 10),
+            child: ListTile(
+              title: Text('${r.functionType} · ${l.platesCount(r.plates)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text([
+                formatSlot(r.eventAt),
+                areaName(context, r.locality),
+                r.foodType.tr(l),
+                if (r.status == ChefRequestStatus.open && r.takesQuotes(DateTime.now())) l.quotesClose(formatSlot(r.quoteDeadline)),
+              ].join(' · ')),
+              trailing: st(r) == null
+                  ? null
+                  : StatusChip(st(r)!.tr(l),
+                      good: st(r) == InviteStatus.selected || st(r) == InviteStatus.quoted,
+                      bad: st(r) == InviteStatus.invited),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChefQuoteScreen(requestId: r.id))),
+            ),
+          ),
+      ],
       if (me.emergencyAvailable && me.verified) ...[
         SectionTitle(l.emergencyRequests, trailing: StatusChip(l.openCount(repo.openEmergencies.length), bad: repo.openEmergencies.isNotEmpty)),
         if (repo.openEmergencies.isEmpty) EmptyNote(l.noOpenEmergency),
-        for (final e in repo.openEmergencies) _OpenEmergency(e, myPrice: e.myPrice ?? repo.rules.emergencyPrice(me.baseFee)),
+        for (final e in repo.openEmergencies) _OpenEmergency(e, myPrice: e.myPrice ?? repo.rules.emergencyPriceFor(me, guests: e.guests) ?? 0),
       ],
       if (repo.myEmergencyJobs.isNotEmpty) ...[
         SectionTitle(l.emergencyJobs),
@@ -109,7 +151,11 @@ class WorkScreen extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${b.customerName}${b.customerLocality != null ? ' · ${areaName(context, b.customerLocality!)}' : ''}',
                   style: const TextStyle(fontWeight: FontWeight.w700)),
-              Text('${formatSlot(b.slot)} · ${formatInr(b.price)}'),
+              Text([
+                if (b.poojaType != null) repo.poojaName(b.poojaType),
+                formatSlot(b.slot),
+                l.dakshinaAmount(formatInr(b.price)),
+              ].join(' · ')),
               const SizedBox(height: 8),
               Row(children: [
                 Expanded(child: OutlinedButton(
@@ -131,7 +177,14 @@ class WorkScreen extends StatelessWidget {
           child: ListTile(
             title: Text('${b.customerName} · ${formatSlot(b.slot)}'),
             subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${b.status == BookingStatus.won ? l.wonInBidding : l.booked} · ${l.youReceive(formatInr(b.providerPayout ?? b.price))}'),
+              Text([
+                if (b.poojaType != null) repo.poojaName(b.poojaType),
+                b.status == BookingStatus.won ? l.wonInBidding : l.booked,
+                l.youReceive(formatInr(b.providerPayout ?? b.price)),
+              ].join(' · ')),
+              if (b.extraDakshina > 0)
+                Text(l.extraDakshinaGot(formatInr(b.extraDakshina)),
+                    style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w700)),
               if (b.customerPhone != null) PhoneButton(b.customerPhone!, label: l.call),
             ]),
           ),

@@ -142,11 +142,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourArea => 'Your area in Kadapa';
 
   @override
-  String bidPrivacy(String label) {
-    return 'When you bid, others see only \"$label\", never your name.';
-  }
-
-  @override
   String get continueBtn => 'Continue';
 
   @override
@@ -159,15 +154,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noProviders => 'No providers yet.';
 
   @override
-  String get topBid => 'top bid';
-
-  @override
-  String get base => 'base';
-
-  @override
-  String get highDemandChip => 'High demand · bidding';
-
-  @override
   String ratingLine(String rating, int count) {
     return '★ $rating · $count bookings';
   }
@@ -176,80 +162,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newNotRated => 'New · not yet rated';
 
   @override
-  String detailIntro(String spec, int count, String price) {
-    return '$spec. $count completed bookings. Base fee $price.';
-  }
-
-  @override
-  String get notInDemand => 'Not in high demand: book now at the base fee.';
-
-  @override
-  String bookAt(String price) {
-    return 'Book at $price';
-  }
-
-  @override
   String get sending => 'Sending…';
 
   @override
   String get muhurthamTime => 'Muhurtham time';
-
-  @override
-  String get noBidsYet => 'No bids yet · starts at base fee';
-
-  @override
-  String topBidBy(String name) {
-    return 'Top bid · $name';
-  }
-
-  @override
-  String familiesBids(int families, int bids) {
-    return '$families families\n$bids bids';
-  }
-
-  @override
-  String get biddingClosed => 'Bidding closed';
-
-  @override
-  String get onlyRequestersShort =>
-      'Only families who requested this slot can bid';
-
-  @override
-  String get youAreTop => 'You are the top bidder';
-
-  @override
-  String get outbidRaise => 'You were outbid. Raise to stay in';
-
-  @override
-  String minNextBid(String price) {
-    return 'Minimum next bid $price';
-  }
-
-  @override
-  String get orEnterBid => 'Or enter your bid';
-
-  @override
-  String get bid => 'Bid';
-
-  @override
-  String get enterAmount => 'Enter an amount.';
-
-  @override
-  String ifWins(String payout, String base, String extra, String deposit) {
-    return 'If this bid wins, the provider gets $payout (base $base + half of $extra extra). You pay $deposit now to hold the slot.';
-  }
-
-  @override
-  String get bidHistory => 'Bid history';
-
-  @override
-  String requestSent(int percent) {
-    return 'Request sent. The provider confirms within 2 hours; you pay $percent% to hold the slot.';
-  }
-
-  @override
-  String get slotNowAuction =>
-      'This slot is in high demand, so it is now open for bidding. Open the provider again to place your bid.';
 
   @override
   String viewPhoto(String name) {
@@ -280,7 +196,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String emergencyPriceNote(int percent) {
-    return 'Emergency price = provider\'s fee + $percent%. You can set a maximum budget.';
+    return 'Poojari: basic dakshina + $percent%. Chef: their emergency rate per plate. You can set a maximum budget.';
   }
 
   @override
@@ -303,7 +219,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String guestsCount(int count) {
-    return '$count guests';
+    return '$count plates';
   }
 
   @override
@@ -346,10 +262,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get areaInKadapa => 'Area in Kadapa';
 
   @override
-  String get guestsLabel => 'Number of guests';
+  String get guestsLabel => 'Number of plates';
 
   @override
-  String get guestsRequired => 'Enter the number of guests.';
+  String get guestsRequired => 'Enter the number of plates.';
 
   @override
   String get maxBudgetLabel => 'Maximum budget (optional)';
@@ -362,7 +278,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String emergencyFormNote(int percent) {
-    return 'Price is the provider\'s fee + $percent% emergency charge. Only providers within your budget can accept.';
+    return 'Poojari: basic dakshina + $percent% for the short notice. Chef: their emergency rate × plates. Only those within your budget can accept.';
   }
 
   @override
@@ -373,23 +289,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myBookings => 'My bookings';
-
-  @override
-  String get bidding => 'Bidding';
-
-  @override
-  String get noBids =>
-      'No bids. Providers marked \"High demand\" in Explore are open for bidding.';
-
-  @override
-  String winningSlot(String slot) {
-    return 'Winning · $slot';
-  }
-
-  @override
-  String outbidSlot(String slot) {
-    return 'Outbid · $slot';
-  }
 
   @override
   String get upcoming => 'Upcoming';
@@ -407,13 +306,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stDeclined => 'Declined';
 
   @override
-  String get stInAuction => 'In bidding';
+  String get stInAuction => 'Old bidding (closed)';
 
   @override
-  String get stWon => 'Won';
+  String get stWon => 'Booked';
 
   @override
-  String get stLost => 'Outbid';
+  String get stLost => 'Not booked';
 
   @override
   String get stCancelled => 'Cancelled';
@@ -449,17 +348,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String yourPrice(String price) {
-    return 'Your price: $price';
+    return 'Usual price per plate: $price';
   }
 
   @override
   String youAsked(String price) {
-    return 'You asked for $price. Prices are set by Shubhakaryam.';
-  }
-
-  @override
-  String biddingShare(String base, int percent) {
-    return 'In bidding you get $base + $percent% of every rupee bid above it.';
+    return 'You asked for $price.';
   }
 
   @override
@@ -537,7 +431,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noConfirmed => 'No confirmed bookings yet.';
 
   @override
-  String get wonInBidding => 'Won in bidding';
+  String get wonInBidding => 'Booked (old bidding)';
 
   @override
   String get booked => 'Booked';
@@ -601,7 +495,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String priceLine(String price) {
-    return 'Price $price';
+    return 'Basic amount $price';
   }
 
   @override
@@ -619,7 +513,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noPhoto => 'No photo';
 
   @override
-  String get setPrice => 'Set price';
+  String get setPrice => 'Set basic amount';
 
   @override
   String get approve => 'Approve';
@@ -639,14 +533,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkPriceFirst =>
-      'Check the price with the super admin before approving.';
+      'Check the basic amount with the super admin before approving.';
 
   @override
   String get checkPhotoId => 'Check that the photo matches the ID proof.';
 
   @override
   String priceFor(String name) {
-    return 'Price for $name';
+    return 'Basic amount for $name';
   }
 
   @override
@@ -655,37 +549,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pricePer50 => 'Price per 50 guests';
-
-  @override
-  String get priceLabel => 'Price';
+  String get priceLabel => 'Amount';
 
   @override
   String priceSet(String price) {
-    return 'Price set to $price.';
+    return 'Set to $price.';
   }
 
   @override
   String get onlySuperRates => 'Only the super admin can change these.';
 
   @override
-  String get rShare => 'Your share of the extra over base fee';
+  String get rStandard => 'Commission on chef bookings';
 
   @override
-  String get rShareHelp => 'Bids and emergency surcharge. 50 = half.';
+  String get rStandardHelp => '0 = chef bookings are free.';
 
   @override
-  String get rStandard => 'Commission on normal bookings';
-
-  @override
-  String get rStandardHelp => '0 = normal bookings are free.';
-
-  @override
-  String get rSurcharge => 'Emergency surcharge';
+  String get rSurcharge => 'Emergency extra on basic dakshina';
 
   @override
   String get rSurchargeHelp =>
-      'Added to the provider\'s fee for urgent bookings.';
+      'Poojaris only. Chefs set their own emergency rate per plate.';
 
   @override
   String get rWindow => 'Emergency window';
@@ -694,31 +579,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rWindowHelp => 'How soon a booking counts as an emergency.';
 
   @override
-  String get rThreshold => 'Requests that open bidding';
-
-  @override
-  String get rThresholdHelp => 'For the same provider, date and time.';
-
-  @override
-  String get rMinRaise => 'Minimum bid raise';
-
-  @override
-  String get rMaxMultiple => 'Reject bids above';
-
-  @override
-  String get rMaxMultipleHelp => 'Catches typos such as an extra zero.';
-
-  @override
   String get rDeposit => 'Deposit to hold a slot';
 
   @override
   String get unitHours => 'hours';
-
-  @override
-  String get unitRequests => 'requests';
-
-  @override
-  String get unitTimesCurrent => '× current';
 
   @override
   String get undoChanges => 'Undo changes';
@@ -731,26 +595,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatTheseMean => 'What these mean today';
-
-  @override
-  String sampleBidding(String base, String total, String mine, String theirs) {
-    return 'Bidding: base $base, won at $total → you $mine, provider $theirs.';
-  }
-
-  @override
-  String sampleEmergency(
-    String base,
-    String total,
-    String mine,
-    String theirs,
-  ) {
-    return 'Emergency: base $base → family pays $total, you $mine, provider $theirs.';
-  }
-
-  @override
-  String sampleNormal(String price, String mine) {
-    return 'Normal booking of $price → you $mine.';
-  }
 
   @override
   String get searchUsers => 'Search name or phone';
@@ -770,13 +614,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalCommission => 'Total commission';
 
   @override
-  String get fromBidding => 'From bidding';
+  String get fromBidding => 'Old bidding (archived)';
 
   @override
   String get fromEmergencies => 'From emergencies';
 
   @override
-  String get fromNormal => 'From normal bookings';
+  String get fromNormal => 'From poojari bookings';
 
   @override
   String get bookingsHeading => 'Bookings';
@@ -785,17 +629,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noEarnings => 'No earnings yet.';
 
   @override
-  String get srcBidding => 'Bidding';
+  String get srcBidding => 'Old bidding';
 
   @override
   String get srcEmergency => 'Emergency';
 
   @override
-  String get srcNormal => 'Normal';
+  String get srcNormal => 'Poojari';
 
   @override
   String earningLine(String source, String base, String paid, String provider) {
-    return '$source · base $base · paid $paid · provider $provider';
+    return '$source · amount $base · paid $paid · provider $provider';
   }
 
   @override
@@ -823,7 +667,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registerPitch =>
-      'Get bookings in Kadapa. Prices are set with Shubhakaryam.';
+      'Get bookings in Kadapa. Poojaris set their dakshina; chefs quote for each function.';
 
   @override
   String liveAs(String type) {
@@ -875,7 +719,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get specHintPoojari => 'Griha pravesham, Rudrabhishekam';
 
   @override
-  String get specHintChef => 'Rayalaseema meals, tiffins';
+  String get specHintChef => 'Rayalaseema meals, wedding feasts';
 
   @override
   String get languagesLabel => 'Languages';
@@ -884,22 +728,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languagesHint => 'Telugu, Sanskrit';
 
   @override
-  String get expectedFee => 'Your expected fee';
+  String get expectedFee => 'Basic dakshina (for urgent requests)';
 
   @override
-  String get expectedFeePer50 => 'Your expected fee per 50 guests';
-
-  @override
-  String get feeRequired => 'Enter your expected fee.';
+  String get feeRequired => 'Enter the amount.';
 
   @override
   String currentPriceNote(String price) {
-    return 'Your current price is $price, set by Shubhakaryam. Changing the expected fee asks for a review.';
-  }
-
-  @override
-  String newPriceNote(int percent) {
-    return 'Shubhakaryam confirms the final price with you. In high demand your slot is auctioned and you also get $percent% of anything bid above it.';
+    return 'Now $price, checked by Shubhakaryam. Changing it asks for a review.';
   }
 
   @override
@@ -992,26 +828,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msgSignIn => 'Sign in first.';
-
-  @override
-  String get msgBiddingClosed => 'Bidding for this slot has closed.';
-
-  @override
-  String get msgOnlyRequesters =>
-      'Only families who requested this slot can bid.';
-
-  @override
-  String get msgAlreadyTop => 'You are already the top bidder.';
-
-  @override
-  String msgBidAtLeast(String price) {
-    return 'Bid at least $price.';
-  }
-
-  @override
-  String msgTypo(String times) {
-    return 'That is over $times× the current bid. Check the amount.';
-  }
 
   @override
   String get msgProviderUnavailable => 'This provider is not available.';
@@ -1399,4 +1215,879 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msgUploadId => 'Upload the ID proof.';
+
+  @override
+  String get bookChefTitle => 'Book a Chef';
+
+  @override
+  String get bookChefSub =>
+      'Choose your menu, get sealed quotes, pick one chef.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get noNotifications => 'No notifications yet.';
+
+  @override
+  String get dakshinaFromLabel => 'dakshina from';
+
+  @override
+  String get getQuotes => 'Get quotes';
+
+  @override
+  String upToPlates(int count) {
+    return 'Up to $count plates';
+  }
+
+  @override
+  String get seniorPoojari => 'Senior Poojari';
+
+  @override
+  String yearsExperience(int count) {
+    return '$count years experience';
+  }
+
+  @override
+  String ratingReviews(String rating, int reviews, int done) {
+    return '★ $rating ($reviews reviews) · $done functions done';
+  }
+
+  @override
+  String functionsDone(int count) {
+    return '$count functions done';
+  }
+
+  @override
+  String get foodSatvik => 'Pure Satvik';
+
+  @override
+  String get foodVeg => 'Veg';
+
+  @override
+  String get foodNonveg => 'Non-Veg';
+
+  @override
+  String get foodSatvikHelp =>
+      'No onion, no garlic. Only Satvik items, only Pure Satvik chefs.';
+
+  @override
+  String get foodVegHelp => 'Vegetarian items, Satvik included.';
+
+  @override
+  String get foodNonvegHelp => 'Veg and non-veg items.';
+
+  @override
+  String get poojasAndDakshina => 'Poojas and dakshina';
+
+  @override
+  String muhurthamDakshinaLine(String price) {
+    return 'Muhurtham day: $price';
+  }
+
+  @override
+  String get noPoojasYet => 'Dakshina not set yet.';
+
+  @override
+  String get choosePooja => 'Choose the pooja';
+
+  @override
+  String get chooseDateTime => 'Choose date and time';
+
+  @override
+  String dakshinaForDay(String pooja) {
+    return 'Dakshina for $pooja';
+  }
+
+  @override
+  String get muhurthamDayNote => 'Muhurtham day dakshina applies on this date.';
+
+  @override
+  String get bookPoojari => 'Book Poojari';
+
+  @override
+  String get booking => 'Booking…';
+
+  @override
+  String poojariBooked(String name) {
+    return 'Booked. This time is held for you; $name will confirm and you will be notified.';
+  }
+
+  @override
+  String get timeTakenWarn =>
+      'This poojari is already booked near this time. Please choose another time.';
+
+  @override
+  String get unavailableHint =>
+      'Greyed-out dates: the poojari is not available.';
+
+  @override
+  String get firstComeNote =>
+      'First come, first booked. The dakshina is the same for every family.';
+
+  @override
+  String get needCookTitle => 'Need a cook for this function?';
+
+  @override
+  String get needCookSub =>
+      'We fill in the date, time and place. Pure Satvik food to start with.';
+
+  @override
+  String get needCookBtn => 'Find a cook';
+
+  @override
+  String get reviewsTitle => 'Reviews';
+
+  @override
+  String get noReviews => 'No reviews yet.';
+
+  @override
+  String get cooksLabel => 'Cooks';
+
+  @override
+  String get menuTitle => 'Menu';
+
+  @override
+  String menuCount(int count) {
+    return '$count items';
+  }
+
+  @override
+  String get workPhotosTitle => 'Photos of work';
+
+  @override
+  String get askQuotes => 'Ask for quotes';
+
+  @override
+  String emergencyRateLine(String price) {
+    return 'Emergency rate: $price per plate';
+  }
+
+  @override
+  String get stepFood => 'Food type';
+
+  @override
+  String get stepMenu => 'Menu';
+
+  @override
+  String get stepDetails => 'Details';
+
+  @override
+  String get stepChefs => 'Chefs';
+
+  @override
+  String stepOf(int step, String name) {
+    return 'Step $step of 4 · $name';
+  }
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get searchItems => 'Search items';
+
+  @override
+  String selectedItems(int count) {
+    return 'Selected items ($count)';
+  }
+
+  @override
+  String get noneSelected => 'Nothing selected yet. Tick the items you want.';
+
+  @override
+  String get addCustomItem => 'Item not in the list? Add it';
+
+  @override
+  String get customItemHint => 'Item name';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get customTag => 'your item';
+
+  @override
+  String get customItemsNote =>
+      'Your own items go to the chefs too, and they quote for them.';
+
+  @override
+  String get noItemsFound => 'No items found.';
+
+  @override
+  String get platesLabel => 'Number of plates';
+
+  @override
+  String get functionTypeLabel => 'Function';
+
+  @override
+  String get functionHint => 'Gruhapravesam, wedding, birthday…';
+
+  @override
+  String eventAtLabel(String when) {
+    return 'Date and time: $when';
+  }
+
+  @override
+  String get satvikExtras => 'Satvik extras';
+
+  @override
+  String get madiLabel => 'Madi cooking (after bath, in madi clothes)';
+
+  @override
+  String get naivedyamLabel => 'Naivedyam to God before serving';
+
+  @override
+  String get deadlineLabel => 'Chefs can send quotes for';
+
+  @override
+  String hoursCount(int count) {
+    return '$count hours';
+  }
+
+  @override
+  String get findingChefs => 'Finding chefs…';
+
+  @override
+  String matchingChefsTitle(int count) {
+    return 'Chefs who cook all $count items';
+  }
+
+  @override
+  String matchingNote(int plates) {
+    return 'Free on your date, take $plates plates, and cook your food type.';
+  }
+
+  @override
+  String get noFullMatch => 'No chef cooks all your items. These come closest:';
+
+  @override
+  String get noChefsAtAll =>
+      'No chef is free for this date and number of plates. Try another date or fewer plates.';
+
+  @override
+  String canMakeXofY(int x, int y) {
+    return 'Can make $x of $y items';
+  }
+
+  @override
+  String missingItems(String items) {
+    return 'Missing: $items';
+  }
+
+  @override
+  String get sendToAll => 'Send to all matching chefs';
+
+  @override
+  String sendRequest(int count) {
+    return 'Send Request ($count)';
+  }
+
+  @override
+  String requestSentChefs(int count, int hours) {
+    return 'Request sent to $count chefs. Quotes come in within $hours hours.';
+  }
+
+  @override
+  String get quotesSealedNote =>
+      'Each chef sees only their own quote. You see all of them.';
+
+  @override
+  String get crDetailTitle => 'Cooking request';
+
+  @override
+  String platesCount(int count) {
+    return '$count plates';
+  }
+
+  @override
+  String quotesClose(String when) {
+    return 'Quotes close $when';
+  }
+
+  @override
+  String get quotesClosed => 'Quote time is over';
+
+  @override
+  String quotesTitle(int count) {
+    return 'Quotes ($count)';
+  }
+
+  @override
+  String get sortPrice => 'Price';
+
+  @override
+  String get sortRating => 'Rating';
+
+  @override
+  String get sortDone => 'Functions';
+
+  @override
+  String perPlate(String price) {
+    return '$price per plate';
+  }
+
+  @override
+  String totalPrice(String price) {
+    return 'Total $price';
+  }
+
+  @override
+  String get incGroceries => 'Groceries';
+
+  @override
+  String get incVessels => 'Vessels';
+
+  @override
+  String get incStaff => 'Serving staff';
+
+  @override
+  String get incCleaning => 'Cleaning';
+
+  @override
+  String get incLeaves => 'Banana leaves / plates';
+
+  @override
+  String get cookingOnly => 'Cooking only';
+
+  @override
+  String get noQuotesYet => 'No quotes yet. The chefs have been told.';
+
+  @override
+  String waitingChefs(int count) {
+    return '$count not quoted yet';
+  }
+
+  @override
+  String declinedChefs(int count) {
+    return '$count declined';
+  }
+
+  @override
+  String get selectChef => 'Select';
+
+  @override
+  String confirmChefQ(String name, String total) {
+    return 'Book $name for $total?';
+  }
+
+  @override
+  String get confirmChefBody =>
+      'The other chefs will be told they were not selected this time.';
+
+  @override
+  String get confirmBtn => 'Confirm';
+
+  @override
+  String chefBookedMsg(String name) {
+    return 'Booked. $name has been told.';
+  }
+
+  @override
+  String get extendDeadline => 'Extend deadline (once)';
+
+  @override
+  String get deadlineExtendedMsg =>
+      'Deadline extended. The chefs have been told.';
+
+  @override
+  String get cancelChefRequestQ => 'Cancel this cooking request?';
+
+  @override
+  String bookedChef(String name) {
+    return 'Booked: $name';
+  }
+
+  @override
+  String get crOpen => 'Waiting for quotes';
+
+  @override
+  String get crBooked => 'Booked';
+
+  @override
+  String get crCancelled => 'Cancelled';
+
+  @override
+  String get crExpired => 'No chef chosen';
+
+  @override
+  String quotesCount(int count) {
+    return '$count quotes';
+  }
+
+  @override
+  String get cookingRequests => 'Cooking requests';
+
+  @override
+  String get noCookingRequests => 'No cooking requests.';
+
+  @override
+  String itemsTitle(int count) {
+    return 'Items ($count)';
+  }
+
+  @override
+  String satvikExtrasLine(String madi, String naivedyam) {
+    return 'Madi: $madi · Naivedyam first: $naivedyam';
+  }
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get chefInboxTitle => 'Cooking requests for you';
+
+  @override
+  String get noChefInbox => 'No cooking requests yet.';
+
+  @override
+  String get invInvited => 'Quote now';
+
+  @override
+  String get invQuoted => 'Quoted';
+
+  @override
+  String get invDeclined => 'Declined';
+
+  @override
+  String get invSelected => 'You\'re booked';
+
+  @override
+  String get invNotSelected => 'Not selected this time';
+
+  @override
+  String get quoteTitle => 'Your quote';
+
+  @override
+  String get pricePerPlateLabel => 'Your price per plate';
+
+  @override
+  String minPerPlateHelp(String price, String food) {
+    return 'At least $price per plate for $food';
+  }
+
+  @override
+  String totalAuto(int plates, String per, String total) {
+    return '$plates plates × $per = $total';
+  }
+
+  @override
+  String get quoteIncludesQ => 'Your price includes';
+
+  @override
+  String get quoteNote => 'Note for the family (optional)';
+
+  @override
+  String get sendQuote => 'Send quote';
+
+  @override
+  String get updateQuote => 'Update quote';
+
+  @override
+  String get quoteSent => 'Quote sent. Only the family sees it.';
+
+  @override
+  String get declineRequestQ => 'Decline this request?';
+
+  @override
+  String get declinedRequestMsg =>
+      'Declined. The family will not see you on this request.';
+
+  @override
+  String get quoteSealedChef =>
+      'Sealed quote: other chefs cannot see your price, and you cannot see theirs.';
+
+  @override
+  String get familyNotes => 'Notes from the family';
+
+  @override
+  String get quoteForNoApp => 'Quote for chefs without the app';
+
+  @override
+  String get quoteForNoAppNote =>
+      'Call the chef, read out the menu, and enter their price per plate.';
+
+  @override
+  String quoteForName(String name) {
+    return 'Quote for $name';
+  }
+
+  @override
+  String dakshinaCount(int count) {
+    return 'Dakshina set for $count poojas';
+  }
+
+  @override
+  String get dakshinaLabel => 'Dakshina';
+
+  @override
+  String get muhurthamDakshinaLabel => 'Muhurtham day dakshina (optional)';
+
+  @override
+  String get muhurthamDakshinaHelp =>
+      'For busy auspicious days. At least the normal dakshina.';
+
+  @override
+  String get dakshinaFamilyNote =>
+      'Families see one dakshina for each pooja. The muhurtham day dakshina applies on days the admins mark.';
+
+  @override
+  String get iPerformThis => 'I perform this pooja';
+
+  @override
+  String get savedShort => 'Saved.';
+
+  @override
+  String get unavailableDates => 'Unavailable dates';
+
+  @override
+  String get addDate => 'Add a date';
+
+  @override
+  String get unavailableNote => 'Families cannot book you on these dates.';
+
+  @override
+  String get noneYet => 'None yet.';
+
+  @override
+  String get myMenu => 'My menu and plates';
+
+  @override
+  String menuSummary(int count, int plates) {
+    return '$count items on your menu · up to $plates plates';
+  }
+
+  @override
+  String menuSummaryNoPlates(int count) {
+    return '$count items on your menu · set your maximum plates to get requests';
+  }
+
+  @override
+  String get maxPlatesLabel => 'Maximum plates you can cook';
+
+  @override
+  String get foodTypesLabel => 'Food you cook';
+
+  @override
+  String get satvikReviewNote =>
+      'Turning on Pure Satvik sends your listing for a quick check again.';
+
+  @override
+  String get emergencyRateLabel => 'Emergency rate per plate (optional)';
+
+  @override
+  String get tickItems => 'Tick the items you cook';
+
+  @override
+  String get workPhotos => 'Photos of my work';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String photosCount(int count) {
+    return '$count of 12 photos';
+  }
+
+  @override
+  String get removePhotoQ => 'Remove this photo?';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get experienceLabel => 'Years of experience';
+
+  @override
+  String get usualPerPlate => 'Usual price per plate';
+
+  @override
+  String poojaLine(String pooja, String price) {
+    return '$pooja · dakshina $price';
+  }
+
+  @override
+  String extraDakshinaGot(String price) {
+    return 'Extra dakshina $price';
+  }
+
+  @override
+  String get editListingFor => 'Dakshina, dates, menu';
+
+  @override
+  String get giveExtraDakshina => 'Give extra dakshina';
+
+  @override
+  String get extraDakshinaHelp =>
+      'Optional. Only you and the poojari see this. It is never shown to others or used for ranking.';
+
+  @override
+  String get extraDakshinaThanks => 'Thank you. The poojari has been told.';
+
+  @override
+  String get amountLabel => 'Amount';
+
+  @override
+  String get rate => 'Rate';
+
+  @override
+  String rateTitle(String name) {
+    return 'Rate $name';
+  }
+
+  @override
+  String get reviewComment => 'Comment (optional)';
+
+  @override
+  String get reviewThanks => 'Thank you for your review.';
+
+  @override
+  String get rated => 'Rated';
+
+  @override
+  String dakshinaAmount(String price) {
+    return 'Dakshina $price';
+  }
+
+  @override
+  String get viewRequest => 'View';
+
+  @override
+  String readyNowPlate(int count, String price) {
+    return '$count ready now · from $price per plate';
+  }
+
+  @override
+  String get setEmergencyRateFirst =>
+      'Set your emergency rate per plate in \"My menu and plates\" to accept urgent requests.';
+
+  @override
+  String get menuTab => 'Menu';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get addItem => 'Add item';
+
+  @override
+  String get editItem => 'Edit item';
+
+  @override
+  String get editCategory => 'Edit category';
+
+  @override
+  String get nameEnLabel => 'Name in English letters';
+
+  @override
+  String get nameEnHelp =>
+      'The Telugu name written in English, like \"Vadalu\".';
+
+  @override
+  String get nameTeLabel => 'Name in Telugu';
+
+  @override
+  String get categoryLabel => 'Category';
+
+  @override
+  String get activeLabel => 'Shown to families and chefs';
+
+  @override
+  String get hiddenChip => 'Hidden';
+
+  @override
+  String get muhurthamDaysTitle => 'Muhurtham days';
+
+  @override
+  String get muhurthamDaysNote =>
+      'On these days, poojaris\' muhurtham day dakshina applies.';
+
+  @override
+  String get rPoojariCommission => 'Commission on dakshina';
+
+  @override
+  String get rPoojariCommissionHelp =>
+      '0 = poojari bookings are free. Never taken on extra dakshina.';
+
+  @override
+  String get rMinVeg => 'Minimum per plate · Veg';
+
+  @override
+  String get rMinNonveg => 'Minimum per plate · Non-Veg';
+
+  @override
+  String get rMinSatvik => 'Minimum per plate · Pure Satvik';
+
+  @override
+  String get rMinHelp => 'Chef quotes below this are refused.';
+
+  @override
+  String samplePoojari(String total, String mine, String theirs) {
+    return 'Dakshina of $total → you $mine, poojari $theirs.';
+  }
+
+  @override
+  String sampleChef(String total, String mine, String theirs) {
+    return 'Chef booking of $total → you $mine, chef $theirs.';
+  }
+
+  @override
+  String get fromChefs => 'From chef bookings';
+
+  @override
+  String get srcChef => 'Chef';
+
+  @override
+  String nBookingNew(String pooja, String when) {
+    return 'New booking: $pooja on $when';
+  }
+
+  @override
+  String nBookingConfirmed(String name, String when) {
+    return '$name confirmed your booking for $when';
+  }
+
+  @override
+  String nBookingDeclined(String name, String when) {
+    return '$name cannot come on $when. Please book another.';
+  }
+
+  @override
+  String nExtraDakshina(String price) {
+    return 'A family gave you extra dakshina of $price';
+  }
+
+  @override
+  String nChefRequestNew(String function, int plates, String when) {
+    return 'New cooking request: $function, $plates plates, $when';
+  }
+
+  @override
+  String nQuoteReceived(String name, String function) {
+    return '$name sent a quote for $function';
+  }
+
+  @override
+  String nDeadlineExtended(String function, String when) {
+    return 'Quotes for $function now close $when';
+  }
+
+  @override
+  String nChefSelected(String function, String when, String price) {
+    return 'You\'re booked: $function on $when, total $price';
+  }
+
+  @override
+  String nChefNotSelected(String function) {
+    return 'Not selected this time: $function';
+  }
+
+  @override
+  String nChefRequestCancelled(String function) {
+    return 'The family cancelled: $function';
+  }
+
+  @override
+  String nEmergencyAccepted(String name, String price) {
+    return '$name accepted your urgent request · $price';
+  }
+
+  @override
+  String get msgChefsViaRequest =>
+      'Chefs are booked through a cooking request.';
+
+  @override
+  String get msgNoSuchPooja => 'This poojari does not perform this pooja.';
+
+  @override
+  String get msgPoojariUnavailable =>
+      'The poojari is not available on this date.';
+
+  @override
+  String msgMinPlate(String price) {
+    return 'The minimum is $price per plate for this food type. Please quote at least that.';
+  }
+
+  @override
+  String get msgDeadlinePassed => 'The quote deadline has passed.';
+
+  @override
+  String get msgNotInvited => 'You were not asked to quote on this request.';
+
+  @override
+  String get msgRequestClosed => 'This request is closed.';
+
+  @override
+  String get msgOnlySatvik =>
+      'Only Pure Satvik chefs can quote on this request.';
+
+  @override
+  String get msgExtendOnce => 'The deadline can be extended only once.';
+
+  @override
+  String get msgPastFunction => 'The deadline cannot go past the function.';
+
+  @override
+  String get msgPlates => 'Enter the number of plates (10 to 10,000).';
+
+  @override
+  String get msgFunctionType => 'Enter the function type.';
+
+  @override
+  String get msgDeadlineBeforeFunction =>
+      'The quote deadline must end before the function. Choose a shorter deadline or a later date.';
+
+  @override
+  String get msgSelectItem => 'Select at least one item.';
+
+  @override
+  String get msgItemsFood => 'Some items do not suit the food type.';
+
+  @override
+  String get msgSelectChef => 'Select at least one chef.';
+
+  @override
+  String get msgUpTo20 => 'Select up to 20 chefs.';
+
+  @override
+  String get msgChefsNotFree =>
+      'Some selected chefs are not available for this request.';
+
+  @override
+  String get msgChefNoLongerFree =>
+      'This chef is no longer free on that date. Please choose another quote.';
+
+  @override
+  String get msgFiveRequests => 'You already have 5 open cooking requests.';
+
+  @override
+  String get msgRateAfter => 'You can rate after the function.';
+
+  @override
+  String get msgTwelvePhotos => 'You can add up to 12 photos.';
+
+  @override
+  String get msgAmountMax => 'Enter an amount up to ₹1,00,000.';
+
+  @override
+  String get msgMuhurthamLow =>
+      'Muhurtham day dakshina must be at least the normal dakshina.';
+
+  @override
+  String get msgMorePlates => 'This is more plates than your maximum.';
+
+  @override
+  String get msgSetRate => 'Set your emergency rate per plate first.';
+
+  @override
+  String get msgYouDeclined => 'You have declined this request.';
+
+  @override
+  String get msgBiddingEnded =>
+      'Bidding has ended. Book at the fixed dakshina, or ask chefs for quotes.';
 }

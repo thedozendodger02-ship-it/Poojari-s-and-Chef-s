@@ -125,8 +125,6 @@ class _LoginScreenState extends State<LoginScreen> {
               items: [for (final a in kadapaLocalities) DropdownMenuItem(value: a, child: Text(areaName(context, a)))],
               onChanged: (v) => setState(() => _locality = v ?? _locality),
             ),
-            const SizedBox(height: 6),
-            Text(l.bidPrivacy(l.familyIn(areaName(context, _locality))), style: t.bodySmall),
             gap,
             FilledButton(onPressed: _busy ? null : _saveDetails, child: Text(l.continueBtn)),
           ],
