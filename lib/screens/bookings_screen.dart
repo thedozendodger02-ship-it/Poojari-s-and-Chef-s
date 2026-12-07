@@ -7,6 +7,7 @@ import '../main.dart';
 import '../models/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'ask_poojaris_screen.dart';
 import 'chef_request_screen.dart';
 
 /// The family's cooking requests and bookings.
@@ -79,6 +80,7 @@ class _BookingCard extends StatelessWidget {
     final canCancel = (b.status == BookingStatus.pending || b.status == BookingStatus.confirmed) && b.slot.isAfter(now);
     final canExtra = isPoojari && b.status.isBooked;
     final canRate = b.status.isBooked && b.slot.isBefore(now) && !b.reviewed;
+    final canMarkDone = b.status.isBooked && b.slot.isBefore(now) && b.doneAt == null;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
@@ -101,9 +103,24 @@ class _BookingCard extends StatelessWidget {
           if (b.extraDakshina > 0)
             Text(l.extraDakshinaGot(formatInr(b.extraDakshina)),
                 style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w700)),
-          if (b.providerPhone != null) PhoneButton(b.providerPhone!, label: l.call),
+          if (b.status.isBooked && b.doneAt == null)
+            SupportCallButton(note: isPoojari ? l.poojariCallNote : l.chefCallNote),
+          if (b.doneAt != null) Text(l.functionDoneThanks, style: const TextStyle(color: AppColors.leaf)),
           if (b.reviewed) Text(l.rated, style: Theme.of(context).textTheme.bodySmall),
           Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+            if (b.poojariRequestId != null)
+              TextButton(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => PoojariRequestDetailScreen(requestId: b.poojariRequestId!))),
+                child: Text(l.viewRequest),
+              ),
+            if (canMarkDone)
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
+                icon: const Icon(Icons.task_alt, size: 18),
+                label: Text(l.markFunctionDone),
+                onPressed: () => runAction(context, () => repo.markFunctionDone(b.id), success: l.functionDoneThanks),
+              ),
             if (b.chefRequestId != null)
               TextButton(
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(

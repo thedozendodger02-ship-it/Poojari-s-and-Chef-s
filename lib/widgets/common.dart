@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
+import '../config.dart';
 import '../logic/rules.dart';
 import '../models/models.dart';
 import '../l10n/l10n.dart';
@@ -195,6 +196,30 @@ Widget workPhotoImage(WorkPhoto w, {double size = 110}) {
   final url = w.url ?? '';
   if (url.startsWith('asset:')) return Image.asset(url.substring(6), fit: BoxFit.cover, cacheWidth: px, errorBuilder: err);
   return Image.network(url, fit: BoxFit.cover, cacheWidth: px, errorBuilder: err);
+}
+
+/// Families and chefs do not get each other's numbers (and families do
+/// not get a poojari's): Shubhakaryam connects them.
+class SupportCallButton extends StatelessWidget {
+  const SupportCallButton({super.key, this.note});
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      TextButton.icon(
+        style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(44, 36)),
+        icon: const Icon(Icons.support_agent, size: 18),
+        label: Text(l.callShubhakaryam),
+        onPressed: () async {
+          final ok = await launchUrl(Uri(scheme: 'tel', path: supportPhone.replaceAll(' ', '')));
+          if (!ok && context.mounted) showMessage(context, l.couldNotDial(supportPhone));
+        },
+      ),
+      if (note != null) Text(note!, style: Theme.of(context).textTheme.bodySmall),
+    ]);
+  }
 }
 
 /// Tap to call. Shown only once a booking is confirmed.

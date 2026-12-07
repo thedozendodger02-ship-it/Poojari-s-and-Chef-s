@@ -22,17 +22,26 @@ void main() {
   });
 
   group('rates', () {
-    test('poojari emergency adds the surcharge; chef uses rate × plates', () {
-      const r = AppRules(emergencySurchargePercent: 30);
-      expect(r.emergencyPrice(18000), 23400);
+    test('poojari emergency is his own emergency dakshina; chef uses rate × plates', () {
+      const r = AppRules();
+      final poojari = ServiceProvider(id: 'y', type: ProviderType.poojari, name: 'Pt', specialities: '', languages: '',
+          city: '', baseFee: 3100, emergencyDakshina: 7100);
+      expect(r.emergencyPriceFor(poojari), 7100);
+      expect(r.emergencyPriceFor(poojari.copyWith(clearEmergencyDakshina: true)), isNull);
       final chef = ServiceProvider(id: 'x', type: ProviderType.chef, name: 'Chef', specialities: '', languages: '',
           city: '', baseFee: 0, emergencyPlateRate: 300);
       expect(r.emergencyPriceFor(chef, guests: 80), 24000);
     });
-    test('commission: poojaris 0 by default, chefs use the standard rate', () {
-      const r = AppRules(standardCommissionPercent: 10);
+    test('commission: never on poojaris; chefs 5 plates per 100, emergencies 8', () {
+      const r = AppRules();
       expect(r.commissionPercent(ProviderType.poojari), 0);
-      expect(r.commissionPercent(ProviderType.chef), 10);
+      expect(r.emergencyCommissionPercent(ProviderType.poojari), 0);
+      expect(r.commissionPercent(ProviderType.chef), 5);
+      expect(r.emergencyCommissionPercent(ProviderType.chef), 8);
+      expect(AppRules.commissionPlates(200, 5), 10);
+      final s = CommissionSplit.of(price: 60000, commissionPercent: r.commissionPercent(ProviderType.chef));
+      expect(s.platformCommission, 3000);
+      expect(s.providerPayout, 57000);
     });
     test('minimum per plate by food type', () {
       const r = AppRules();
@@ -42,7 +51,7 @@ void main() {
     });
     test('bad rates are refused', () {
       expect(const AppRules().problem(), isNull);
-      expect(const AppRules(poojariCommissionPercent: 120).problem(), isNotNull);
+      expect(const AppRules(emergencyChefCommissionPercent: 120).problem(), isNotNull);
       expect(const AppRules(emergencyWindowHours: 0).problem(), isNotNull);
       expect(const AppRules(minPlateSatvik: 0).problem(), isNotNull);
     });
@@ -81,7 +90,7 @@ void main() {
       expect(await repo.bookPoojari('p1', day(20, 9), 'griha_pravesam'), isNull);
       expect(repo.myBookings.first.price, 5100);
       // Day 21 is a muhurtham day in the sample data.
-      expect(repo.isMuhurtham(day(21, 9)), isTrue);
+      expect(repo.isMuhurtham('p1', day(21, 9)), isTrue);
       expect(await repo.bookPoojari('p1', day(21, 9), 'griha_pravesam'), isNull);
       expect(repo.myBookings.first.price, 7100);
     });
@@ -190,7 +199,7 @@ void main() {
       final booking = repo.myBookings.firstWhere((b) => b.id == r.bookingId);
       expect(booking.status, BookingStatus.confirmed);
       expect(booking.price, 60000);
-      expect(booking.providerPhone, isNotNull);
+      expect(booking.providerPhone, isNull, reason: 'chefs and families never get each other\'s number');
       expect(await repo.selectQuote(quotes.firstWhere((q) => q.providerId == 'c1').id), contains('closed'));
 
       repo.switchDemoPersona('chef2');

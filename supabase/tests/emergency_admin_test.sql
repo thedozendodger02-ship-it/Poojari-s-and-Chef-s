@@ -60,15 +60,15 @@ select t.login('00000000-0000-0000-0000-00000000000c');
 do $$ begin assert (select my_price from emergency_view) = 18000 and (select customer_phone from emergency_view) is null, 'chef sees price, not phone'; end $$;
 select t.expect_error($$select accept_emergency((select id from em))$$, 'above this family''s budget of ₹15,000');
 
--- second request without a budget: 80 x 300 = 24000, 10% chef commission
+-- second request without a budget: 80 x 300 = 24000, 8% commission on chef emergencies
 select t.login('00000000-0000-0000-0000-000000000001');
 delete from em;
 insert into em select create_emergency('chef', 'Annadanam', now() + interval '6 hours', 'Ravindra Nagar', 80);
 select t.login('00000000-0000-0000-0000-00000000000c');
 select accept_emergency((select id from em));
 do $$ begin
-  assert (select price = 24000 and platform_commission = 2400 and provider_payout = 21600
-            and customer_phone = '+919848012345' from emergency_view where id = (select id from em)), 'accepted split and contact';
+  assert (select price = 24000 and platform_commission = 1920 and provider_payout = 22080
+            and customer_phone is null from emergency_view where id = (select id from em)), 'accepted split; chef never sees the number';
 end $$;
 select t.login('00000000-0000-0000-0000-000000000001');
 select t.expect_error($$select accept_emergency((select id from em))$$, 'verified providers');
@@ -78,7 +78,7 @@ select t.expect_error($$update emergency_requests set price = 1$$, 'permission d
 -- chefs are booked through cooking requests, not directly
 select t.expect_error($$select request_booking('00000000-0000-0000-0000-00000000000c', now() + interval '30 days')$$, 'cooking request');
 
--- poojari booking: no commission even with a 10% chef rate; phone hidden until confirmed
+-- poojari booking: no commission even with a 10% chef rate; families never see the number in the app
 create temp table sb (id uuid);
 reset role; grant all on sb to authenticated; set role authenticated;
 select request_booking('00000000-0000-0000-0000-00000000000b', now() + interval '30 days', 'griha_pravesam');
@@ -90,7 +90,7 @@ select respond_to_request((select id from sb), true);
 select t.login('00000000-0000-0000-0000-000000000001');
 do $$ begin
   assert (select status = 'confirmed' and platform_commission = 0 and provider_payout = 5100
-            and provider_phone = '+919000000001' from booking_view where id = (select id from sb)), 'confirmed, phone shared';
+            and provider_phone is null from booking_view where id = (select id from sb)), 'confirmed, number not shown';
   assert (select count(*) from notifications where kind = 'booking_confirmed') = 2, 'family told';
 end $$;
 
@@ -99,8 +99,17 @@ select t.login('00000000-0000-0000-0000-0000000000ad');
 do $$ begin
   assert (select string_agg(source || ':' || c, ',' order by source)
             from (select source, sum(platform_commission) c from admin_earnings() group by source) x)
-         = 'emergency:2400,standard:0', 'earnings by source';
+         = 'emergency:1920,standard:0', 'earnings by source';
+  assert (select provider_phone = '+919000000001' from booking_view where id = (select id from sb)), 'admins see the number';
 end $$;
+select t.login('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  assert (select customer_phone = '+919848012345' from booking_view where id = (select id from sb)), 'poojari sees the family''s number';
+end $$;
+-- a poojari's emergency dakshina is his own
+update providers set emergency_dakshina = 6100 where id = auth.uid();
+select t.login('00000000-0000-0000-0000-00000000000a');
+select t.expect_error($$update providers set emergency_dakshina = 9000 where id = '00000000-0000-0000-0000-00000000000b'$$, 'sets his own');
 
 -- expiry
 reset role;
@@ -124,6 +133,8 @@ update providers set verified = true where id = '00000000-0000-0000-0000-0000000
 do $$ begin assert (select verified from providers where id = '00000000-0000-0000-0000-00000000000c'), 'admin re-approves'; end $$;
 select t.login('00000000-0000-0000-0000-00000000000c');
 update providers set specialities = 'Tiffins too' where id = auth.uid();
+select t.expect_error($$update providers set specialities = 'Call 98480 12345' where id = auth.uid()$$, 'not allowed here');
+select t.expect_error($$update providers set specialities = 'WhatsApp me' where id = auth.uid()$$, 'not allowed here');
 do $$ begin assert (select verified from providers where id = auth.uid()), 'text edits keep approval'; end $$;
 update providers set pure_satvik = true where id = auth.uid();
 do $$ begin assert (select not verified from providers where id = auth.uid()), 'turning on Pure Satvik needs review'; end $$;

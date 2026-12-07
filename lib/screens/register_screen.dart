@@ -41,6 +41,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _lang = TextEditingController();
   final _fee = TextEditingController(text: '4000');
   final _exp = TextEditingController();
+  // A poojari's own dakshina for each pooja he does (new listings only;
+  // afterwards he changes it in "Poojas and dakshina").
+  final Map<String, TextEditingController> _dakshina = {};
   ProviderType _type = ProviderType.poojari;
   final Set<String> _available = {'Sat', 'Sun'};
   String? _idFile;
@@ -87,7 +90,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _phone, _city, _spec, _lang, _fee, _exp]) {
+    for (final c in [_name, _phone, _city, _spec, _lang, _fee, _exp, ..._dakshina.values]) {
       c.dispose();
     }
     super.dispose();
@@ -192,6 +195,42 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return repo.pendingLocation ?? (listing == null ? null : repo.privateInfo[listing.id]?.location);
   }
 
+  // ---------------------------------------------------------------- dakshina
+  /// Asked when a poojari listing is new (his own, or one referred).
+  bool _asksDakshina(ServiceProvider? listing) =>
+      _type == ProviderType.poojari && (_refer || listing == null || listing.type != ProviderType.poojari);
+
+  Map<String, int> get _poojaDakshina => {
+        for (final e in _dakshina.entries)
+          if ((int.tryParse(e.value.text) ?? 0) > 0) e.key: int.parse(e.value.text),
+      };
+
+  List<Widget> _dakshinaFields(TextTheme t, AppLocalizations l) {
+    final repo = RepoScope.of(context);
+    return [
+      Text(_refer ? l.theirDakshinaTitle : l.yourDakshinaTitle, style: t.titleSmall),
+      Text(l.dakshinaRegisterHelp, style: t.bodySmall),
+      const SizedBox(height: 6),
+      for (final p in repo.poojaTypes)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(children: [
+            Expanded(child: Text(p.name)),
+            SizedBox(
+              width: 120,
+              child: TextField(
+                key: ValueKey('dakshina-${p.key}'),
+                controller: _dakshina.putIfAbsent(p.key, TextEditingController.new),
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(prefixText: '₹ ', isDense: true),
+              ),
+            ),
+          ]),
+        ),
+    ];
+  }
+
   // ---------------------------------------------------------------- submit
   Future<void> _submit() async {
     final repo = RepoScope.of(context);
@@ -210,10 +249,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ? l.consentRequired
                     : null);
     if (!formOk || _error != null) return;
+    final poojaDakshina = _poojaDakshina;
+    if (_asksDakshina(listing) && poojaDakshina.isEmpty) {
+      setState(() => _error = l.msgDakshinaOnePooja);
+      return;
+    }
 
     var name = _name.text.trim();
     if (_type == ProviderType.chef && !name.startsWith('Chef')) name = 'Chef $name';
-    final fee = int.parse(_fee.text);
+    final fee = _asksDakshina(listing)
+        ? poojaDakshina.values.reduce((a, b) => a < b ? a : b)
+        : _type == ProviderType.poojari
+            ? listing!.baseFee
+            : int.parse(_fee.text);
     final specialities = _spec.text.trim().isEmpty ? 'General' : _spec.text.trim();
     final languages = _lang.text.trim().isEmpty ? 'Telugu' : _lang.text.trim();
     setState(() => _busy = true);
@@ -223,6 +271,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         type: _type, name: name, phone: digits10(_phone.text), specialities: specialities, languages: languages,
         expectedFee: fee, availableDays: {..._available}, photo: _refPhoto!, photoName: _refPhotoName,
         idProof: _refId!, idProofName: _idFile ?? 'id.jpg', location: _refLocation!,
+        dakshina: poojaDakshina,
       ));
     } else {
       err = await repo.registerProvider(ServiceProvider(
@@ -230,6 +279,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
         city: _city.text.trim(), baseFee: fee, expectedFee: fee, availableDays: {..._available},
         experienceYears: int.tryParse(_exp.text),
       ));
+      final id = repo.myListing?.id;
+      if (err == null && id != null && _asksDakshina(listing)) {
+        for (final e in poojaDakshina.entries) {
+          await repo.setDakshina(id, e.key, e.value, null);
+        }
+      }
     }
     if (!mounted) return;
     setState(() {
@@ -413,16 +468,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
         gap,
         TextFormField(controller: _lang, decoration: InputDecoration(labelText: l.languagesLabel, hintText: l.languagesHint)),
         gap,
-        TextFormField(controller: _fee, keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-                labelText: _type == ProviderType.chef ? l.usualPerPlate : l.expectedFee,
-                prefixText: '₹ '),
-            validator: (v) => (int.tryParse(v ?? '') ?? 0) > 0 ? null : l.feeRequired),
-        if (listing != null) ...[
-          const SizedBox(height: 6),
-          Text(l.currentPriceNote(formatInr(listing.baseFee)), style: t.bodySmall),
-        ],
+        if (_type == ProviderType.chef) ...[
+          TextFormField(controller: _fee, keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(labelText: l.usualPerPlate, prefixText: '₹ '),
+              validator: (v) => (int.tryParse(v ?? '') ?? 0) > 0 ? null : l.feeRequired),
+          if (listing != null) ...[
+            const SizedBox(height: 6),
+            Text(l.currentPriceNote(formatInr(listing.baseFee)), style: t.bodySmall),
+          ],
+        ] else if (_asksDakshina(listing))
+          ..._dakshinaFields(t, l)
+        else
+          Text(l.changeDakshinaLater, style: t.bodySmall),
         gap,
         if (!_refer) ...[
           TextFormField(controller: _exp, keyboardType: TextInputType.number,

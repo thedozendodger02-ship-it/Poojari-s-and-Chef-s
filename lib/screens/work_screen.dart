@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/rules.dart';
-import '../logic/commission.dart';
 import '../main.dart';
 import '../l10n/l10n.dart';
 import '../models/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'ask_poojaris_screen.dart';
 import 'chef_request_screen.dart';
 import 'provider_settings_screen.dart';
 import 'register_screen.dart';
@@ -25,10 +25,11 @@ class WorkScreen extends StatelessWidget {
     final booked = repo.incomingRequests.where((b) => b.status.isBooked).toList();
     final t = Theme.of(context).textTheme;
     final isChef = me.type == ProviderType.chef;
-    final pct = repo.rules.commissionPercent(me.type);
-    // Chefs: emergency price is their own rate per plate; poojaris: basic dakshina + surcharge.
-    final emergency = isChef ? null : CommissionSplit.of(price: repo.rules.emergencyPrice(me.baseFee), commissionPercent: pct);
     InviteStatus? st(ChefRequest r) => repo.myInviteStatus(r.id) ?? r.myInviteStatus;
+    InviteStatus? pst(PoojariRequest r) => repo.myPoojariInviteStatus(r.id) ?? r.myInviteStatus;
+    final askInbox = repo.poojariInbox.where((r) => r.status == ChefRequestStatus.open
+        || pst(r) == InviteStatus.selected).toList()
+      ..sort((a, b) => a.replyDeadline.compareTo(b.replyDeadline));
     final inbox = repo.chefInbox.where((r) => r.status == ChefRequestStatus.open
         || st(r) == InviteStatus.selected).toList()
       ..sort((a, b) => a.quoteDeadline.compareTo(b.quoteDeadline));
@@ -59,8 +60,10 @@ class WorkScreen extends StatelessWidget {
             ] else
               Text(l.dakshinaCount(repo.dakshinaFor(me.id).length), style: const TextStyle(fontWeight: FontWeight.w700)),
             Text(trustLine(l, me), style: t.bodySmall),
-            if (emergency != null)
-              Text(l.emergencyPay(formatInr(emergency.total), formatInr(emergency.providerPayout)), style: t.bodySmall),
+            if (!isChef)
+              Text(me.emergencyDakshina == null
+                  ? l.noEmergencyDakshina
+                  : l.emergencyDakshinaLine(formatInr(me.emergencyDakshina!)), style: t.bodySmall),
             if (!me.verified)
               Text(me.idProofPath == null || !me.hasPhoto ? l.uploadIdNote : l.idReceived,
                   style: t.bodySmall?.copyWith(color: AppColors.saffronDark, fontWeight: FontWeight.w600)),
@@ -96,6 +99,33 @@ class WorkScreen extends StatelessWidget {
       ),
       if (isChef && me.emergencyAvailable && me.emergencyPlateRate == null)
         Text(l.setEmergencyRateFirst, style: t.bodySmall?.copyWith(color: AppColors.kumkum, fontWeight: FontWeight.w600)),
+      if (!isChef && me.emergencyAvailable && me.emergencyDakshina == null)
+        Text(l.setEmergencyDakshinaFirst, style: t.bodySmall?.copyWith(color: AppColors.kumkum, fontWeight: FontWeight.w600)),
+      if (!isChef) ...[
+        SectionTitle(l.askInboxTitle,
+            trailing: askInbox.any((r) => pst(r) == InviteStatus.invited)
+                ? StatusChip(l.newCount(askInbox.where((r) => pst(r) == InviteStatus.invited).length), bad: true)
+                : null),
+        if (askInbox.isEmpty) EmptyNote(l.noAskInbox),
+        for (final r in askInbox)
+          Card(
+            margin: const EdgeInsets.only(bottom: 10),
+            child: ListTile(
+              title: Text(repo.poojaName(r.poojaType), style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text([
+                formatSlot(r.eventAt),
+                areaName(context, r.locality),
+                if (r.takesReplies(DateTime.now())) l.repliesClose(formatSlot(r.replyDeadline)),
+              ].join(' · ')),
+              trailing: pst(r) == null
+                  ? null
+                  : StatusChip(pst(r)!.trPoojari(l),
+                      good: pst(r) == InviteStatus.selected || pst(r) == InviteStatus.quoted,
+                      bad: pst(r) == InviteStatus.invited),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PoojariReplyScreen(requestId: r.id))),
+            ),
+          ),
+      ],
       if (isChef) ...[
         SectionTitle(l.chefInboxTitle,
             trailing: inbox.any((r) => st(r) == InviteStatus.invited)
@@ -137,6 +167,7 @@ class WorkScreen extends StatelessWidget {
               subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${formatSlot(e.neededAt)} · ${areaName(context, e.locality)} · ${l.youReceive(formatInr(e.providerPayout ?? 0))}'),
                 if (e.customerPhone != null) PhoneButton(e.customerPhone!, label: e.customerName),
+                if (e.type == ProviderType.chef) SupportCallButton(note: l.chefSideCallNote),
               ]),
             ),
           ),
@@ -163,7 +194,8 @@ class WorkScreen extends StatelessWidget {
                     child: Text(l.decline))),
                 const SizedBox(width: 8),
                 Expanded(child: FilledButton(
-                    onPressed: () => runAction(context, () => repo.respondToRequest(b.id, true), success: l.confirmedCanCall),
+                    onPressed: () => runAction(context, () => repo.respondToRequest(b.id, true),
+                        success: isChef ? l.confirmedChef : l.confirmedCanCall),
                     child: Text(l.accept))),
               ]),
             ]),
@@ -186,6 +218,7 @@ class WorkScreen extends StatelessWidget {
                 Text(l.extraDakshinaGot(formatInr(b.extraDakshina)),
                     style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w700)),
               if (b.customerPhone != null) PhoneButton(b.customerPhone!, label: l.call),
+              if (isChef) SupportCallButton(note: l.chefSideCallNote),
             ]),
           ),
         ),
@@ -203,6 +236,7 @@ class _OpenEmergency extends StatelessWidget {
     final repo = RepoScope.of(context);
     final l = context.l;
     final overBudget = e.maxBudget != null && myPrice > e.maxBudget!;
+    final isPoojari = e.type == ProviderType.poojari;
     return Card(
       color: AppColors.saffronLight,
       margin: const EdgeInsets.only(bottom: 10),
@@ -215,9 +249,13 @@ class _OpenEmergency extends StatelessWidget {
             Text('${formatSlot(e.neededAt)} · ${areaName(context, e.locality)}${e.guests != null ? ' · ${l.guestsCount(e.guests!)}' : ''}'),
             if (e.notes.isNotEmpty) Text(e.notes, style: const TextStyle(fontStyle: FontStyle.italic)),
             const SizedBox(height: 6),
-            Text(overBudget
-                ? l.overBudgetNote(formatInr(myPrice), formatInr(e.maxBudget!))
-                : l.yourEmergencyPrice(formatInr(myPrice)),
+            Text(isPoojari
+                ? (overBudget
+                    ? l.overBudgetDakshinaNote(formatInr(myPrice), formatInr(e.maxBudget!))
+                    : l.emergencyDakshinaLine(formatInr(myPrice)))
+                : overBudget
+                    ? l.overBudgetNote(formatInr(myPrice), formatInr(e.maxBudget!))
+                    : l.yourEmergencyPrice(formatInr(myPrice)),
                 style: TextStyle(fontWeight: FontWeight.w700, color: overBudget ? AppColors.kumkum : AppColors.leaf)),
             const SizedBox(height: 8),
             FilledButton(

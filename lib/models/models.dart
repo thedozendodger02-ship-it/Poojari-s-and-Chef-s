@@ -77,6 +77,7 @@ class ServiceProvider {
     this.servesNonveg = false,
     this.pureSatvik = false,
     this.emergencyPlateRate,
+    this.emergencyDakshina,
     this.reviewCount = 0,
   });
 
@@ -87,7 +88,8 @@ class ServiceProvider {
   final String languages;
   final String city;
 
-  /// Price set by the super admin, in rupees.
+  /// Poojaris: their lowest dakshina (they set it). Chefs: the usual
+  /// price the super admin set.
   final int baseFee;
 
   /// What the provider asked for when registering.
@@ -130,6 +132,9 @@ class ServiceProvider {
 
   /// Rate per plate for emergency bookings.
   final int? emergencyPlateRate;
+
+  /// Poojaris: their own dakshina for an emergency (set by them alone).
+  final int? emergencyDakshina;
   final int reviewCount;
 
   bool cooks(FoodType f) => switch (f) {
@@ -149,7 +154,8 @@ class ServiceProvider {
   ServiceProvider copyWith({int? baseFee, bool? verified, bool? emergencyAvailable, String? idProofPath,
           String? photoUrl, Uint8List? photoBytes, String? userId, double? rating, int? reviewCount,
           int? completedBookings, int? maxPlates, bool clearMaxPlates = false, bool? servesVeg, bool? servesNonveg,
-          bool? pureSatvik, int? emergencyPlateRate, bool clearEmergencyRate = false}) =>
+          bool? pureSatvik, int? emergencyPlateRate, bool clearEmergencyRate = false, int? emergencyDakshina,
+          bool clearEmergencyDakshina = false}) =>
       ServiceProvider(
         id: id, type: type, name: name, specialities: specialities, languages: languages, city: city,
         baseFee: baseFee ?? this.baseFee, expectedFee: expectedFee, rating: rating ?? this.rating,
@@ -167,6 +173,7 @@ class ServiceProvider {
         servesNonveg: servesNonveg ?? this.servesNonveg,
         pureSatvik: pureSatvik ?? this.pureSatvik,
         emergencyPlateRate: clearEmergencyRate ? null : emergencyPlateRate ?? this.emergencyPlateRate,
+        emergencyDakshina: clearEmergencyDakshina ? null : emergencyDakshina ?? this.emergencyDakshina,
         reviewCount: reviewCount ?? this.reviewCount,
       );
 }
@@ -187,7 +194,7 @@ class ProviderPrivate {
       callConfirmed: callConfirmed ?? this.callConfirmed);
 }
 
-/// pending: waiting for approval and the provider's first booking;
+/// pending: waiting for approval and the provider's first function being done;
 /// earned: owed to the referrer; paid: sent by UPI.
 enum ReferralStatus { pending, earned, paid, cancelled }
 
@@ -230,6 +237,7 @@ class ReferralDraft {
     required this.idProof,
     required this.idProofName,
     required this.location,
+    this.dakshina = const {},
   });
   final ProviderType type;
   final String name;
@@ -243,6 +251,9 @@ class ReferralDraft {
   final Uint8List idProof;
   final String idProofName;
   final GeoPoint location;
+
+  /// Poojaris: their dakshina per pooja (pooja key -> rupees), as they told it.
+  final Map<String, int> dakshina;
 }
 
 /// Mobile numbers are compared by their last 10 digits.
@@ -297,6 +308,8 @@ class BookingRequest {
     this.poojaType,
     this.extraDakshina = 0,
     this.chefRequestId,
+    this.poojariRequestId,
+    this.doneAt,
     this.reviewed = false,
   });
 
@@ -311,9 +324,11 @@ class BookingRequest {
   final int price;
   int? providerPayout;
 
-  /// Shared only once the booking is confirmed.
+  /// Admins only: families call Shubhakaryam instead.
   final String? providerPhone;
-  final String? customerPhone;
+
+  /// A poojari sees the family's number once booked; chefs never.
+  String? customerPhone;
   final bool iAmCustomer;
 
   /// False: the provider has no app yet, so an admin answers for them.
@@ -327,6 +342,12 @@ class BookingRequest {
 
   /// Chef bookings made from a cooking request.
   final String? chefRequestId;
+
+  /// Poojari bookings made from "Ask all poojaris".
+  final String? poojariRequestId;
+
+  /// When the family (or an admin, after calling) marked the function done.
+  DateTime? doneAt;
   bool reviewed;
 }
 
@@ -368,6 +389,7 @@ class EmergencyRequest {
     this.providerPayout,
     this.myPrice,
     this.iAmCustomer = true,
+    this.doneAt,
   });
 
   final String id;
@@ -390,6 +412,7 @@ class EmergencyRequest {
   /// For a provider looking at an open request: what they would charge.
   final int? myPrice;
   final bool iAmCustomer;
+  DateTime? doneAt;
 }
 
 class EmergencyDraft {

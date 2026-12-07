@@ -121,7 +121,7 @@ class _PoojariBookingState extends State<_PoojariBooking> {
     final list = repo.dakshinaFor(p.id);
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final chosen = list.where((d) => d.poojaType == _pooja).firstOrNull;
-    final muhurtham = _when != null && repo.isMuhurtham(_when!);
+    final muhurtham = _when != null && repo.isMuhurtham(p.id, _when!);
     final amount = chosen?.priceOn(muhurtham: muhurtham);
     final booking = !_booked
         ? null

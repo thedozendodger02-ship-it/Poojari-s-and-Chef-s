@@ -4,12 +4,14 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import 'account_screen.dart';
 import 'admin_screen.dart';
+import 'ask_poojaris_screen.dart';
 import 'bookings_screen.dart';
 import 'emergency_screen.dart';
 import 'explore_screen.dart';
 import 'work_screen.dart';
 
-/// Tabs depend on who is signed in: everyone books; providers get Work;
+/// Tabs depend on who is signed in: everyone books and can ask all
+/// poojaris at once; providers get Work;
 /// admins and the super admin get Admin.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -31,6 +33,8 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: l.tabExplore)),
       ('emergency', const EmergencyScreen(),
           NavigationDestination(icon: const Icon(Icons.bolt_outlined), selectedIcon: const Icon(Icons.bolt), label: l.tabEmergency)),
+      ('ask', const AskPoojarisScreen(),
+          NavigationDestination(icon: const Icon(Icons.campaign_outlined), selectedIcon: const Icon(Icons.campaign), label: l.tabAsk)),
       ('bookings', const BookingsScreen(),
           NavigationDestination(icon: const Icon(Icons.event_note_outlined), selectedIcon: const Icon(Icons.event_note), label: l.tabBookings)),
       if (repo.myListing != null)

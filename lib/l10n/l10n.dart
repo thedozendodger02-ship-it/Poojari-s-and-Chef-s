@@ -66,6 +66,22 @@ String areaName(BuildContext context, String area) =>
 String localizeMessage(AppLocalizations l, String msg) {
   RegExpMatch? m(String pattern) => RegExp(pattern).firstMatch(msg);
   if (msg.startsWith('Sign in')) return l.msgSignIn;
+  if (msg.startsWith('Phone numbers, emails and links')) return l.noContactMsg;
+  if (msg.startsWith('The poojari sets his own dakshina')) return l.msgOwnDakshina;
+  if (msg.startsWith('Approval needs at least one pooja')) return l.msgNeedPooja;
+  if (msg.startsWith('Set your emergency dakshina')) return l.msgSetEmergencyDakshina;
+  if (msg.startsWith('This can be marked done')) return l.msgDoneAfter;
+  if (msg.startsWith('For a function within 12 hours')) return l.msgUseEmergency;
+  if (msg.startsWith('Pick a date within a year')) return l.msgWithinYear;
+  if (msg.startsWith('Notes can be up to 500')) return l.msgNotes500;
+  if (msg.startsWith('You already have 3 open requests to poojaris')) return l.msgThreeAsks;
+  if (msg.startsWith('No poojari is free')) return l.msgNoPoojariFree;
+  if (msg.startsWith('This request was not sent to you')) return l.msgNotSentToYou;
+  if (msg.startsWith('The reply time has ended')) return l.msgReplyEnded;
+  if (msg.startsWith('Enter the dakshina for at least one')) return l.msgDakshinaOnePooja;
+  if (msg.startsWith('Enter your dakshina') || msg.startsWith('Enter the dakshina')) return l.msgEnterDakshina;
+  if (msg.startsWith('Reply not found')) return l.msgRequestClosed;
+  if (msg.startsWith('This poojari is no longer free')) return l.msgPoojariNoLongerFree;
   if (msg.startsWith('Bidding has ended')) return l.msgBiddingEnded;
   if (msg.startsWith('Chefs are booked through')) return l.msgChefsViaRequest;
   if (msg.startsWith('Choose the pooja')) return l.choosePooja;
@@ -187,6 +203,15 @@ extension InviteStatusL on InviteStatus {
         InviteStatus.selected => l.invSelected,
         InviteStatus.notSelected => l.invNotSelected,
       };
+
+  /// Poojari screens: "reply", never "quote".
+  String trPoojari(AppLocalizations l) => switch (this) {
+        InviteStatus.invited => l.prInvited,
+        InviteStatus.quoted => l.prReplied,
+        InviteStatus.declined => l.prDeclined,
+        InviteStatus.selected => l.prSelected,
+        InviteStatus.notSelected => l.prNotSelected,
+      };
 }
 
 /// What a quote includes besides cooking, as short labels.
@@ -221,6 +246,11 @@ String notificationText(AppLocalizations l, AppNotification n, String Function(S
     'chef_not_selected' => l.nChefNotSelected(str('function')),
     'chef_request_cancelled' => l.nChefRequestCancelled(str('function')),
     'emergency_accepted' => l.nEmergencyAccepted(str('provider'), formatInr(whole('price'))),
+    'poojari_request_new' => l.nAskNew(poojaName(p['pooja'] as String?), when('slot')),
+    'poojari_reply' => l.nAskReply(str('poojari'), poojaName(p['pooja'] as String?)),
+    'poojari_selected' => l.nAskSelected(poojaName(p['pooja'] as String?), when('slot'), formatInr(whole('dakshina'))),
+    'poojari_not_selected' => l.nAskNotSelected(poojaName(p['pooja'] as String?)),
+    'poojari_request_cancelled' => l.nAskCancelled(poojaName(p['pooja'] as String?)),
     _ => n.kind,
   };
 }

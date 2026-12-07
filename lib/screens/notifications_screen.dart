@@ -4,6 +4,7 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/models.dart';
 import '../widgets/common.dart';
+import 'ask_poojaris_screen.dart';
 import 'chef_request_screen.dart';
 
 /// Bell with the number of unread notifications.
@@ -55,16 +56,25 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               itemBuilder: (context, i) {
                 final n = list[i];
                 final request = n.refId == null ? null : repo.chefRequest(n.refId!);
+                final ask = n.refId == null || request != null ? null : repo.poojariRequest(n.refId!);
+                Widget? target;
+                if (request != null) {
+                  target = request.customerId == repo.me?.id
+                      ? ChefRequestDetailScreen(requestId: request.id)
+                      : ChefQuoteScreen(requestId: request.id);
+                } else if (ask != null) {
+                  target = ask.customerId == repo.me?.id
+                      ? PoojariRequestDetailScreen(requestId: ask.id)
+                      : PoojariReplyScreen(requestId: ask.id);
+                }
                 return ListTile(
                   leading: Icon(_icon(n.kind), color: Theme.of(context).colorScheme.primary),
                   title: Text(notificationText(l, n, repo.poojaName),
                       style: TextStyle(fontWeight: _unread.contains(n.id) ? FontWeight.w800 : FontWeight.w500)),
                   subtitle: Text(formatSlot(n.createdAt)),
-                  onTap: request == null
+                  onTap: target == null
                       ? null
-                      : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => request.customerId == repo.me?.id
-                          ? ChefRequestDetailScreen(requestId: request.id)
-                          : ChefQuoteScreen(requestId: request.id))),
+                      : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => target!)),
                 );
               },
             ),
@@ -72,9 +82,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   IconData _icon(String kind) => switch (kind) {
-        'chef_selected' || 'booking_confirmed' => Icons.check_circle_outline,
-        'chef_not_selected' || 'booking_declined' || 'chef_request_cancelled' => Icons.info_outline,
-        'quote_received' => Icons.request_quote_outlined,
+        'chef_selected' || 'booking_confirmed' || 'poojari_selected' => Icons.check_circle_outline,
+        'chef_not_selected' || 'booking_declined' || 'chef_request_cancelled' || 'poojari_not_selected'
+            || 'poojari_request_cancelled' => Icons.info_outline,
+        'quote_received' || 'poojari_reply' => Icons.request_quote_outlined,
+        'poojari_request_new' => Icons.campaign_outlined,
         'chef_request_new' => Icons.restaurant_menu,
         'extra_dakshina' => Icons.volunteer_activism_outlined,
         'emergency_accepted' => Icons.bolt,

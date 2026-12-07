@@ -195,9 +195,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String emergencyPriceNote(int percent) {
-    return 'Poojari: basic dakshina + $percent%. Chef: their emergency rate per plate. You can set a maximum budget.';
-  }
+  String get emergencyPriceNote =>
+      'Poojari: his own emergency dakshina. Chef: their emergency rate per plate. You can set a maximum budget.';
 
   @override
   String get yourRequests => 'Your requests';
@@ -277,9 +276,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesLabel => 'Notes (optional)';
 
   @override
-  String emergencyFormNote(int percent) {
-    return 'Poojari: basic dakshina + $percent% for the short notice. Chef: their emergency rate × plates. Only those within your budget can accept.';
-  }
+  String get emergencyFormNote =>
+      'Poojari: his own emergency dakshina. Chef: their emergency rate × plates. Only those within your budget can accept.';
 
   @override
   String get sendEmergency => 'Send emergency request';
@@ -422,7 +420,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get declinedMsg => 'Declined.';
 
   @override
-  String get confirmedCanCall => 'Confirmed. The family can now call you.';
+  String get confirmedCanCall => 'Confirmed. You can now call the family.';
 
   @override
   String get confirmedBookings => 'Confirmed bookings';
@@ -450,8 +448,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acceptJob => 'Accept this job';
 
   @override
-  String get acceptedCall =>
-      'Accepted. Call the family to confirm the details.';
+  String get acceptedCall => 'Accepted. The family has been told.';
 
   @override
   String get adminTitle => 'Admin';
@@ -563,7 +560,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rStandard => 'Commission on chef bookings';
 
   @override
-  String get rStandardHelp => '0 = chef bookings are free.';
+  String get rStandardHelp =>
+      'Plates in every 100. 5 = the price of 5 plates for every 100 plates.';
 
   @override
   String get rSurcharge => 'Emergency extra on basic dakshina';
@@ -854,7 +852,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String msgOverBudget(String price, String budget) {
-    return 'Your emergency price $price is above this family\'s budget of $budget.';
+    return 'Your emergency amount $price is above this family\'s budget of $budget.';
   }
 
   @override
@@ -891,7 +889,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String referPitch(String amount) {
-    return 'Know a poojari or chef? Register them with their photo, ID and location. You get $amount after their first booking.';
+    return 'Know a poojari or chef? Register them with their photo, ID and location. You get $amount after their first function is done.';
   }
 
   @override
@@ -903,7 +901,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String referBanner(String amount) {
-    return 'You get $amount after their first booking. We call them before listing them.';
+    return 'You get $amount after their first function is done. We call them before listing them.';
   }
 
   @override
@@ -937,7 +935,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String referDone(String name, String amount) {
-    return 'Thank you! We will call $name to confirm. You get $amount after their first booking.';
+    return 'Thank you! We will call $name to confirm. You get $amount after their first function is done.';
   }
 
   @override
@@ -1166,7 +1164,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rRewardChef => 'Reward for registering a chef';
 
   @override
-  String get rRewardHelp => 'Paid after their first booking. 0 = off.';
+  String get rRewardHelp => 'Paid after their first function is done. 0 = off.';
 
   @override
   String get msgOwnNumber =>
@@ -1734,7 +1732,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dakshinaFamilyNote =>
-      'Families see one dakshina for each pooja. The muhurtham day dakshina applies on days the admins mark.';
+      'Families see one dakshina for each pooja. Your muhurtham day dakshina applies on the days you mark. Only you can change these.';
 
   @override
   String get iPerformThis => 'I perform this pooja';
@@ -2090,4 +2088,365 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get msgBiddingEnded =>
       'Bidding has ended. Book at the fixed dakshina, or ask chefs for quotes.';
+
+  @override
+  String get callShubhakaryam => 'Call Shubhakaryam';
+
+  @override
+  String get poojariCallNote =>
+      'We connect you with the poojari. If he does not answer, call us and we will give you his number.';
+
+  @override
+  String get chefCallNote =>
+      'For anything about the cooking, call us. We speak to the chef for you.';
+
+  @override
+  String get markFunctionDone => 'Function done';
+
+  @override
+  String get functionDoneThanks => 'Marked as done. Thank you!';
+
+  @override
+  String get chefSideCallNote =>
+      'Shubhakaryam gives you the address and the family\'s needs. Call us for anything.';
+
+  @override
+  String commissionLine(int percent, String amount, String payout) {
+    return 'Our commission: $percent plates in every 100 ($amount). You receive $payout.';
+  }
+
+  @override
+  String get noContactHelp =>
+      'No phone numbers, emails or links. Shubhakaryam connects you.';
+
+  @override
+  String get confirmedChef =>
+      'Confirmed. Shubhakaryam will give you the details.';
+
+  @override
+  String get noEmergencyDakshina => 'Emergency dakshina not set yet.';
+
+  @override
+  String emergencyDakshinaLine(String price) {
+    return 'Your emergency dakshina: $price';
+  }
+
+  @override
+  String get setEmergencyDakshinaFirst =>
+      'Set your emergency dakshina in \"My dakshina\" to accept urgent requests.';
+
+  @override
+  String get askInboxTitle => 'Families asking for a poojari';
+
+  @override
+  String get noAskInbox => 'No requests from families right now.';
+
+  @override
+  String repliesClose(String time) {
+    return 'reply by $time';
+  }
+
+  @override
+  String get prInvited => 'New';
+
+  @override
+  String get prReplied => 'Replied';
+
+  @override
+  String get prDeclined => 'Declined';
+
+  @override
+  String get prSelected => 'Booked';
+
+  @override
+  String get prNotSelected => 'Not selected';
+
+  @override
+  String get noContactMsg =>
+      'Phone numbers, emails and links are not allowed here. Shubhakaryam connects you.';
+
+  @override
+  String get msgOwnDakshina => 'Only the poojari sets his own dakshina.';
+
+  @override
+  String get msgNeedPooja =>
+      'Approval needs at least one pooja with its dakshina.';
+
+  @override
+  String get msgSetEmergencyDakshina => 'Set your emergency dakshina first.';
+
+  @override
+  String get msgDoneAfter =>
+      'This can be marked done after the function, on a confirmed booking.';
+
+  @override
+  String get msgUseEmergency =>
+      'For a function within 12 hours, use Emergency.';
+
+  @override
+  String get msgWithinYear => 'Pick a date within a year.';
+
+  @override
+  String get msgNotes500 => 'Notes can be up to 500 letters.';
+
+  @override
+  String get msgThreeAsks => 'You already have 3 open requests to poojaris.';
+
+  @override
+  String get msgNoPoojariFree =>
+      'No poojari is free for this pooja at that time. Try another date.';
+
+  @override
+  String get msgNotSentToYou => 'This request was not sent to you.';
+
+  @override
+  String get msgReplyEnded => 'The reply time has ended.';
+
+  @override
+  String get msgDakshinaOnePooja =>
+      'Enter the dakshina for at least one pooja.';
+
+  @override
+  String get msgEnterDakshina => 'Enter the dakshina.';
+
+  @override
+  String get msgPoojariNoLongerFree =>
+      'This poojari is no longer free at that time. Please choose another.';
+
+  @override
+  String nAskNew(String pooja, String time) {
+    return 'A family asks for a poojari: $pooja, $time. Reply with your dakshina.';
+  }
+
+  @override
+  String nAskReply(String poojari, String pooja) {
+    return '$poojari replied for $pooja.';
+  }
+
+  @override
+  String nAskSelected(String pooja, String time, String dakshina) {
+    return 'You are booked: $pooja, $time, dakshina $dakshina.';
+  }
+
+  @override
+  String nAskNotSelected(String pooja) {
+    return 'The family chose another poojari for $pooja this time.';
+  }
+
+  @override
+  String nAskCancelled(String pooja) {
+    return 'The family cancelled their request for $pooja.';
+  }
+
+  @override
+  String get tabAsk => 'Ask';
+
+  @override
+  String get askTitle => 'Ask all poojaris';
+
+  @override
+  String askIntro(int hours) {
+    return 'Not sure whom to choose? Tell us the pooja and the date. Every free poojari for that pooja replies with his dakshina within $hours hours. Only you see the replies. You choose.';
+  }
+
+  @override
+  String get askNewRequest => 'New request';
+
+  @override
+  String get askMyRequests => 'My requests';
+
+  @override
+  String get askNoRequests => 'You have not asked yet.';
+
+  @override
+  String askReplyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies',
+      one: '1 reply',
+      zero: 'no replies yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askNoMatch =>
+      'No poojari is free for this pooja at that time. Try another date.';
+
+  @override
+  String askWillReach(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count poojaris will get your request.',
+      one: '1 poojari will get your request.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askSend => 'Send to poojaris';
+
+  @override
+  String askSent(int count, int hours) {
+    return 'Sent to $count poojaris. Replies come in within $hours hours.';
+  }
+
+  @override
+  String get askNotFound => 'This request is no longer available.';
+
+  @override
+  String askRepliesTitle(int count) {
+    return 'Replies ($count)';
+  }
+
+  @override
+  String get askSortDakshina => 'Dakshina';
+
+  @override
+  String get askSortRating => 'Rating';
+
+  @override
+  String get askOnlyYouSee =>
+      'Only you see these replies. No poojari sees another\'s.';
+
+  @override
+  String get askWaiting =>
+      'Waiting for replies. We will tell you as they come.';
+
+  @override
+  String get askNoReplies => 'No poojari replied this time.';
+
+  @override
+  String get askCancelQ => 'Cancel this request to poojaris?';
+
+  @override
+  String askChooseQ(String name, String dakshina) {
+    return 'Book $name for $dakshina?';
+  }
+
+  @override
+  String get askChooseBody =>
+      'The other poojaris will be told they were not selected this time.';
+
+  @override
+  String askBookedMsg(String name) {
+    return 'Booked. $name has been told.';
+  }
+
+  @override
+  String get askChooseBtn => 'Book Poojari';
+
+  @override
+  String askSentTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sent to $count poojaris',
+      one: 'Sent to 1 poojari',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String askRepliesBy(String time) {
+    return 'Replies by $time';
+  }
+
+  @override
+  String get askReplyTimeOver => 'The reply time is over.';
+
+  @override
+  String askYouAreBooked(String dakshina) {
+    return 'The family booked you. Dakshina $dakshina.';
+  }
+
+  @override
+  String get askNotSelectedBox => 'The family chose another poojari this time.';
+
+  @override
+  String get askYouDeclined => 'You declined this request.';
+
+  @override
+  String get askFamilyCancelled => 'The family cancelled this request.';
+
+  @override
+  String get askPrivateReply =>
+      'Reply with your dakshina. Only the family sees it; other poojaris do not.';
+
+  @override
+  String get askReplySent => 'Reply sent to the family.';
+
+  @override
+  String get askSendReply => 'Send reply';
+
+  @override
+  String get askUpdateReply => 'Update reply';
+
+  @override
+  String get myMuhurthamDays => 'My muhurtham days';
+
+  @override
+  String get myMuhurthamDaysNote =>
+      'On the days you mark here, your muhurtham day dakshina applies.';
+
+  @override
+  String get poojariOwnDakshinaNote =>
+      'The poojari sets his own dakshina and muhurtham days.';
+
+  @override
+  String get emergencyDakshinaTitle => 'Emergency dakshina';
+
+  @override
+  String get emergencyDakshinaHelp =>
+      'For urgent requests within 12 hours. Leave empty if you do not take them.';
+
+  @override
+  String get yourDakshinaTitle => 'Your dakshina for each pooja';
+
+  @override
+  String get theirDakshinaTitle => 'Their dakshina for each pooja';
+
+  @override
+  String get dakshinaRegisterHelp =>
+      'Fill only the poojas done. Families see exactly this. Shubhakaryam never changes it and takes no commission.';
+
+  @override
+  String get changeDakshinaLater =>
+      'Change your dakshina, emergency dakshina and muhurtham days from the Work tab.';
+
+  @override
+  String get rEmergencyChef => 'Commission on chef emergency bookings';
+
+  @override
+  String get rEmergencyChefHelp =>
+      'Plates in every 100, for urgent chef bookings.';
+
+  @override
+  String get unitPlatesPer100 => 'plates / 100';
+
+  @override
+  String get poojariNoCommission =>
+      'Poojaris: no commission. The family pays the poojari\'s own dakshina.';
+
+  @override
+  String sampleChefEmergency(String total, String mine, String theirs) {
+    return 'Chef emergency booking of $total → you $mine, chef $theirs.';
+  }
+
+  @override
+  String get confirmDoneTitle => 'Function done? (for referral rewards)';
+
+  @override
+  String get confirmDoneHelp =>
+      'A referral reward is earned only after the function is done. Call the family and confirm if they have not marked it.';
+
+  @override
+  String overBudgetDakshinaNote(String price, String budget) {
+    return 'Your emergency dakshina $price is above their budget of $budget.';
+  }
+
+  @override
+  String get askOpen => 'Waiting for replies';
 }

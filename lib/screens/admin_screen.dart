@@ -206,7 +206,8 @@ class _ProviderAdminCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (repo.isSuperAdmin)
+                // A poojari's dakshina is his own: only chefs' basic rate is set here.
+                if (repo.isSuperAdmin && p.type == ProviderType.chef)
                   TextButton.icon(
                     icon: const Icon(Icons.currency_rupee, size: 18),
                     label: Text(l.setPrice),
@@ -233,7 +234,8 @@ class _ProviderAdminCard extends StatelessWidget {
                   ),
               ],
             ),
-            if (!p.verified && !repo.isSuperAdmin) Text(l.checkPriceFirst, style: t.bodySmall),
+            if (!p.verified && !repo.isSuperAdmin && p.type == ProviderType.chef)
+              Text(l.checkPriceFirst, style: t.bodySmall),
           ],
         ),
       ),
@@ -525,42 +527,9 @@ class _MenuState extends State<_Menu> {
     final repo = RepoScope.of(context);
     final l = context.l;
     final q = _q.toLowerCase();
-    final today = dayKey(DateTime.now());
-    final days = repo.muhurthamDays.where((d) => d.compareTo(today) >= 0).toList()..sort();
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(
-          l.muhurthamDaysTitle,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        Text(l.muhurthamDaysNote, style: Theme.of(context).textTheme.bodySmall),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            for (final d in days)
-              InputChip(
-                label: Text(formatDay(DateTime.parse(d))),
-                onDeleted: () => runAction(context, () => repo.setMuhurthamDay(DateTime.parse(d), false)),
-              ),
-            ActionChip(
-              avatar: const Icon(Icons.add, size: 18),
-              label: Text(l.addDate),
-              onPressed: () async {
-                final now = DateTime.now();
-                final d = await showDatePicker(
-                  context: context,
-                  firstDate: now,
-                  lastDate: now.add(const Duration(days: 730)),
-                );
-                if (d != null && context.mounted) await runAction(context, () => repo.setMuhurthamDay(d, true));
-              },
-            ),
-          ],
-        ),
-        const Divider(height: 32),
         Row(
           children: [
             Expanded(
@@ -757,12 +726,11 @@ class _RatesState extends State<_Rates> {
   bool _busy = false;
 
   static const _keys = [
-    'poojariCommissionPercent',
     'standardCommissionPercent',
+    'emergencyChefCommissionPercent',
     'minPlateVeg',
     'minPlateNonveg',
     'minPlateSatvik',
-    'emergencySurchargePercent',
     'emergencyWindowHours',
     'holdDepositPercent',
     'referralRewardPoojari',
@@ -771,12 +739,11 @@ class _RatesState extends State<_Rates> {
 
   /// (key, label, unit, help) for each rate.
   static List<(String, String, String, String)> _fields(AppLocalizations l) => [
-    ('poojariCommissionPercent', l.rPoojariCommission, '%', l.rPoojariCommissionHelp),
-    ('standardCommissionPercent', l.rStandard, '%', l.rStandardHelp),
+    ('standardCommissionPercent', l.rStandard, l.unitPlatesPer100, l.rStandardHelp),
+    ('emergencyChefCommissionPercent', l.rEmergencyChef, l.unitPlatesPer100, l.rEmergencyChefHelp),
     ('minPlateVeg', l.rMinVeg, '₹', l.rMinHelp),
     ('minPlateNonveg', l.rMinNonveg, '₹', l.rMinHelp),
     ('minPlateSatvik', l.rMinSatvik, '₹', l.rMinHelp),
-    ('emergencySurchargePercent', l.rSurcharge, '%', l.rSurchargeHelp),
     ('emergencyWindowHours', l.rWindow, l.unitHours, l.rWindowHelp),
     ('holdDepositPercent', l.rDeposit, '%', ''),
     ('referralRewardPoojari', l.rRewardPoojari, '₹', l.rRewardHelp),
@@ -784,12 +751,11 @@ class _RatesState extends State<_Rates> {
   ];
 
   int _get(AppRules r, String k) => switch (k) {
-    'poojariCommissionPercent' => r.poojariCommissionPercent,
     'standardCommissionPercent' => r.standardCommissionPercent,
+    'emergencyChefCommissionPercent' => r.emergencyChefCommissionPercent,
     'minPlateVeg' => r.minPlateVeg,
     'minPlateNonveg' => r.minPlateNonveg,
     'minPlateSatvik' => r.minPlateSatvik,
-    'emergencySurchargePercent' => r.emergencySurchargePercent,
     'emergencyWindowHours' => r.emergencyWindowHours,
     'referralRewardPoojari' => r.referralRewardPoojari,
     'referralRewardChef' => r.referralRewardChef,
@@ -820,8 +786,8 @@ class _RatesState extends State<_Rates> {
     final l = context.l;
     final edit = repo.isSuperAdmin;
     final r = repo.rules;
-    final poojari = CommissionSplit.of(price: 5116, commissionPercent: r.poojariCommissionPercent);
     final chef = CommissionSplit.of(price: 300 * 200, commissionPercent: r.standardCommissionPercent);
+    final urgent = CommissionSplit.of(price: 400 * 100, commissionPercent: r.emergencyChefCommissionPercent);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -850,12 +816,11 @@ class _RatesState extends State<_Rates> {
                       : () async {
                           setState(() => _busy = true);
                           final next = r.copyWith(
-                            poojariCommissionPercent: _v('poojariCommissionPercent'),
                             standardCommissionPercent: _v('standardCommissionPercent'),
+                            emergencyChefCommissionPercent: _v('emergencyChefCommissionPercent'),
                             minPlateVeg: _v('minPlateVeg'),
                             minPlateNonveg: _v('minPlateNonveg'),
                             minPlateSatvik: _v('minPlateSatvik'),
-                            emergencySurchargePercent: _v('emergencySurchargePercent'),
                             emergencyWindowHours: _v('emergencyWindowHours'),
                             holdDepositPercent: _v('holdDepositPercent'),
                             referralRewardPoojari: _v('referralRewardPoojari'),
@@ -874,15 +839,12 @@ class _RatesState extends State<_Rates> {
             ],
           ),
         SectionTitle(l.whatTheseMean),
-        Text(
-          l.samplePoojari(
-            formatInr(poojari.total),
-            formatInr(poojari.platformCommission),
-            formatInr(poojari.providerPayout),
-          ),
-        ),
+        Text(l.poojariNoCommission),
         const SizedBox(height: 4),
         Text(l.sampleChef(formatInr(chef.total), formatInr(chef.platformCommission), formatInr(chef.providerPayout))),
+        const SizedBox(height: 4),
+        Text(l.sampleChefEmergency(
+            formatInr(urgent.total), formatInr(urgent.platformCommission), formatInr(urgent.providerPayout))),
       ],
     );
   }
@@ -992,7 +954,31 @@ class _Referrals extends StatelessWidget {
             kpi('${list.where((r) => r.status == ReferralStatus.pending).length}', l.waitingCount),
           ],
         ),
-        const SizedBox(height: 12),
+        SectionTitle(l.confirmDoneTitle),
+        Text(l.confirmDoneHelp, style: t.bodySmall),
+        if (repo.bookingsToConfirmDone.isEmpty) EmptyNote(l.noneYet),
+        for (final b in repo.bookingsToConfirmDone)
+          Card(
+            margin: const EdgeInsets.only(top: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${b.providerName} · ${b.poojaType != null ? repo.poojaName(b.poojaType) : b.providerType.tr(l)}',
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text('${b.customerName} · ${formatSlot(b.slot)}', style: t.bodySmall),
+                Row(children: [
+                  if (b.customerPhone != null) Expanded(child: PhoneButton(b.customerPhone!, label: b.customerName))
+                  else const Spacer(),
+                  FilledButton(
+                    style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
+                    onPressed: () => runAction(context, () => repo.markFunctionDone(b.id), success: l.functionDoneThanks),
+                    child: Text(l.markFunctionDone),
+                  ),
+                ]),
+              ]),
+            ),
+          ),
+        SectionTitle(l.referralsTab),
         if (list.isEmpty) EmptyNote(l.noReferrals),
         for (final r in list) _RewardCard(r),
       ],

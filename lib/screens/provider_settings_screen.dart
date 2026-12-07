@@ -10,18 +10,29 @@ import '../theme.dart';
 import '../widgets/common.dart';
 
 /// Buttons to a listing's settings. Providers see their own; admins open
-/// them for listings of people without the app.
+/// them for listings of people without the app. A poojari's dakshina and
+/// muhurtham days are his alone: admins never get those buttons.
 List<Widget> listingSettingsButtons(BuildContext context, ServiceProvider p) {
   final l = context.l;
+  final repo = RepoScope.read(context);
   void open(Widget w) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
   return [
-    if (p.type == ProviderType.poojari)
-      OutlinedButton.icon(
-        icon: const Icon(Icons.temple_hindu_outlined),
-        label: Text(l.poojasAndDakshina),
-        onPressed: () => open(DakshinaEditorScreen(providerId: p.id)),
-      )
-    else ...[
+    if (p.type == ProviderType.poojari) ...[
+      if (repo.maySetDakshina(p)) ...[
+        OutlinedButton.icon(
+          icon: const Icon(Icons.temple_hindu_outlined),
+          label: Text(l.poojasAndDakshina),
+          onPressed: () => open(DakshinaEditorScreen(providerId: p.id)),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.auto_awesome_outlined),
+          label: Text(l.myMuhurthamDays),
+          onPressed: () => open(MuhurthamDaysScreen(providerId: p.id)),
+        ),
+      ] else
+        Text(l.poojariOwnDakshinaNote, style: Theme.of(context).textTheme.bodySmall),
+    ] else ...[
       OutlinedButton.icon(
         icon: const Icon(Icons.restaurant_menu),
         label: Text(l.myMenu),
@@ -57,6 +68,7 @@ class DakshinaEditorScreen extends StatelessWidget {
       appBar: AppBar(title: Text(l.poojasAndDakshina)),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
         Text(l.dakshinaFamilyNote, style: Theme.of(context).textTheme.bodySmall),
+        if (repo.myListing?.id == providerId) _EmergencyDakshinaBox(repo.myListing!),
         const SizedBox(height: 8),
         for (final t in repo.poojaTypes) _DakshinaRow(providerId: providerId, type: t, current: set[t.key]),
       ]),
@@ -161,6 +173,99 @@ class _DakshinaRowState extends State<_DakshinaRow> {
 }
 
 // ------------------------------------------------------------------ dates
+/// The poojari's own emergency dakshina (for urgent requests).
+class _EmergencyDakshinaBox extends StatefulWidget {
+  const _EmergencyDakshinaBox(this.p);
+  final ServiceProvider p;
+  @override
+  State<_EmergencyDakshinaBox> createState() => _EmergencyDakshinaBoxState();
+}
+
+class _EmergencyDakshinaBoxState extends State<_EmergencyDakshinaBox> {
+  late final _c = TextEditingController(text: widget.p.emergencyDakshina?.toString() ?? '');
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final repo = RepoScope.read(context);
+    return Card(
+      margin: const EdgeInsets.only(top: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(l.emergencyDakshinaTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text(l.emergencyDakshinaHelp, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+              child: TextField(
+                controller: _c,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(labelText: l.dakshinaLabel, prefixText: '₹ '),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
+              onPressed: () => runAction(context, () => repo.setEmergencyDakshina(int.tryParse(_c.text)), success: l.savedShort),
+              child: Text(l.save),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Days the poojari marks himself, when his muhurtham-day dakshina applies.
+class MuhurthamDaysScreen extends StatelessWidget {
+  const MuhurthamDaysScreen({super.key, required this.providerId});
+  final String providerId;
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = RepoScope.of(context);
+    final l = context.l;
+    final today = dayKey(DateTime.now());
+    final days = repo.muhurthamDays(providerId).where((d) => d.compareTo(today) >= 0).toList()..sort();
+    return Scaffold(
+      appBar: AppBar(title: Text(l.myMuhurthamDays)),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        Text(l.myMuhurthamDaysNote),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.add),
+          label: Text(l.addDate),
+          onPressed: () async {
+            final now = DateTime.now();
+            final d = await showDatePicker(context: context, firstDate: now, lastDate: now.add(const Duration(days: 365)),
+                selectableDayPredicate: (x) => !days.contains(dayKey(x)));
+            if (d != null && context.mounted) {
+              await runAction(context, () => repo.setMuhurthamDay(providerId, d, true));
+            }
+          },
+        ),
+        const SizedBox(height: 12),
+        if (days.isEmpty) EmptyNote(l.noneYet),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final d in days)
+            InputChip(
+              label: Text(formatDay(DateTime.parse(d))),
+              onDeleted: () => runAction(context, () => repo.setMuhurthamDay(providerId, DateTime.parse(d), false)),
+            ),
+        ]),
+      ]),
+    );
+  }
+}
+
 class UnavailableDaysScreen extends StatelessWidget {
   const UnavailableDaysScreen({super.key, required this.providerId});
   final String providerId;

@@ -14,3 +14,4 @@ for f in migrations/*.sql; do "${PSQL[@]}" -d $DB -f "$f"; done
 "${PSQL[@]}" -d $DB -f tests/emergency_admin_test.sql
 "${PSQL[@]}" -d $DB -f tests/referral_test.sql
 "${PSQL[@]}" -d $DB -f tests/chef_quotes_test.sql
+"${PSQL[@]}" -d $DB -f tests/poojari_requests_test.sql

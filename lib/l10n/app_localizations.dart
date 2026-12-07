@@ -428,8 +428,8 @@ abstract class AppLocalizations {
   /// No description provided for @emergencyPriceNote.
   ///
   /// In en, this message translates to:
-  /// **'Poojari: basic dakshina + {percent}%. Chef: their emergency rate per plate. You can set a maximum budget.'**
-  String emergencyPriceNote(int percent);
+  /// **'Poojari: his own emergency dakshina. Chef: their emergency rate per plate. You can set a maximum budget.'**
+  String get emergencyPriceNote;
 
   /// No description provided for @yourRequests.
   ///
@@ -572,8 +572,8 @@ abstract class AppLocalizations {
   /// No description provided for @emergencyFormNote.
   ///
   /// In en, this message translates to:
-  /// **'Poojari: basic dakshina + {percent}% for the short notice. Chef: their emergency rate × plates. Only those within your budget can accept.'**
-  String emergencyFormNote(int percent);
+  /// **'Poojari: his own emergency dakshina. Chef: their emergency rate × plates. Only those within your budget can accept.'**
+  String get emergencyFormNote;
 
   /// No description provided for @sendEmergency.
   ///
@@ -824,7 +824,7 @@ abstract class AppLocalizations {
   /// No description provided for @confirmedCanCall.
   ///
   /// In en, this message translates to:
-  /// **'Confirmed. The family can now call you.'**
+  /// **'Confirmed. You can now call the family.'**
   String get confirmedCanCall;
 
   /// No description provided for @confirmedBookings.
@@ -872,7 +872,7 @@ abstract class AppLocalizations {
   /// No description provided for @acceptedCall.
   ///
   /// In en, this message translates to:
-  /// **'Accepted. Call the family to confirm the details.'**
+  /// **'Accepted. The family has been told.'**
   String get acceptedCall;
 
   /// No description provided for @adminTitle.
@@ -1058,7 +1058,7 @@ abstract class AppLocalizations {
   /// No description provided for @rStandardHelp.
   ///
   /// In en, this message translates to:
-  /// **'0 = chef bookings are free.'**
+  /// **'Plates in every 100. 5 = the price of 5 plates for every 100 plates.'**
   String get rStandardHelp;
 
   /// No description provided for @rSurcharge.
@@ -1592,7 +1592,7 @@ abstract class AppLocalizations {
   /// No description provided for @msgOverBudget.
   ///
   /// In en, this message translates to:
-  /// **'Your emergency price {price} is above this family\'s budget of {budget}.'**
+  /// **'Your emergency amount {price} is above this family\'s budget of {budget}.'**
   String msgOverBudget(String price, String budget);
 
   /// No description provided for @msgOnlyOpenCancel.
@@ -1652,7 +1652,7 @@ abstract class AppLocalizations {
   /// No description provided for @referPitch.
   ///
   /// In en, this message translates to:
-  /// **'Know a poojari or chef? Register them with their photo, ID and location. You get {amount} after their first booking.'**
+  /// **'Know a poojari or chef? Register them with their photo, ID and location. You get {amount} after their first function is done.'**
   String referPitch(String amount);
 
   /// No description provided for @referPitchNoReward.
@@ -1670,7 +1670,7 @@ abstract class AppLocalizations {
   /// No description provided for @referBanner.
   ///
   /// In en, this message translates to:
-  /// **'You get {amount} after their first booking. We call them before listing them.'**
+  /// **'You get {amount} after their first function is done. We call them before listing them.'**
   String referBanner(String amount);
 
   /// No description provided for @referBannerNoReward.
@@ -1730,7 +1730,7 @@ abstract class AppLocalizations {
   /// No description provided for @referDone.
   ///
   /// In en, this message translates to:
-  /// **'Thank you! We will call {name} to confirm. You get {amount} after their first booking.'**
+  /// **'Thank you! We will call {name} to confirm. You get {amount} after their first function is done.'**
   String referDone(String name, String amount);
 
   /// No description provided for @referDoneNoReward.
@@ -2120,7 +2120,7 @@ abstract class AppLocalizations {
   /// No description provided for @rRewardHelp.
   ///
   /// In en, this message translates to:
-  /// **'Paid after their first booking. 0 = off.'**
+  /// **'Paid after their first function is done. 0 = off.'**
   String get rRewardHelp;
 
   /// No description provided for @msgOwnNumber.
@@ -3074,7 +3074,7 @@ abstract class AppLocalizations {
   /// No description provided for @dakshinaFamilyNote.
   ///
   /// In en, this message translates to:
-  /// **'Families see one dakshina for each pooja. The muhurtham day dakshina applies on days the admins mark.'**
+  /// **'Families see one dakshina for each pooja. Your muhurtham day dakshina applies on the days you mark. Only you can change these.'**
   String get dakshinaFamilyNote;
 
   /// No description provided for @iPerformThis.
@@ -3670,6 +3670,558 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bidding has ended. Book at the fixed dakshina, or ask chefs for quotes.'**
   String get msgBiddingEnded;
+
+  /// No description provided for @callShubhakaryam.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Shubhakaryam'**
+  String get callShubhakaryam;
+
+  /// No description provided for @poojariCallNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We connect you with the poojari. If he does not answer, call us and we will give you his number.'**
+  String get poojariCallNote;
+
+  /// No description provided for @chefCallNote.
+  ///
+  /// In en, this message translates to:
+  /// **'For anything about the cooking, call us. We speak to the chef for you.'**
+  String get chefCallNote;
+
+  /// No description provided for @markFunctionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Function done'**
+  String get markFunctionDone;
+
+  /// No description provided for @functionDoneThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as done. Thank you!'**
+  String get functionDoneThanks;
+
+  /// No description provided for @chefSideCallNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Shubhakaryam gives you the address and the family\'s needs. Call us for anything.'**
+  String get chefSideCallNote;
+
+  /// No description provided for @commissionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Our commission: {percent} plates in every 100 ({amount}). You receive {payout}.'**
+  String commissionLine(int percent, String amount, String payout);
+
+  /// No description provided for @noContactHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone numbers, emails or links. Shubhakaryam connects you.'**
+  String get noContactHelp;
+
+  /// No description provided for @confirmedChef.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed. Shubhakaryam will give you the details.'**
+  String get confirmedChef;
+
+  /// No description provided for @noEmergencyDakshina.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency dakshina not set yet.'**
+  String get noEmergencyDakshina;
+
+  /// No description provided for @emergencyDakshinaLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your emergency dakshina: {price}'**
+  String emergencyDakshinaLine(String price);
+
+  /// No description provided for @setEmergencyDakshinaFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your emergency dakshina in \"My dakshina\" to accept urgent requests.'**
+  String get setEmergencyDakshinaFirst;
+
+  /// No description provided for @askInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Families asking for a poojari'**
+  String get askInboxTitle;
+
+  /// No description provided for @noAskInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests from families right now.'**
+  String get noAskInbox;
+
+  /// No description provided for @repliesClose.
+  ///
+  /// In en, this message translates to:
+  /// **'reply by {time}'**
+  String repliesClose(String time);
+
+  /// No description provided for @prInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get prInvited;
+
+  /// No description provided for @prReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied'**
+  String get prReplied;
+
+  /// No description provided for @prDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get prDeclined;
+
+  /// No description provided for @prSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get prSelected;
+
+  /// No description provided for @prNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not selected'**
+  String get prNotSelected;
+
+  /// No description provided for @noContactMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone numbers, emails and links are not allowed here. Shubhakaryam connects you.'**
+  String get noContactMsg;
+
+  /// No description provided for @msgOwnDakshina.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the poojari sets his own dakshina.'**
+  String get msgOwnDakshina;
+
+  /// No description provided for @msgNeedPooja.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval needs at least one pooja with its dakshina.'**
+  String get msgNeedPooja;
+
+  /// No description provided for @msgSetEmergencyDakshina.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your emergency dakshina first.'**
+  String get msgSetEmergencyDakshina;
+
+  /// No description provided for @msgDoneAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'This can be marked done after the function, on a confirmed booking.'**
+  String get msgDoneAfter;
+
+  /// No description provided for @msgUseEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'For a function within 12 hours, use Emergency.'**
+  String get msgUseEmergency;
+
+  /// No description provided for @msgWithinYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date within a year.'**
+  String get msgWithinYear;
+
+  /// No description provided for @msgNotes500.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes can be up to 500 letters.'**
+  String get msgNotes500;
+
+  /// No description provided for @msgThreeAsks.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have 3 open requests to poojaris.'**
+  String get msgThreeAsks;
+
+  /// No description provided for @msgNoPoojariFree.
+  ///
+  /// In en, this message translates to:
+  /// **'No poojari is free for this pooja at that time. Try another date.'**
+  String get msgNoPoojariFree;
+
+  /// No description provided for @msgNotSentToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was not sent to you.'**
+  String get msgNotSentToYou;
+
+  /// No description provided for @msgReplyEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'The reply time has ended.'**
+  String get msgReplyEnded;
+
+  /// No description provided for @msgDakshinaOnePooja.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the dakshina for at least one pooja.'**
+  String get msgDakshinaOnePooja;
+
+  /// No description provided for @msgEnterDakshina.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the dakshina.'**
+  String get msgEnterDakshina;
+
+  /// No description provided for @msgPoojariNoLongerFree.
+  ///
+  /// In en, this message translates to:
+  /// **'This poojari is no longer free at that time. Please choose another.'**
+  String get msgPoojariNoLongerFree;
+
+  /// No description provided for @nAskNew.
+  ///
+  /// In en, this message translates to:
+  /// **'A family asks for a poojari: {pooja}, {time}. Reply with your dakshina.'**
+  String nAskNew(String pooja, String time);
+
+  /// No description provided for @nAskReply.
+  ///
+  /// In en, this message translates to:
+  /// **'{poojari} replied for {pooja}.'**
+  String nAskReply(String poojari, String pooja);
+
+  /// No description provided for @nAskSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'You are booked: {pooja}, {time}, dakshina {dakshina}.'**
+  String nAskSelected(String pooja, String time, String dakshina);
+
+  /// No description provided for @nAskNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'The family chose another poojari for {pooja} this time.'**
+  String nAskNotSelected(String pooja);
+
+  /// No description provided for @nAskCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The family cancelled their request for {pooja}.'**
+  String nAskCancelled(String pooja);
+
+  /// No description provided for @tabAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get tabAsk;
+
+  /// No description provided for @askTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask all poojaris'**
+  String get askTitle;
+
+  /// No description provided for @askIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure whom to choose? Tell us the pooja and the date. Every free poojari for that pooja replies with his dakshina within {hours} hours. Only you see the replies. You choose.'**
+  String askIntro(int hours);
+
+  /// No description provided for @askNewRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'New request'**
+  String get askNewRequest;
+
+  /// No description provided for @askMyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'My requests'**
+  String get askMyRequests;
+
+  /// No description provided for @askNoRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not asked yet.'**
+  String get askNoRequests;
+
+  /// No description provided for @askReplyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no replies yet} =1{1 reply} other{{count} replies}}'**
+  String askReplyCount(int count);
+
+  /// No description provided for @askNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No poojari is free for this pooja at that time. Try another date.'**
+  String get askNoMatch;
+
+  /// No description provided for @askWillReach.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 poojari will get your request.} other{{count} poojaris will get your request.}}'**
+  String askWillReach(int count);
+
+  /// No description provided for @askSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to poojaris'**
+  String get askSend;
+
+  /// No description provided for @askSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {count} poojaris. Replies come in within {hours} hours.'**
+  String askSent(int count, int hours);
+
+  /// No description provided for @askNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is no longer available.'**
+  String get askNotFound;
+
+  /// No description provided for @askRepliesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies ({count})'**
+  String askRepliesTitle(int count);
+
+  /// No description provided for @askSortDakshina.
+  ///
+  /// In en, this message translates to:
+  /// **'Dakshina'**
+  String get askSortDakshina;
+
+  /// No description provided for @askSortRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get askSortRating;
+
+  /// No description provided for @askOnlyYouSee.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you see these replies. No poojari sees another\'s.'**
+  String get askOnlyYouSee;
+
+  /// No description provided for @askWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for replies. We will tell you as they come.'**
+  String get askWaiting;
+
+  /// No description provided for @askNoReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'No poojari replied this time.'**
+  String get askNoReplies;
+
+  /// No description provided for @askCancelQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this request to poojaris?'**
+  String get askCancelQ;
+
+  /// No description provided for @askChooseQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Book {name} for {dakshina}?'**
+  String askChooseQ(String name, String dakshina);
+
+  /// No description provided for @askChooseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The other poojaris will be told they were not selected this time.'**
+  String get askChooseBody;
+
+  /// No description provided for @askBookedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked. {name} has been told.'**
+  String askBookedMsg(String name);
+
+  /// No description provided for @askChooseBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Poojari'**
+  String get askChooseBtn;
+
+  /// No description provided for @askSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Sent to 1 poojari} other{Sent to {count} poojaris}}'**
+  String askSentTo(int count);
+
+  /// No description provided for @askRepliesBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies by {time}'**
+  String askRepliesBy(String time);
+
+  /// No description provided for @askReplyTimeOver.
+  ///
+  /// In en, this message translates to:
+  /// **'The reply time is over.'**
+  String get askReplyTimeOver;
+
+  /// No description provided for @askYouAreBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'The family booked you. Dakshina {dakshina}.'**
+  String askYouAreBooked(String dakshina);
+
+  /// No description provided for @askNotSelectedBox.
+  ///
+  /// In en, this message translates to:
+  /// **'The family chose another poojari this time.'**
+  String get askNotSelectedBox;
+
+  /// No description provided for @askYouDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'You declined this request.'**
+  String get askYouDeclined;
+
+  /// No description provided for @askFamilyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The family cancelled this request.'**
+  String get askFamilyCancelled;
+
+  /// No description provided for @askPrivateReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply with your dakshina. Only the family sees it; other poojaris do not.'**
+  String get askPrivateReply;
+
+  /// No description provided for @askReplySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply sent to the family.'**
+  String get askReplySent;
+
+  /// No description provided for @askSendReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reply'**
+  String get askSendReply;
+
+  /// No description provided for @askUpdateReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Update reply'**
+  String get askUpdateReply;
+
+  /// No description provided for @myMuhurthamDays.
+  ///
+  /// In en, this message translates to:
+  /// **'My muhurtham days'**
+  String get myMuhurthamDays;
+
+  /// No description provided for @myMuhurthamDaysNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On the days you mark here, your muhurtham day dakshina applies.'**
+  String get myMuhurthamDaysNote;
+
+  /// No description provided for @poojariOwnDakshinaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The poojari sets his own dakshina and muhurtham days.'**
+  String get poojariOwnDakshinaNote;
+
+  /// No description provided for @emergencyDakshinaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency dakshina'**
+  String get emergencyDakshinaTitle;
+
+  /// No description provided for @emergencyDakshinaHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For urgent requests within 12 hours. Leave empty if you do not take them.'**
+  String get emergencyDakshinaHelp;
+
+  /// No description provided for @yourDakshinaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your dakshina for each pooja'**
+  String get yourDakshinaTitle;
+
+  /// No description provided for @theirDakshinaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Their dakshina for each pooja'**
+  String get theirDakshinaTitle;
+
+  /// No description provided for @dakshinaRegisterHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill only the poojas done. Families see exactly this. Shubhakaryam never changes it and takes no commission.'**
+  String get dakshinaRegisterHelp;
+
+  /// No description provided for @changeDakshinaLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your dakshina, emergency dakshina and muhurtham days from the Work tab.'**
+  String get changeDakshinaLater;
+
+  /// No description provided for @rEmergencyChef.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission on chef emergency bookings'**
+  String get rEmergencyChef;
+
+  /// No description provided for @rEmergencyChefHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Plates in every 100, for urgent chef bookings.'**
+  String get rEmergencyChefHelp;
+
+  /// No description provided for @unitPlatesPer100.
+  ///
+  /// In en, this message translates to:
+  /// **'plates / 100'**
+  String get unitPlatesPer100;
+
+  /// No description provided for @poojariNoCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Poojaris: no commission. The family pays the poojari\'s own dakshina.'**
+  String get poojariNoCommission;
+
+  /// No description provided for @sampleChefEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Chef emergency booking of {total} → you {mine}, chef {theirs}.'**
+  String sampleChefEmergency(String total, String mine, String theirs);
+
+  /// No description provided for @confirmDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Function done? (for referral rewards)'**
+  String get confirmDoneTitle;
+
+  /// No description provided for @confirmDoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A referral reward is earned only after the function is done. Call the family and confirm if they have not marked it.'**
+  String get confirmDoneHelp;
+
+  /// No description provided for @overBudgetDakshinaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your emergency dakshina {price} is above their budget of {budget}.'**
+  String overBudgetDakshinaNote(String price, String budget);
+
+  /// No description provided for @askOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for replies'**
+  String get askOpen;
 }
 
 class _AppLocalizationsDelegate

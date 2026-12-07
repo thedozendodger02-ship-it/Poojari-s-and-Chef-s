@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../config.dart';
 import '../data/booking_repository.dart';
 import '../l10n/l10n.dart';
+import '../logic/commission.dart';
 import '../logic/rules.dart';
 import '../main.dart';
 import '../models/models.dart';
@@ -403,7 +404,8 @@ class _ChefRequestScreenState extends State<ChefRequestScreen> {
         onChanged: (v) => setState(() => _locality = v),
       ),
       gap,
-      TextField(controller: _notes, maxLines: 2, decoration: InputDecoration(labelText: l.notesLabel)),
+      TextField(controller: _notes, maxLines: 2,
+          decoration: InputDecoration(labelText: l.notesLabel, helperText: l.noContactHelp, helperMaxLines: 2)),
       if (_food == FoodType.satvik) ...[
         SectionTitle(l.satvikExtras),
         SwitchListTile(
@@ -652,7 +654,7 @@ class _ChefRequestDetailScreenState extends State<ChefRequestDetailScreen> {
               Text(l.bookedChef(repo.provider(selectedQuote.providerId)?.name ?? ''),
                   style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w800, fontSize: 16)),
               Text(l.totalPrice(formatInr(selectedQuote.total)), style: const TextStyle(color: Colors.black87)),
-              if (booking?.providerPhone != null) PhoneButton(booking!.providerPhone!, label: l.call),
+              if (booking != null) SupportCallButton(note: l.chefCallNote),
             ]),
           ),
         _RequestSummary(r),
@@ -855,7 +857,7 @@ class _ChefQuoteScreenState extends State<ChefQuoteScreen> {
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
         if (status == InviteStatus.selected) ...[
           box(l.invSelected, AppColors.leafLight, AppColors.leaf),
-          if (booking?.customerPhone != null) PhoneButton(booking!.customerPhone!, label: booking.customerName),
+          if (booking != null) SupportCallButton(note: l.chefSideCallNote),
         ],
         if (status == InviteStatus.notSelected) box(l.invNotSelected, AppColors.saffronLight, Colors.black87),
         if (status == InviteStatus.declined) box(l.invDeclined, AppColors.saffronLight, Colors.black87),
@@ -882,6 +884,14 @@ class _ChefQuoteScreenState extends State<ChefQuoteScreen> {
           Text(l.totalAuto(r.plates, formatInr(per), formatInr(per * r.plates)),
               style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800,
                   color: per > 0 && per < min ? Theme.of(context).colorScheme.error : null)),
+          if (per > 0) ...[
+            Builder(builder: (_) {
+              final pct = repo.rules.standardCommissionPercent;
+              final split = CommissionSplit.of(price: per * r.plates, commissionPercent: pct);
+              return Text(l.commissionLine(pct, formatInr(split.platformCommission), formatInr(split.providerPayout)),
+                  style: t.bodySmall);
+            }),
+          ],
           const SizedBox(height: 8),
           Text(l.quoteIncludesQ, style: const TextStyle(fontWeight: FontWeight.w700)),
           for (final (label, value, set) in <(String, bool, QuoteIncludes Function(bool))>[
@@ -899,7 +909,8 @@ class _ChefQuoteScreenState extends State<ChefQuoteScreen> {
               value: value,
               onChanged: (v) => setState(() => _inc = set(v ?? false)),
             ),
-          TextField(controller: _note, maxLines: 2, maxLength: 300, decoration: InputDecoration(labelText: l.quoteNote)),
+          TextField(controller: _note, maxLines: 2, maxLength: 300,
+              decoration: InputDecoration(labelText: l.quoteNote, helperText: l.noContactHelp, helperMaxLines: 2)),
           Text(l.quoteSealedChef, style: t.bodySmall),
           const SizedBox(height: 12),
           FilledButton(

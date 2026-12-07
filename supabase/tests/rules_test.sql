@@ -46,15 +46,20 @@ select set_listing_location(auth.uid(), 14.4673, 78.8242, 12, false);
 do $$ begin
   assert (select not verified and rating is null from providers), 'self-verification blocked';
 end $$;
-select t.expect_error($$update providers set verified = true$$, 'Only an admin');
-select t.expect_error($$update providers set review_count = 50$$, 'Only an admin');
-select t.expect_error($$update profiles set role = 'admin' where id = auth.uid()$$, 'Only the super admin');
-
--- the poojari sets a dakshina per pooja (muhurtham-day dakshina optional)
+-- no pooja yet: cannot be approved
+select t.expect_error($$update providers set verified = true$$, 'at least one pooja');
+-- the poojari sets his own dakshina per pooja (muhurtham-day dakshina optional)
 insert into pooja_dakshina (provider_id, pooja_type, dakshina, muhurtham_dakshina) values
   (auth.uid(), 'griha_pravesam', 5100, 7100),
   (auth.uid(), 'satyanarayana_vratham', 3100, null);
 select t.expect_error($$insert into pooja_dakshina values (auth.uid(), 'vivaham', 9000, 8000)$$, 'check constraint');
+-- ... and his own muhurtham days
+insert into provider_muhurtham_days select auth.uid(), ist_day(s) from slot;
+do $$ begin assert (select base_fee from providers) = 3100, 'list shows the lowest dakshina'; end $$;
+select t.expect_error($$update providers set verified = true$$, 'Only an admin');
+select t.expect_error($$update providers set review_count = 50$$, 'Only an admin');
+select t.expect_error($$update profiles set role = 'admin' where id = auth.uid()$$, 'Only the super admin');
+
 
 -- unverified provider cannot be booked
 select t.login('00000000-0000-0000-0000-000000000001');
@@ -64,10 +69,16 @@ do $$ begin assert (select count(*) from providers) = 0, 'customers do not see u
 select t.expect_error($$insert into pooja_dakshina values ('00000000-0000-0000-0000-00000000000b', 'vivaham', 1, null)$$, 'row-level security');
 select t.expect_error($$insert into muhurtham_days values (current_date)$$, 'row-level security');
 
--- admin verifies and marks the muhurtham day
+-- admins approve, but never touch a poojari's dakshina or muhurtham days
 select t.login('00000000-0000-0000-0000-00000000000a');
 update providers set verified = true;
-insert into muhurtham_days (day, note) select ist_day(s), 'Magha masam' from slot;
+select t.expect_error($$update providers set base_fee = 9999$$, 'sets his own dakshina');
+update pooja_dakshina set dakshina = 1;
+delete from provider_muhurtham_days;
+do $$ begin
+  assert (select min(dakshina) from pooja_dakshina) = 3100, 'admin cannot change dakshina';
+  assert (select count(*) from provider_muhurtham_days) = 1, 'admin cannot change muhurtham days';
+end $$;
 
 -- booking: one clear price; muhurtham dakshina on muhurtham days
 select t.login('00000000-0000-0000-0000-000000000001');

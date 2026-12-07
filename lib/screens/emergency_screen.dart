@@ -56,7 +56,7 @@ class EmergencyScreen extends StatelessWidget {
           ),
       ])),
       const SizedBox(height: 8),
-      Text(l.emergencyPriceNote(repo.rules.emergencySurchargePercent), style: Theme.of(context).textTheme.bodySmall),
+      Text(l.emergencyPriceNote, style: Theme.of(context).textTheme.bodySmall),
       SectionTitle(l.yourRequests),
       if (active.isEmpty) EmptyNote(l.noActiveEmergency),
       for (final e in active) _EmergencyCard(e),
@@ -105,7 +105,19 @@ class _EmergencyCard extends StatelessWidget {
               Expanded(child: Text(l.isComing(e.providerName ?? '', formatInr(e.price ?? 0)),
                   style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w700))),
             ]),
-            if (e.providerPhone != null) PhoneButton(e.providerPhone!, label: l.call),
+            SupportCallButton(note: e.type == ProviderType.poojari ? l.poojariCallNote : l.chefCallNote),
+            if (e.neededAt.isBefore(DateTime.now()))
+              e.doneAt != null
+                  ? Text(l.functionDoneThanks, style: const TextStyle(color: AppColors.leaf))
+                  : Align(
+                      alignment: Alignment.centerRight,
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
+                        icon: const Icon(Icons.task_alt, size: 18),
+                        label: Text(l.markFunctionDone),
+                        onPressed: () => runAction(context, () => repo.markFunctionDone(e.id), success: l.functionDoneThanks),
+                      ),
+                    ),
           ],
           if (e.status == EmergencyStatus.open)
             Align(
@@ -203,7 +215,7 @@ class _EmergencyFormState extends State<EmergencyForm> {
           gap,
           TextFormField(controller: _notes, maxLines: 2, decoration: InputDecoration(labelText: l.notesLabel)),
           const SizedBox(height: 8),
-          Text(l.emergencyFormNote(repo.rules.emergencySurchargePercent), style: Theme.of(context).textTheme.bodySmall),
+          Text(l.emergencyFormNote, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 20),
           FilledButton(
             onPressed: _busy

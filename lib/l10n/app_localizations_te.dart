@@ -195,9 +195,8 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String emergencyPriceNote(int percent) {
-    return 'పూజారి: ప్రాథమిక దక్షిణ + $percent%. వంటవారు: వారి అత్యవసర ధర ప్లేట్‌కు. మీరు గరిష్ట బడ్జెట్ పెట్టవచ్చు.';
-  }
+  String get emergencyPriceNote =>
+      'పూజారి: ఆయన స్వంత అత్యవసర దక్షిణ. వంటవారు: వారి అత్యవసర ధర ప్లేట్‌కు. మీరు గరిష్ట బడ్జెట్ పెట్టవచ్చు.';
 
   @override
   String get yourRequests => 'మీ అభ్యర్థనలు';
@@ -277,9 +276,8 @@ class AppLocalizationsTe extends AppLocalizations {
   String get notesLabel => 'గమనికలు (ఐచ్ఛికం)';
 
   @override
-  String emergencyFormNote(int percent) {
-    return 'పూజారి: ప్రాథమిక దక్షిణ + $percent% అత్యవసరానికి. వంటవారు: వారి అత్యవసర ధర × ప్లేట్లు. మీ బడ్జెట్‌లో ఉన్నవారు మాత్రమే అంగీకరించగలరు.';
-  }
+  String get emergencyFormNote =>
+      'పూజారి: ఆయన స్వంత అత్యవసర దక్షిణ. వంటవారు: వారి అత్యవసర ధర × ప్లేట్లు. మీ బడ్జెట్‌లో ఉన్నవారు మాత్రమే అంగీకరించగలరు.';
 
   @override
   String get sendEmergency => 'అత్యవసర అభ్యర్థన పంపండి';
@@ -421,7 +419,8 @@ class AppLocalizationsTe extends AppLocalizations {
   String get declinedMsg => 'తిరస్కరించారు.';
 
   @override
-  String get confirmedCanCall => 'ఖాయమైంది. కుటుంబం ఇప్పుడు మీకు కాల్ చేయగలరు.';
+  String get confirmedCanCall =>
+      'ఖాయమైంది. ఇప్పుడు మీరు కుటుంబానికి కాల్ చేయవచ్చు.';
 
   @override
   String get confirmedBookings => 'ఖాయమైన బుకింగ్‌లు';
@@ -449,8 +448,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get acceptJob => 'ఈ పని అంగీకరించండి';
 
   @override
-  String get acceptedCall =>
-      'అంగీకరించారు. వివరాల కోసం కుటుంబానికి కాల్ చేయండి.';
+  String get acceptedCall => 'అంగీకరించారు. కుటుంబానికి తెలియజేశాం.';
 
   @override
   String get adminTitle => 'అడ్మిన్';
@@ -562,7 +560,8 @@ class AppLocalizationsTe extends AppLocalizations {
   String get rStandard => 'వంటవారి బుకింగ్‌లపై కమీషన్';
 
   @override
-  String get rStandardHelp => '0 = వంటవారి బుకింగ్‌లు ఉచితం.';
+  String get rStandardHelp =>
+      'ప్రతి 100 ప్లేట్లకు. 5 = ప్రతి 100 ప్లేట్లకు 5 ప్లేట్ల ధర.';
 
   @override
   String get rSurcharge => 'ప్రాథమిక దక్షిణపై అత్యవసర అదనం';
@@ -855,7 +854,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String msgOverBudget(String price, String budget) {
-    return 'మీ అత్యవసర ధర $price ఈ కుటుంబం బడ్జెట్ $budget కంటే ఎక్కువ.';
+    return 'మీ అత్యవసర మొత్తం $price ఈ కుటుంబం బడ్జెట్ $budget కంటే ఎక్కువ.';
   }
 
   @override
@@ -893,7 +892,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String referPitch(String amount) {
-    return 'మీకు తెలిసిన పూజారి లేదా వంటవారు ఉన్నారా? వారి ఫోటో, గుర్తింపు, లొకేషన్‌తో నమోదు చేయండి. వారి మొదటి బుకింగ్ తర్వాత మీకు $amount వస్తుంది.';
+    return 'మీకు తెలిసిన పూజారి లేదా వంటవారు ఉన్నారా? వారి ఫోటో, గుర్తింపు, లొకేషన్‌తో నమోదు చేయండి. వారి మొదటి కార్యక్రమం పూర్తయిన తర్వాత మీకు $amount వస్తుంది.';
   }
 
   @override
@@ -905,7 +904,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String referBanner(String amount) {
-    return 'వారి మొదటి బుకింగ్ తర్వాత మీకు $amount వస్తుంది. జాబితాలో చేర్చే ముందు మేము వారికి కాల్ చేస్తాం.';
+    return 'వారి మొదటి కార్యక్రమం పూర్తయిన తర్వాత మీకు $amount వస్తుంది. జాబితాలో చేర్చే ముందు మేము వారికి కాల్ చేస్తాం.';
   }
 
   @override
@@ -941,7 +940,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String referDone(String name, String amount) {
-    return 'ధన్యవాదాలు! నిర్ధారణ కోసం $name కు కాల్ చేస్తాం. వారి మొదటి బుకింగ్ తర్వాత మీకు $amount వస్తుంది.';
+    return 'ధన్యవాదాలు! నిర్ధారణ కోసం $name కు కాల్ చేస్తాం. వారి మొదటి కార్యక్రమం పూర్తయిన తర్వాత మీకు $amount వస్తుంది.';
   }
 
   @override
@@ -1170,7 +1169,8 @@ class AppLocalizationsTe extends AppLocalizations {
   String get rRewardChef => 'వంటవారిని నమోదు చేసినందుకు బహుమతి';
 
   @override
-  String get rRewardHelp => 'వారి మొదటి బుకింగ్ తర్వాత. 0 = ఆపివేయి.';
+  String get rRewardHelp =>
+      'వారి మొదటి కార్యక్రమం పూర్తయిన తర్వాత. 0 = ఆపివేయి.';
 
   @override
   String get msgOwnNumber =>
@@ -1737,7 +1737,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get dakshinaFamilyNote =>
-      'ప్రతి పూజకు కుటుంబాలకు ఒకే దక్షిణ కనిపిస్తుంది. అడ్మిన్ గుర్తించిన రోజుల్లో ముహూర్తం దక్షిణ వర్తిస్తుంది.';
+      'ప్రతి పూజకు కుటుంబాలకు ఒకే దక్షిణ కనిపిస్తుంది. మీరు గుర్తించిన రోజుల్లో మీ ముహూర్తం దక్షిణ వర్తిస్తుంది. వీటిని మీరు మాత్రమే మార్చగలరు.';
 
   @override
   String get iPerformThis => 'ఈ పూజ చేస్తాను';
@@ -2091,4 +2091,362 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get msgBiddingEnded =>
       'వేలం ముగిసింది. స్థిర దక్షిణతో బుక్ చేయండి, లేదా వంటవారిని కొటేషన్ అడగండి.';
+
+  @override
+  String get callShubhakaryam => 'శుభకార్యంకు కాల్ చేయండి';
+
+  @override
+  String get poojariCallNote =>
+      'మేము మిమ్మల్ని పూజారితో కలుపుతాం. ఆయన స్పందించకపోతే మాకు కాల్ చేయండి, ఆయన నంబర్ ఇస్తాం.';
+
+  @override
+  String get chefCallNote =>
+      'వంట గురించి ఏదైనా ఉంటే మాకు కాల్ చేయండి. మీ తరఫున మేము వంటవారితో మాట్లాడతాం.';
+
+  @override
+  String get markFunctionDone => 'కార్యక్రమం పూర్తయింది';
+
+  @override
+  String get functionDoneThanks => 'పూర్తయినట్లు గుర్తించాం. ధన్యవాదాలు!';
+
+  @override
+  String get chefSideCallNote =>
+      'చిరునామా, కుటుంబం అవసరాలు శుభకార్యం మీకు తెలుపుతుంది. ఏదైనా ఉంటే మాకు కాల్ చేయండి.';
+
+  @override
+  String commissionLine(int percent, String amount, String payout) {
+    return 'మా కమీషన్: ప్రతి 100 ప్లేట్లకు $percent ప్లేట్లు ($amount). మీకు $payout వస్తుంది.';
+  }
+
+  @override
+  String get noContactHelp =>
+      'ఫోన్ నంబర్లు, ఈమెయిల్, లింకులు వద్దు. శుభకార్యం మిమ్మల్ని కలుపుతుంది.';
+
+  @override
+  String get confirmedChef => 'ఖాయమైంది. వివరాలు శుభకార్యం మీకు తెలుపుతుంది.';
+
+  @override
+  String get noEmergencyDakshina => 'అత్యవసర దక్షిణ ఇంకా పెట్టలేదు.';
+
+  @override
+  String emergencyDakshinaLine(String price) {
+    return 'మీ అత్యవసర దక్షిణ: $price';
+  }
+
+  @override
+  String get setEmergencyDakshinaFirst =>
+      'అత్యవసర అభ్యర్థనలు అంగీకరించడానికి \"నా దక్షిణ\" లో అత్యవసర దక్షిణ పెట్టండి.';
+
+  @override
+  String get askInboxTitle => 'పూజారి కోసం అడుగుతున్న కుటుంబాలు';
+
+  @override
+  String get noAskInbox => 'ఇప్పుడు కుటుంబాల నుండి అభ్యర్థనలు లేవు.';
+
+  @override
+  String repliesClose(String time) {
+    return '$time లోపు జవాబివ్వండి';
+  }
+
+  @override
+  String get prInvited => 'కొత్తది';
+
+  @override
+  String get prReplied => 'జవాబిచ్చారు';
+
+  @override
+  String get prDeclined => 'వద్దన్నారు';
+
+  @override
+  String get prSelected => 'బుక్ అయింది';
+
+  @override
+  String get prNotSelected => 'ఎంపిక కాలేదు';
+
+  @override
+  String get noContactMsg =>
+      'ఇక్కడ ఫోన్ నంబర్లు, ఈమెయిల్, లింకులు అనుమతించం. శుభకార్యం మిమ్మల్ని కలుపుతుంది.';
+
+  @override
+  String get msgOwnDakshina => 'పూజారి తన దక్షిణ తానే పెడతారు.';
+
+  @override
+  String get msgNeedPooja => 'ఆమోదానికి కనీసం ఒక పూజ, దాని దక్షిణ ఉండాలి.';
+
+  @override
+  String get msgSetEmergencyDakshina => 'ముందుగా మీ అత్యవసర దక్షిణ పెట్టండి.';
+
+  @override
+  String get msgDoneAfter =>
+      'ఖాయమైన బుకింగ్‌ను కార్యక్రమం తర్వాతే పూర్తయినట్లు గుర్తించవచ్చు.';
+
+  @override
+  String get msgUseEmergency => '12 గంటల్లోపు కార్యక్రమానికి అత్యవసరం వాడండి.';
+
+  @override
+  String get msgWithinYear => 'ఒక సంవత్సరం లోపు తేదీ ఎంచుకోండి.';
+
+  @override
+  String get msgNotes500 => 'గమనికలు 500 అక్షరాల వరకు.';
+
+  @override
+  String get msgThreeAsks =>
+      'మీకు ఇప్పటికే పూజారులకు 3 అభ్యర్థనలు తెరిచి ఉన్నాయి.';
+
+  @override
+  String get msgNoPoojariFree =>
+      'ఆ సమయానికి ఈ పూజకు ఏ పూజారీ ఖాళీగా లేరు. వేరే తేదీ చూడండి.';
+
+  @override
+  String get msgNotSentToYou => 'ఈ అభ్యర్థన మీకు పంపలేదు.';
+
+  @override
+  String get msgReplyEnded => 'జవాబిచ్చే సమయం ముగిసింది.';
+
+  @override
+  String get msgDakshinaOnePooja => 'కనీసం ఒక పూజకు దక్షిణ ఇవ్వండి.';
+
+  @override
+  String get msgEnterDakshina => 'దక్షిణ ఇవ్వండి.';
+
+  @override
+  String get msgPoojariNoLongerFree =>
+      'ఈ పూజారి ఆ సమయానికి ఇప్పుడు ఖాళీగా లేరు. వేరే వారిని ఎంచుకోండి.';
+
+  @override
+  String nAskNew(String pooja, String time) {
+    return 'ఒక కుటుంబం పూజారిని అడుగుతోంది: $pooja, $time. మీ దక్షిణతో జవాబివ్వండి.';
+  }
+
+  @override
+  String nAskReply(String poojari, String pooja) {
+    return '$pooja కి $poojari జవాబిచ్చారు.';
+  }
+
+  @override
+  String nAskSelected(String pooja, String time, String dakshina) {
+    return 'మీరు బుక్ అయ్యారు: $pooja, $time, దక్షిణ $dakshina.';
+  }
+
+  @override
+  String nAskNotSelected(String pooja) {
+    return 'ఈసారి $pooja కి కుటుంబం వేరే పూజారిని ఎంచుకుంది.';
+  }
+
+  @override
+  String nAskCancelled(String pooja) {
+    return '$pooja అభ్యర్థనను కుటుంబం రద్దు చేసింది.';
+  }
+
+  @override
+  String get tabAsk => 'అడగండి';
+
+  @override
+  String get askTitle => 'పూజారులందరినీ అడగండి';
+
+  @override
+  String askIntro(int hours) {
+    return 'ఎవరిని ఎంచుకోవాలో తెలియదా? పూజ, తేదీ చెప్పండి. ఆ పూజ చేసే ఖాళీగా ఉన్న ప్రతి పూజారి $hours గంటల్లో తన దక్షిణతో జవాబిస్తారు. జవాబులు మీకు మాత్రమే కనిపిస్తాయి. ఎంపిక మీదే.';
+  }
+
+  @override
+  String get askNewRequest => 'కొత్త అభ్యర్థన';
+
+  @override
+  String get askMyRequests => 'నా అభ్యర్థనలు';
+
+  @override
+  String get askNoRequests => 'మీరు ఇంకా అడగలేదు.';
+
+  @override
+  String askReplyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count జవాబులు',
+      one: '1 జవాబు',
+      zero: 'ఇంకా జవాబులు లేవు',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askNoMatch =>
+      'ఆ సమయానికి ఈ పూజకు ఏ పూజారీ ఖాళీగా లేరు. వేరే తేదీ చూడండి.';
+
+  @override
+  String askWillReach(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count మంది పూజారులకు మీ అభ్యర్థన వెళ్తుంది.',
+      one: '1 పూజారికి మీ అభ్యర్థన వెళ్తుంది.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askSend => 'పూజారులకు పంపండి';
+
+  @override
+  String askSent(int count, int hours) {
+    return '$count మంది పూజారులకు పంపాం. $hours గంటల్లో జవాబులు వస్తాయి.';
+  }
+
+  @override
+  String get askNotFound => 'ఈ అభ్యర్థన ఇప్పుడు అందుబాటులో లేదు.';
+
+  @override
+  String askRepliesTitle(int count) {
+    return 'జవాబులు ($count)';
+  }
+
+  @override
+  String get askSortDakshina => 'దక్షిణ';
+
+  @override
+  String get askSortRating => 'రేటింగ్';
+
+  @override
+  String get askOnlyYouSee =>
+      'ఈ జవాబులు మీకు మాత్రమే కనిపిస్తాయి. ఒక పూజారి జవాబు మరొకరికి కనిపించదు.';
+
+  @override
+  String get askWaiting =>
+      'జవాబుల కోసం చూస్తున్నాం. వచ్చినప్పుడు తెలియజేస్తాం.';
+
+  @override
+  String get askNoReplies => 'ఈసారి ఏ పూజారీ జవాబివ్వలేదు.';
+
+  @override
+  String get askCancelQ => 'పూజారులకు ఈ అభ్యర్థన రద్దు చేయాలా?';
+
+  @override
+  String askChooseQ(String name, String dakshina) {
+    return '$dakshina కి $name ని బుక్ చేయాలా?';
+  }
+
+  @override
+  String get askChooseBody =>
+      'మిగతా పూజారులకు ఈసారి ఎంపిక కాలేదని తెలియజేస్తాం.';
+
+  @override
+  String askBookedMsg(String name) {
+    return 'బుక్ అయింది. $name కి తెలియజేశాం.';
+  }
+
+  @override
+  String get askChooseBtn => 'పూజారిని బుక్ చేయండి';
+
+  @override
+  String askSentTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count మంది పూజారులకు పంపాం',
+      one: '1 పూజారికి పంపాం',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String askRepliesBy(String time) {
+    return '$time లోపు జవాబులు';
+  }
+
+  @override
+  String get askReplyTimeOver => 'జవాబిచ్చే సమయం ముగిసింది.';
+
+  @override
+  String askYouAreBooked(String dakshina) {
+    return 'కుటుంబం మిమ్మల్ని బుక్ చేసింది. దక్షిణ $dakshina.';
+  }
+
+  @override
+  String get askNotSelectedBox => 'ఈసారి కుటుంబం వేరే పూజారిని ఎంచుకుంది.';
+
+  @override
+  String get askYouDeclined => 'మీరు ఈ అభ్యర్థన వద్దన్నారు.';
+
+  @override
+  String get askFamilyCancelled => 'కుటుంబం ఈ అభ్యర్థన రద్దు చేసింది.';
+
+  @override
+  String get askPrivateReply =>
+      'మీ దక్షిణతో జవాబివ్వండి. అది కుటుంబానికి మాత్రమే కనిపిస్తుంది; ఇతర పూజారులకు కనిపించదు.';
+
+  @override
+  String get askReplySent => 'జవాబు కుటుంబానికి పంపాం.';
+
+  @override
+  String get askSendReply => 'జవాబు పంపండి';
+
+  @override
+  String get askUpdateReply => 'జవాబు మార్చండి';
+
+  @override
+  String get myMuhurthamDays => 'నా ముహూర్తం రోజులు';
+
+  @override
+  String get myMuhurthamDaysNote =>
+      'మీరు ఇక్కడ గుర్తించిన రోజుల్లో మీ ముహూర్తం దక్షిణ వర్తిస్తుంది.';
+
+  @override
+  String get poojariOwnDakshinaNote =>
+      'పూజారి తన దక్షిణ, ముహూర్తం రోజులు తానే పెడతారు.';
+
+  @override
+  String get emergencyDakshinaTitle => 'అత్యవసర దక్షిణ';
+
+  @override
+  String get emergencyDakshinaHelp =>
+      '12 గంటల్లోపు అత్యవసర అభ్యర్థనలకు. తీసుకోకపోతే ఖాళీగా ఉంచండి.';
+
+  @override
+  String get yourDakshinaTitle => 'ప్రతి పూజకు మీ దక్షిణ';
+
+  @override
+  String get theirDakshinaTitle => 'ప్రతి పూజకు వారి దక్షిణ';
+
+  @override
+  String get dakshinaRegisterHelp =>
+      'చేసే పూజలకు మాత్రమే నింపండి. కుటుంబాలకు ఇదే కనిపిస్తుంది. శుభకార్యం దీన్ని ఎప్పుడూ మార్చదు, కమీషన్ తీసుకోదు.';
+
+  @override
+  String get changeDakshinaLater =>
+      'మీ దక్షిణ, అత్యవసర దక్షిణ, ముహూర్తం రోజులు నా పని ట్యాబ్ నుండి మార్చండి.';
+
+  @override
+  String get rEmergencyChef => 'వంటవారి అత్యవసర బుకింగ్‌లపై కమీషన్';
+
+  @override
+  String get rEmergencyChefHelp =>
+      'అత్యవసర వంట బుకింగ్‌లకు, ప్రతి 100 ప్లేట్లకు.';
+
+  @override
+  String get unitPlatesPer100 => 'ప్లేట్లు / 100';
+
+  @override
+  String get poojariNoCommission =>
+      'పూజారులు: కమీషన్ లేదు. కుటుంబం పూజారి స్వంత దక్షిణ చెల్లిస్తుంది.';
+
+  @override
+  String sampleChefEmergency(String total, String mine, String theirs) {
+    return '$total అత్యవసర వంట బుకింగ్ → మీకు $mine, వంటవారికి $theirs.';
+  }
+
+  @override
+  String get confirmDoneTitle => 'కార్యక్రమం పూర్తయిందా? (రిఫరల్ బహుమతి కోసం)';
+
+  @override
+  String get confirmDoneHelp =>
+      'కార్యక్రమం పూర్తయిన తర్వాతే రిఫరల్ బహుమతి వస్తుంది. కుటుంబం గుర్తించకపోతే వారికి కాల్ చేసి ఖాయం చేయండి.';
+
+  @override
+  String overBudgetDakshinaNote(String price, String budget) {
+    return 'మీ అత్యవసర దక్షిణ $price వారి బడ్జెట్ $budget కంటే ఎక్కువ.';
+  }
+
+  @override
+  String get askOpen => 'జవాబుల కోసం';
 }

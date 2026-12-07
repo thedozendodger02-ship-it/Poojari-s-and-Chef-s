@@ -15,7 +15,7 @@ class SupabaseBookingRepository extends BookingRepository {
   SupabaseBookingRepository(this._db) {
     _channel = _db.channel('live');
     for (final table in ['emergency_requests', 'booking_requests', 'chef_requests', 'chef_request_invites',
-        'chef_quotes', 'notifications']) {
+        'chef_quotes', 'notifications', 'poojari_requests', 'poojari_request_invites', 'poojari_replies']) {
       _channel.onPostgresChanges(
         event: PostgresChangeEvent.all, schema: 'public', table: table,
         callback: (_) => _debouncedRefresh(),
@@ -43,9 +43,15 @@ class SupabaseBookingRepository extends BookingRepository {
   List<MenuCategory> menuCategories = [];
   @override
   List<MenuItem> menuItems = [];
+  Map<String, Set<String>> _muhurtham = {};
   @override
-  Set<String> muhurthamDays = {};
+  Set<String> muhurthamDays(String providerId) => _muhurtham[providerId] ?? const {};
   Map<String, List<PoojaDakshina>> _dakshina = {};
+  List<PoojariRequest> _pRequests = [];
+  List<PoojariInvite> _pInvites = [];
+  List<PoojariReply> _pReplies = [];
+  @override
+  List<BookingRequest> bookingsToConfirmDone = [];
   Map<String, Set<String>> _unavailable = {};
   Map<String, Set<String>> _menus = {};
   List<WorkPhoto> _photos = [];
@@ -120,7 +126,7 @@ class SupabaseBookingRepository extends BookingRepository {
         _db.from('provider_private').select(),      // RLS: admins, own, ones I registered
         _db.from('referral_rewards').select().order('created_at', ascending: false),
         _db.from('pooja_dakshina').select(),
-        _db.from('muhurtham_days').select('day').gte('day', _today()),
+        _db.from('provider_muhurtham_days').select().gte('day', _today()),
         _db.from('menu_categories').select().order('sort'),
         _db.from('menu_items').select().order('sort'),
         _db.from('chef_menu').select(),
@@ -132,6 +138,9 @@ class SupabaseBookingRepository extends BookingRepository {
         _db.from('chef_request_invites').select(),
         _db.from('chef_quotes').select(),
         _db.from('notifications').select().order('created_at', ascending: false).limit(100),
+        _db.from('poojari_request_view').select().order('created_at', ascending: false).limit(200),
+        _db.from('poojari_request_invites').select(),
+        _db.from('poojari_replies').select(),
       ]);
       rules = _rules(r[0] as Map<String, dynamic>);
       me = _profile(r[1] as Map<String, dynamic>);
@@ -161,7 +170,22 @@ class SupabaseBookingRepository extends BookingRepository {
             poojaType: d['pooja_type'] as String, dakshina: d['dakshina'] as int,
             muhurthamDakshina: d['muhurtham_dakshina'] as int?));
       }
-      muhurthamDays = {for (final d in rows(10)) d['day'] as String};
+      _muhurtham = {};
+      for (final d in rows(10)) {
+        (_muhurtham[d['provider_id'] as String] ??= {}).add(d['day'] as String);
+      }
+      _pRequests = [for (final x in rows(22)) _poojariRequest(x)];
+      _pInvites = [
+        for (final i in rows(23))
+          PoojariInvite(requestId: i['request_id'] as String, providerId: i['provider_id'] as String,
+              status: parsePoojariInvite(i['status'])!),
+      ];
+      _pReplies = [
+        for (final q in rows(24))
+          PoojariReply(id: q['id'] as String, requestId: q['request_id'] as String,
+              providerId: q['provider_id'] as String, dakshina: q['dakshina'] as int, note: q['note'] as String,
+              updatedAt: DateTime.parse(q['updated_at'] as String).toLocal()),
+      ];
       menuCategories = [
         for (final c in rows(11))
           MenuCategory(id: c['id'] as String, nameEn: c['name_en'] as String, nameTe: c['name_te'] as String,
@@ -216,6 +240,11 @@ class SupabaseBookingRepository extends BookingRepository {
       requestsForProvidersWithoutApp = me!.role.isAdmin
           ? bookings.where((b) => !b.providerHasApp && b.status == BookingStatus.pending).toList()
           : [];
+      final pendingRewards = {for (final x in rewards) if (x.status == ReferralStatus.pending) x.providerId};
+      bookingsToConfirmDone = me!.role.isAdmin
+          ? bookings.where((b) => pendingRewards.contains(b.providerId) && b.status.isBooked
+              && b.slot.isBefore(DateTime.now()) && b.doneAt == null).toList()
+          : [];
 
       final ems = [for (final row in (r[5] as List).cast<Map<String, dynamic>>()) (row, _emergency(row))];
       myEmergencies = [for (final (_, e) in ems) if (e.iAmCustomer) e];
@@ -260,12 +289,11 @@ class SupabaseBookingRepository extends BookingRepository {
 
   AppRules _rules(Map<String, dynamic> r) => AppRules(
         holdDepositPercent: r['hold_deposit_percent'] as int,
-        emergencySurchargePercent: r['emergency_surcharge_percent'] as int,
         emergencyWindowHours: _hours(r['emergency_window'] as String),
         standardCommissionPercent: r['standard_commission_percent'] as int,
+        emergencyChefCommissionPercent: r['emergency_chef_commission_percent'] as int,
         referralRewardPoojari: r['referral_reward_poojari'] as int,
         referralRewardChef: r['referral_reward_chef'] as int,
-        poojariCommissionPercent: r['poojari_commission_percent'] as int,
         minPlateVeg: r['min_plate_veg'] as int,
         minPlateNonveg: r['min_plate_nonveg'] as int,
         minPlateSatvik: r['min_plate_satvik'] as int,
@@ -294,6 +322,24 @@ class SupabaseBookingRepository extends BookingRepository {
         iAmCustomer: r['i_am_customer'] as bool,
         myInviteStatus: InviteStatusX.parse(r['my_invite_status']),
         items: items,
+      );
+
+  PoojariRequest _poojariRequest(Map<String, dynamic> r) => PoojariRequest(
+        id: r['id'] as String,
+        customerId: r['customer_id'] as String,
+        customerName: (r['customer_name'] as String?) ?? '',
+        poojaType: r['pooja_type'] as String,
+        eventAt: DateTime.parse(r['event_at'] as String).toLocal(),
+        locality: r['locality'] as String,
+        notes: r['notes'] as String,
+        replyDeadline: DateTime.parse(r['reply_deadline'] as String).toLocal(),
+        createdAt: DateTime.parse(r['created_at'] as String).toLocal(),
+        status: ChefRequestStatus.values.byName(r['status'] as String),
+        selectedReplyId: r['selected_reply_id'] as String?,
+        bookingId: r['booking_id'] as String?,
+        iAmCustomer: r['i_am_customer'] as bool,
+        myInviteStatus: parsePoojariInvite(r['my_invite_status']),
+        invitedCount: r['invited_count'] as int?,
       );
 
   ChefQuote _quote(Map<String, dynamic> q) => ChefQuote(
@@ -371,6 +417,7 @@ class SupabaseBookingRepository extends BookingRepository {
         servesNonveg: r['serves_nonveg'] as bool,
         pureSatvik: r['pure_satvik'] as bool,
         emergencyPlateRate: r['emergency_plate_rate'] as int?,
+        emergencyDakshina: r['emergency_dakshina'] as int?,
         reviewCount: r['review_count'] as int,
       );
 
@@ -392,6 +439,8 @@ class SupabaseBookingRepository extends BookingRepository {
         poojaType: r['pooja_type'] as String?,
         extraDakshina: (r['extra_dakshina'] as int?) ?? 0,
         chefRequestId: r['chef_request_id'] as String?,
+        poojariRequestId: r['poojari_request_id'] as String?,
+        doneAt: r['done_at'] == null ? null : DateTime.parse(r['done_at'] as String).toLocal(),
         reviewed: (r['reviewed'] as bool?) ?? false,
       );
 
@@ -414,6 +463,7 @@ class SupabaseBookingRepository extends BookingRepository {
         providerPayout: r['provider_payout'] as int?,
         myPrice: r['my_price'] as int?,
         iAmCustomer: r['i_am_customer'] as bool,
+        doneAt: r['done_at'] == null ? null : DateTime.parse(r['done_at'] as String).toLocal(),
       );
 
   // ---------------------------------------------------------------- actions
@@ -458,6 +508,70 @@ class SupabaseBookingRepository extends BookingRepository {
   @override
   Future<String?> addReview(String bookingId, int stars, String comment) => _act(() =>
       _db.rpc('add_review', params: {'p_booking': bookingId, 'p_stars': stars, 'p_comment': comment}));
+
+  @override
+  Future<String?> markFunctionDone(String id) => _act(() => _db.rpc('mark_function_done', params: {'p_id': id}));
+
+  // ---- ask all poojaris
+  @override
+  Future<List<({String providerId, int dakshina})>> matchingPoojaris(String poojaType, DateTime at) async {
+    try {
+      final r = await _db.rpc('matching_poojaris', params: {
+        'p_pooja': poojaType,
+        'p_event_at': at.toUtc().toIso8601String(),
+      }) as List;
+      return [
+        for (final m in r.cast<Map<String, dynamic>>())
+          (providerId: m['provider_id'] as String, dakshina: m['dakshina'] as int),
+      ];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  @override
+  Future<String?> createPoojariRequest(PoojariRequestDraft d) {
+    final problem = poojariRequestProblem(d, DateTime.now());
+    if (problem != null) return Future.value(problem);
+    return _act(() => _db.rpc('create_poojari_request', params: {
+          'p_pooja': d.poojaType,
+          'p_event_at': d.eventAt.toUtc().toIso8601String(),
+          'p_locality': d.locality,
+          'p_notes': d.notes.trim(),
+        }));
+  }
+
+  @override
+  List<PoojariRequest> get myPoojariRequests => [for (final r in _pRequests) if (r.iAmCustomer) r];
+
+  @override
+  List<PoojariRequest> get poojariInbox => [for (final r in _pRequests) if (r.myInviteStatus != null) r];
+
+  @override
+  PoojariRequest? poojariRequest(String id) => _pRequests.where((r) => r.id == id).firstOrNull;
+
+  @override
+  List<PoojariReply> repliesFor(String requestId) => [for (final q in _pReplies) if (q.requestId == requestId) q];
+
+  @override
+  InviteStatus? myPoojariInviteStatus(String requestId) =>
+      _pInvites.where((i) => i.requestId == requestId && i.providerId == myListing?.id).firstOrNull?.status;
+
+  @override
+  Future<String?> replyPoojariRequest(String requestId, int dakshina, String note) => _act(() => _db.rpc(
+      'reply_poojari_request', params: {'p_request': requestId, 'p_dakshina': dakshina, 'p_note': note.trim()}));
+
+  @override
+  Future<String?> declinePoojariRequest(String requestId) =>
+      _act(() => _db.rpc('decline_poojari_request', params: {'p_request': requestId}));
+
+  @override
+  Future<String?> selectPoojariReply(String replyId) =>
+      _act(() => _db.rpc('select_poojari_reply', params: {'p_reply': replyId}));
+
+  @override
+  Future<String?> cancelPoojariRequest(String requestId) =>
+      _act(() => _db.rpc('cancel_poojari_request', params: {'p_request': requestId}));
 
   @override
   List<PoojaDakshina> dakshinaFor(String providerId) {
@@ -604,6 +718,22 @@ class SupabaseBookingRepository extends BookingRepository {
       });
 
   @override
+  Future<String?> setMuhurthamDay(String providerId, DateTime day, bool on) => _act(() async {
+        if (on) {
+          await _db.from('provider_muhurtham_days').upsert({'provider_id': providerId, 'day': dayKey(day)});
+        } else {
+          await _db.from('provider_muhurtham_days').delete().eq('provider_id', providerId).eq('day', dayKey(day));
+        }
+      });
+
+  @override
+  Future<String?> setEmergencyDakshina(int? amount) async {
+    final l = myListing;
+    if (l == null || l.type != ProviderType.poojari) return 'The poojari sets his own dakshina.';
+    return _act(() => _db.from('providers').update({'emergency_dakshina': amount}).eq('id', l.id));
+  }
+
+  @override
   Future<String?> setChefDetails(String providerId,
           {required int? maxPlates, required bool veg, required bool nonveg, required bool satvik,
           required int? emergencyPlateRate}) =>
@@ -683,15 +813,6 @@ class SupabaseBookingRepository extends BookingRepository {
       });
 
   @override
-  Future<String?> setMuhurthamDay(DateTime day, bool on) => _act(() async {
-        if (on) {
-          await _db.from('muhurtham_days').upsert({'day': dayKey(day)});
-        } else {
-          await _db.from('muhurtham_days').delete().eq('day', dayKey(day));
-        }
-      });
-
-  @override
   Future<String?> cancelBooking(String requestId) =>
       _act(() => _db.rpc('cancel_request', params: {'p_request': requestId}));
 
@@ -713,7 +834,12 @@ class SupabaseBookingRepository extends BookingRepository {
   Future<String?> registerProvider(ServiceProvider p) async {
     final uid = _uid;
     if (uid == null) return 'Sign in first.';
+    if (p.type == ProviderType.chef && (hasContactInfo(p.name) || hasContactInfo(p.specialities))) {
+      return contactInfoMessage;
+    }
     final id = myListing?.id ?? uid;
+    // A poojari's dakshina is kept by the database from his pooja list.
+    final keepFee = myListing != null && p.type == ProviderType.poojari;
     return _act(() async {
       await _db.from('providers').upsert({
           'id': id,
@@ -722,9 +848,9 @@ class SupabaseBookingRepository extends BookingRepository {
           'specialities': p.specialities,
           'languages': p.languages,
           'city': p.city,
-          // The super admin sets the real price; this records what was asked.
-          'base_fee': myListing?.baseFee ?? p.expectedFee ?? p.baseFee,
-          'expected_fee': p.expectedFee ?? p.baseFee,
+          // Chefs: the super admin sets the real price; this records what was asked.
+          if (!keepFee) 'base_fee': myListing?.baseFee ?? p.expectedFee ?? p.baseFee,
+          if (!keepFee) 'expected_fee': p.expectedFee ?? p.baseFee,
           'available_days': p.availableDays.toList(),
           'experience_years': p.experienceYears,
           if ((p.idProofPath ?? _pendingIdProof) != null) 'id_proof_path': p.idProofPath ?? _pendingIdProof,
@@ -765,7 +891,7 @@ class SupabaseBookingRepository extends BookingRepository {
       await _db.storage.from('provider-photos').uploadBinary(photoPath, d.photo,
           fileOptions: FileOptions(contentType: photoExt == 'png' ? 'image/png' : 'image/jpeg'));
       await _db.storage.from('id-proofs').uploadBinary(idPath, d.idProof);
-      await _db.rpc('refer_provider', params: {
+      final newId = await _db.rpc('refer_provider', params: {
         'p_type': d.type.dbName,
         'p_name': d.name,
         'p_phone': d.phone,
@@ -779,7 +905,12 @@ class SupabaseBookingRepository extends BookingRepository {
         'p_lng': d.location.lng,
         'p_accuracy': d.location.accuracyM,
         'p_mocked': d.location.mocked,
-      });
+      }) as String;
+      if (d.dakshina.isNotEmpty) {
+        await _db.from('pooja_dakshina').insert([
+          for (final e in d.dakshina.entries) {'provider_id': newId, 'pooja_type': e.key, 'dakshina': e.value},
+        ]);
+      }
     });
   }
 
@@ -870,11 +1001,10 @@ class SupabaseBookingRepository extends BookingRepository {
     return _act(() =>
         _db.from('app_rules').update({
           'hold_deposit_percent': r.holdDepositPercent,
-          'poojari_commission_percent': r.poojariCommissionPercent,
           'min_plate_veg': r.minPlateVeg,
           'min_plate_nonveg': r.minPlateNonveg,
           'min_plate_satvik': r.minPlateSatvik,
-          'emergency_surcharge_percent': r.emergencySurchargePercent,
+          'emergency_chef_commission_percent': r.emergencyChefCommissionPercent,
           'emergency_window': '${r.emergencyWindowHours} hours',
           'standard_commission_percent': r.standardCommissionPercent,
           'referral_reward_poojari': r.referralRewardPoojari,

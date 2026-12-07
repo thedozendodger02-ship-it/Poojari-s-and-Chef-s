@@ -4,14 +4,26 @@ Flutter app (Android first), launching in Kadapa.
 
 Mobile app for booking poojaris and chefs.
 
-- **Poojaris** have a fixed dakshina for each pooja (and optionally a higher
-  "muhurtham day" dakshina on busy auspicious days the admins mark). Families
-  see one amount and book: first come, first booked. After booking, a family
-  may give extra dakshina; only they and the poojari see it.
+- **Poojaris** set their own dakshina for each pooja when they register, and
+  change it later from the Work tab. They also set their own higher "muhurtham
+  day" dakshina, the days it applies, and their own emergency dakshina. Nobody
+  else can change these, not even the super admin, and there is no commission
+  on poojaris. Families see one amount and book: first come, first booked.
+  After booking, a family may give extra dakshina; only they and the poojari see it.
+- **Ask all poojaris** (the Ask tab): a family not sure whom to choose posts one
+  pooja, date and area. Every free poojari who does that pooja gets it and
+  replies with his dakshina within 12 hours. Only the family sees the replies;
+  no poojari sees another's. The family picks one, which books him.
 - **Chefs** are booked through a cooking request: the family picks the food
   type, the menu, plates, date and place, then chooses which matching chefs to
   ask. Only those chefs see the request; each sends a sealed price per plate.
-  The family compares the quotes and selects one.
+  The family compares the quotes and selects one. Commission: the price of 5
+  plates in every 100 (5%); 8% on chef emergency bookings.
+- **Phone numbers**: a family never sees a poojari's or chef's number in the
+  app, and a chef never sees the family's. A poojari sees the family's number
+  once booked. Families and chefs use "Call Shubhakaryam"; if a poojari does not
+  respond, staff give the family his number. Phone numbers, emails and links
+  are refused in notes, quotes and replies.
 
 There is no bidding. Old bidding data is kept (archived), not deleted.
 
@@ -54,7 +66,7 @@ supabase/tests/run_local.sh   # database rules, needs a local Postgres
 5. Make yourself super admin after signing in once in the app (SQL Editor):
    `update profiles set role = 'super_admin' where phone = '+91XXXXXXXXXX';`
    From then on, everything is done in the app's Admin tab: approve providers,
-   edit the menu catalogue and muhurtham days, change rates and rules, and
+   edit the menu catalogue, change rates and rules, and
    make other people admins.
 6. Optional: pass your support number at build time with
    `--dart-define=SUPPORT_PHONE=+91...` (shown in Account → Help).
@@ -66,10 +78,10 @@ Never put the secret (service role) key in the app; only the publishable key.
 | Role | Can |
 |---|---|
 | Customer | Book poojaris, send cooking requests and pick a quote, post emergency requests, give extra dakshina, rate after the function |
-| Poojari | Set dakshina per pooja and unavailable dates, answer bookings, accept emergency jobs |
+| Poojari | Set his own dakshina per pooja, muhurtham-day dakshina and days, emergency dakshina and unavailable dates; answer bookings, reply to "ask all poojaris" requests, accept emergency jobs |
 | Chef | Tick menu items, set maximum plates, food types (Pure Satvik), unavailable dates, work photos, emergency rate per plate; quote on requests they are invited to, or decline |
-| Admin | Approve or suspend providers, edit the menu catalogue and muhurtham days, quote and answer for providers without the app, see earnings |
-| Super admin | Everything, plus: change all rates (minimum per plate, commissions), change anyone's role |
+| Admin | Approve or suspend providers, edit the menu catalogue, quote and answer for providers without the app, confirm a function is done (for referral rewards), see earnings |
+| Super admin | Everything, plus: change all rates (minimum per plate, chef commissions), a chef's basic rate, anyone's role. Never a poojari's dakshina |
 
 Turning on Pure Satvik sends an approved chef back for a quick review.
 
@@ -78,10 +90,10 @@ Turning on Pure Satvik sends an approved chef back for a quick review.
 For needs within the emergency window (default 48 hours). The family posts the
 occasion, time, area, guests and an optional maximum budget. Every verified
 provider of that type who has "Available for emergencies" on sees it; the first
-to accept gets it. Poojari: basic dakshina + emergency surcharge (default 30%).
-Chef: their emergency rate per plate × plates. Commission: dakshina 0% by
-default; chef bookings use the chef commission (default 0%). Phone numbers are
-exchanged only after acceptance. Requests not taken in time expire.
+to accept gets it. Poojari: his own emergency dakshina (he must set one to
+accept). Chef: their emergency rate per plate × plates. Commission: none on
+poojaris; 8% on chef emergencies. A poojari sees the family's number after
+accepting; the family calls Shubhakaryam. Requests not taken in time expire.
 
 ## Telugu and English
 
@@ -117,9 +129,10 @@ exchanged only after acceptance. Requests not taken in time expire.
   taken with the phone's GPS at the provider's home**, and tick that the provider agreed.
 - Reward amounts are set by the super admin in Rates & rules (poojari ₹100, chef ₹100
   to start; 0 turns it off). The amount is fixed when the person is registered.
-- A reward is **earned only after that provider's first booking has taken place**
-  (a confirmed or won booking, or an accepted emergency, whose time has passed).
-  It is checked every 15 minutes (`award_referrals`).
+- A reward is **earned only after that provider's first function is done**: the
+  family taps "Function done" on the booking after its time, or an admin confirms
+  it by phone (Admin → Referrals → "Function done?"). It is checked every 15 minutes
+  (`award_referrals`) and right after "Function done" (`mark_function_done`).
 - There is no payment gateway yet: the super admin sends the money by UPI to the
   referrer's UPI ID (shown in Admin → Referrals) and taps "Mark paid".
 - Fraud checks: valid 10-digit number, each number registered once, not your own
@@ -148,7 +161,11 @@ cannot cheat:
 
 | Rule | Where |
 |---|---|
-| Dakshina comes from the poojari's list (muhurtham dakshina on marked days); unavailable dates and times already booked within 3 h are refused | `request_booking()` |
+| Only the poojari sets his dakshina, muhurtham days and emergency dakshina; admins cannot | `may_set_dakshina()`, `pooja_dakshina` / `provider_muhurtham_days` policies, `guard_provider` |
+| Dakshina comes from the poojari's list (his muhurtham dakshina on his marked days); unavailable dates and times already booked within 3 h are refused | `request_booking()` |
+| Ask all poojaris: matching free poojaris only, 12 h replies, sealed replies, at most 3 open requests; choosing books that poojari | `create_poojari_request()`, `reply_poojari_request()`, `select_poojari_reply()` |
+| No phone numbers, emails or links in notes, quotes and replies | `guard_text` triggers (`no_contact_info()`) |
+| Referral reward only after the function is done | `mark_function_done()`, `award_referrals()` |
 | Extra dakshina only on your own confirmed poojari booking; never counted for commission or ranking | `give_extra_dakshina()` |
 | Only chefs who match (food type, plates, free that day) can be asked; at most 20 | `matching_chefs()`, `create_chef_request()` |
 | Sealed quotes: a chef sees only their own quote; the family sees all | `chef_quotes` policies |
@@ -157,9 +174,9 @@ cannot cheat:
 | Reviews only by the family, after the function, once per booking | `add_review()` |
 | Providers cannot verify themselves or change ratings | `guard_provider` trigger |
 | Earnings visible to admins only | `admin_earnings()` |
-| Emergency window, budget check, first-to-accept, surcharge split | `create_emergency()`, `accept_emergency()` |
-| Only the super admin sets prices, rates and roles | `guard_provider`, `guard_profile`, `app_rules` policy |
-| Phone numbers shared only after confirmation | `booking_view`, `emergency_view` |
+| Emergency window, budget check, first-to-accept, commission (0 poojari, 8% chef) | `create_emergency()`, `accept_emergency()` |
+| Only the super admin sets chef rates, rules and roles; never poojari commission | `guard_provider`, `guard_profile`, `app_rules` policy and checks |
+| Families never get a provider's number; chefs never get the family's; a poojari gets it once booked | `booking_view`, `emergency_view` |
 
 The numbers live in the `app_rules` table and are edited in Admin → Rates & rules, without an app update.
 
@@ -174,16 +191,23 @@ The numbers live in the `app_rules` table and are edited in Admin → Rates & ru
 | `lib/screens/` | Login, Explore, provider page (dakshina / menu), Book a Chef (4 steps, quotes), Emergency, Bookings, Work, Admin, Account, Register |
 | `supabase/migrations/` | Database schema, rules and security |
 | `supabase/tests/` | Database rule tests |
-| `test/` | Dart rule tests and widget tests of booking a poojari and the chef quote flow |
+| `test/` | Dart rule tests and widget tests: booking a poojari, the chef quote flow, asking all poojaris |
 
 ## Not done yet
 
 - Payments (Razorpay Route to split each payment) and the 20% hold deposit.
 - A native Telugu speaker should review the wording in `tool/strings.py`.
+- In-app calls without showing numbers (a paid masked-number service such as
+  Exotel, or a free call-back request). Now: "Call Shubhakaryam".
 - Push notifications to the phone (now: in-app notifications under the bell) and an SMS
   to a referred provider telling them they were registered.
 - Paying referral rewards automatically (now: UPI by hand, then "Mark paid").
 - Chef bidding open to everyone (a possible later change, depending on how families respond).
+
+## Muhurtham days
+
+The admin-wide `muhurtham_days` table from earlier migrations is no longer used
+(read-only, kept). Each poojari now marks his own days in `provider_muhurtham_days`.
 
 ## Old bidding data
 

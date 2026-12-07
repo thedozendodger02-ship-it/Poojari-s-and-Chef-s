@@ -29,6 +29,8 @@ do $$ begin
   assert (select phone = '+919700012345' and latitude = 14.4801 from provider_private where provider_id = (select id from ref)), 'referrer sees what they entered';
   assert (select not verified and user_id is null and added_by = auth.uid() from providers where id = (select id from ref)), 'unverified, no app yet';
 end $$;
+-- the poojari tells the referrer his dakshina; they enter it at registration
+insert into pooja_dakshina (provider_id, pooja_type, dakshina) select id, 'satyanarayana_vratham', 3000 from ref;
 -- the referrer cannot edit or approve it
 update providers set display_name = 'Changed' where id = (select id from ref);
 do $$ begin assert (select display_name from providers where id = (select id from ref)) = 'Pt. Sastry', 'referrer cannot edit'; end $$;
@@ -46,8 +48,8 @@ select t.login('00000000-0000-0000-0000-0000000000ad');
 select t.expect_error($$update providers set verified = true where id = (select id from ref)$$, 'Call the provider');
 select confirm_provider_call((select id from ref));
 update providers set verified = true where id = (select id from ref);
--- the poojari has no app: the admin enters the dakshina they gave on the phone
-insert into pooja_dakshina (provider_id, pooja_type, dakshina) select id, 'satyanarayana_vratham', 3000 from ref;
+-- admins never set a poojari's dakshina
+select t.expect_error($$insert into pooja_dakshina (provider_id, pooja_type, dakshina) select id, 'vivaham', 1 from ref$$, 'row-level security');
 select t.expect_error($$update providers set emergency_available = true where id = (select id from ref)$$, 'use the app');
 
 -- a family books; the admin answers for the provider, who has no app
@@ -64,7 +66,16 @@ select award_referrals();
 do $$ begin assert (select status from referral_rewards where provider_id = (select id from ref)) = 'pending', 'not before the booking'; end $$;
 update booking_requests set slot_start = now() - interval '1 hour' where provider_id = (select id from ref);
 select award_referrals();
-do $$ begin assert (select status from referral_rewards where provider_id = (select id from ref)) = 'earned', 'earned after first booking'; end $$;
+do $$ begin assert (select status from referral_rewards where provider_id = (select id from ref)) = 'pending', 'not until marked done'; end $$;
+-- the family marks the function done: the reward is earned
+set role authenticated;
+select t.login('00000000-0000-0000-0000-000000000002');
+select t.expect_error($$select mark_function_done((select id from booking_requests where provider_id = (select id from ref)))$$, 'after the function');
+select t.login('00000000-0000-0000-0000-000000000003');
+select mark_function_done((select id from booking_requests where provider_id = (select id from ref)));
+select t.expect_error($$select mark_function_done((select id from booking_requests where provider_id = (select id from ref)))$$, 'after the function');
+reset role;
+do $$ begin assert (select status from referral_rewards where provider_id = (select id from ref)) = 'earned', 'earned once done'; end $$;
 
 -- only the super admin marks it paid
 set role authenticated;

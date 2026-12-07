@@ -13,15 +13,20 @@ void main() {
   test('only the super admin sets prices, rates and roles', () async {
     repo.switchDemoRole(UserRole.admin);
     expect(await repo.setVerified('c4', true), isNull);
-    expect(await repo.setBaseFee('p4', 5000), contains('super admin'));
+    expect(await repo.setBaseFee('c4', 250), contains('super admin'));
     expect(await repo.updateRules(repo.rules.copyWith(minPlateVeg: 500)), contains('super admin'));
     expect(await repo.setRole('u2', UserRole.admin), contains('super admin'));
 
     repo.switchDemoRole(UserRole.superAdmin);
-    expect(await repo.setBaseFee('p4', 5000), isNull);
-    expect(repo.allProviders.firstWhere((p) => p.id == 'p4').baseFee, 5000);
-    expect(await repo.updateRules(repo.rules.copyWith(emergencySurchargePercent: 40)), isNull);
-    expect(repo.rules.emergencySurchargePercent, 40);
+    expect(await repo.setBaseFee('c4', 250), isNull);
+    expect(repo.allProviders.firstWhere((p) => p.id == 'c4').baseFee, 250);
+    // Not even the super admin touches a poojari's dakshina.
+    expect(await repo.setBaseFee('p4', 5000), contains('sets his own dakshina'));
+    expect(await repo.setDakshina('p1', 'griha_pravesam', 1, null), isNotNull);
+    expect(repo.dakshinaFor('p1').firstWhere((d) => d.poojaType == 'griha_pravesam').dakshina, 5100);
+    expect(await repo.setMuhurthamDay('p1', DateTime.now().add(const Duration(days: 40)), true), isNotNull);
+    expect(await repo.updateRules(repo.rules.copyWith(emergencyChefCommissionPercent: 10)), isNull);
+    expect(repo.rules.emergencyChefCommissionPercent, 10);
     expect(await repo.updateRules(repo.rules.copyWith(minPlateVeg: 0)), isNotNull);
     expect(await repo.setRole('u2', UserRole.admin), isNull);
     expect(await repo.setRole(repo.me.id, UserRole.customer), contains('own role'));
@@ -40,15 +45,15 @@ void main() {
         neededAt: soon, locality: 'Nagarajupet', maxBudget: 6000)), isNull);
     final mine = repo.myEmergencies.first;
 
-    // Provider p1 (basic dakshina 5100 + 30% = 6630) is above the 6000 budget.
+    // Poojari p1's own emergency dakshina (7100) is above the 6000 budget.
     repo.switchDemoRole(UserRole.provider);
     expect(repo.openEmergencies.map((e) => e.id), contains(mine.id));
     expect(await repo.acceptEmergency(mine.id), contains('budget'));
     // Ramesh's request has no budget: accepted.
     expect(await repo.acceptEmergency('e1'), isNull);
     final job = repo.myEmergencyJobs.single;
-    expect(job.price, 6630);
-    expect(job.providerPayout, 6630, reason: 'no commission on dakshina');
+    expect(job.price, 7100);
+    expect(job.providerPayout, 7100, reason: 'no commission on dakshina');
     expect(await repo.acceptEmergency('e1'), contains('already been taken'));
 
     await repo.setEmergencyAvailable(false);
@@ -83,7 +88,8 @@ void main() {
     ReferralDraft draft({String phone = '9700099999', GeoPoint location = const GeoPoint(14.48, 78.81)}) => ReferralDraft(
           type: ProviderType.poojari, name: 'Pt. Sastry', phone: phone, specialities: 'Vratams', languages: 'Telugu',
           expectedFee: 3000, availableDays: const {'Sat'}, photo: Uint8List(4), photoName: 'p.jpg',
-          idProof: Uint8List(4), idProofName: 'id.png', location: location);
+          idProof: Uint8List(4), idProofName: 'id.png', location: location,
+          dakshina: const {'satyanarayana_vratham': 3000});
 
     test('anyone can register a provider; bad entries are refused', () async {
       expect(await repo.referProvider(draft(phone: '12345')), contains('valid 10-digit'));
@@ -133,8 +139,27 @@ void main() {
       expect(repo.requestsForProvidersWithoutApp, isEmpty);
     });
 
+    test('a referral reward is earned only once the function is done', () async {
+      repo.switchDemoRole(UserRole.admin);
+      expect(repo.allRewards.firstWhere((r) => r.id == 'rw1').status, ReferralStatus.pending,
+          reason: 'c3 has a confirmed booking, but it is not marked done');
+      expect(repo.bookingsToConfirmDone.map((b) => b.id), contains('r6'));
+      expect(await repo.markFunctionDone('r6'), isNull);
+      expect(repo.allRewards.firstWhere((r) => r.id == 'rw1').status, ReferralStatus.earned);
+      expect(repo.bookingsToConfirmDone.map((b) => b.id), isNot(contains('r6')));
+    });
+
+    test('a referred poojari needs his dakshina', () async {
+      final d = ReferralDraft(
+          type: ProviderType.poojari, name: 'Pt. Sastry', phone: '9700099999', specialities: '', languages: 'Telugu',
+          expectedFee: 3000, availableDays: const {'Sat'}, photo: Uint8List(4), photoName: 'p.jpg',
+          idProof: Uint8List(4), idProofName: 'id.png', location: const GeoPoint(14.48, 78.81));
+      expect(await repo.referProvider(d), contains('dakshina'));
+    });
+
     test('only the super admin marks an earned reward paid', () async {
       repo.switchDemoRole(UserRole.admin);
+      expect(await repo.markFunctionDone('r6'), isNull);
       expect(await repo.markReferralPaid('rw1', 'UPI 1'), contains('super admin'));
       repo.switchDemoRole(UserRole.superAdmin);
       expect(await repo.markReferralPaid('rw2', ''), contains('Only earned'));

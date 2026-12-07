@@ -35,7 +35,7 @@ class PoojaDakshina {
   final String poojaType;
   final int dakshina;
 
-  /// Applies on busy auspicious days the admins mark.
+  /// Applies on the poojari's own muhurtham days.
   final int? muhurthamDakshina;
 
   /// The one price the family sees for that day.
@@ -254,6 +254,94 @@ class AppNotification {
   bool read;
   final DateTime createdAt;
 }
+
+/// "Ask all poojaris": a family posts a pooja, date and place; every free
+/// poojari who does that pooja replies with his own dakshina.
+class PoojariRequest {
+  PoojariRequest({
+    required this.id,
+    required this.customerId,
+    required this.customerName,
+    required this.poojaType,
+    required this.eventAt,
+    required this.locality,
+    required this.notes,
+    required this.replyDeadline,
+    required this.createdAt,
+    this.status = ChefRequestStatus.open,
+    this.selectedReplyId,
+    this.bookingId,
+    this.iAmCustomer = true,
+    this.myInviteStatus,
+    this.invitedCount,
+  });
+  final String id;
+  final String customerId;
+  final String customerName;
+  final String poojaType;
+  final DateTime eventAt;
+  final String locality;
+  final String notes;
+  final DateTime replyDeadline;
+  final DateTime createdAt;
+  ChefRequestStatus status;
+  String? selectedReplyId;
+  String? bookingId;
+  final bool iAmCustomer;
+
+  /// For a poojari: his own invitation ([InviteStatus.quoted] = replied).
+  InviteStatus? myInviteStatus;
+
+  /// For the family: how many poojaris got it.
+  int? invitedCount;
+
+  bool takesReplies(DateTime now) => status == ChefRequestStatus.open && now.isBefore(replyDeadline);
+}
+
+/// Hours poojaris have to reply (same as the database).
+const poojariReplyHours = 12;
+
+class PoojariInvite {
+  PoojariInvite({required this.requestId, required this.providerId, required this.status});
+  final String requestId;
+  final String providerId;
+  InviteStatus status;
+}
+
+/// Database names: 'replied' is [InviteStatus.quoted].
+InviteStatus? parsePoojariInvite(Object? v) => v == 'replied' ? InviteStatus.quoted : InviteStatusX.parse(v);
+
+class PoojariReply {
+  PoojariReply({required this.id, required this.requestId, required this.providerId, required this.dakshina,
+      this.note = '', required this.updatedAt});
+  final String id;
+  final String requestId;
+  final String providerId;
+  final int dakshina;
+  final String note;
+  final DateTime updatedAt;
+}
+
+class PoojariRequestDraft {
+  const PoojariRequestDraft({required this.poojaType, required this.eventAt, required this.locality, this.notes = ''});
+  final String poojaType;
+  final DateTime eventAt;
+  final String locality;
+  final String notes;
+}
+
+/// Phone numbers, emails and links: not allowed in what chefs and families
+/// write to each other (same check as the database).
+bool hasContactInfo(String? t) {
+  final s = t ?? '';
+  if (s.isEmpty) return false;
+  if (RegExp(r'[0-9]{8,}').hasMatch(s.replaceAll(RegExp(r'[\s().+-]'), ''))) return true;
+  if (RegExp(r'[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}', caseSensitive: false).hasMatch(s)) return true;
+  if (RegExp(r'(https?://|www\.|wa\.me|\.com\b|\.in\b)', caseSensitive: false).hasMatch(s)) return true;
+  return RegExp(r'(whats ?app|telegram|instagram|facebook)', caseSensitive: false).hasMatch(s);
+}
+
+const contactInfoMessage = 'Phone numbers, emails and links are not allowed here. Shubhakaryam connects you.';
 
 /// Date only, as the database stores days.
 DateTime dayOf(DateTime t) => DateTime(t.year, t.month, t.day);

@@ -46,7 +46,7 @@ select t.login('00000000-0000-0000-0000-0000000000ad');
 insert into menu_items (category_id, name_en, name_te, diet) select id, 'Pesarattu', 'పెసరట్టు', 'satvik' from menu_categories limit 1;
 do $$ begin assert (select count(*) from menu_items where name_en = 'Pesarattu') = 1, 'admin adds an item'; end $$;
 select t.login('00000000-0000-0000-0000-00000000000a');
-update app_rules set min_plate_satvik = 150;
+update app_rules set min_plate_satvik = 150, standard_commission_percent = 5;
 
 -- step 4: only chefs who cook Pure Satvik, take 300 plates and are free that day
 select t.login('00000000-0000-0000-0000-000000000001');
@@ -91,6 +91,8 @@ do $$ begin
   assert (select count(*) from chef_request_items) = 9, 'full menu';
 end $$;
 select t.expect_error($$select submit_quote((select id from req), 120, true, true, true, true, true)$$, 'minimum is ₹150 per plate');
+-- no phone numbers between chefs and families
+select t.expect_error($$select submit_quote((select id from req), 180, true, true, true, true, true, 'Call me on 98480 12345')$$, 'not allowed here');
 insert into q select 'e1', submit_quote((select id from req), 180, true, true, false, true, true, 'Brahmin cooks, madi');
 select t.login('00000000-0000-0000-0000-0000000000e2');
 insert into q select 'e2', submit_quote((select id from req), 200, true, true, true, true, true);
@@ -129,8 +131,10 @@ select t.login('00000000-0000-0000-0000-000000000001');
 select select_quote((select id from q where chef = 'e2'));
 do $$ begin
   assert (select status = 'booked' from chef_request_view), 'request closed';
-  assert (select status = 'confirmed' and price = 60000 and platform_commission = 6000 and provider_payout = 54000
-            from booking_view where chef_request_id = (select id from req)), 'booking confirmed (10% chef commission)';
+  -- 5%: the price of 15 plates out of 300
+  assert (select status = 'confirmed' and price = 60000 and platform_commission = 3000 and provider_payout = 57000
+            and provider_phone is null from booking_view where chef_request_id = (select id from req)),
+    'booking confirmed (5% commission), no chef number';
 end $$;
 select t.expect_error($$select select_quote((select id from q where chef = 'e1'))$$, 'closed');
 
@@ -145,7 +149,7 @@ end $$;
 set role authenticated;
 select t.login('00000000-0000-0000-0000-0000000000e2');
 do $$ begin
-  assert (select customer_phone = '+919848012345' from booking_view where chef_request_id = (select id from req)), 'chef gets the family''s phone';
+  assert (select customer_phone is null from booking_view where chef_request_id = (select id from req)), 'chef never gets the family''s number';
 end $$;
 
 -- e2 is now busy that day
@@ -155,6 +159,12 @@ do $$ begin
             from matching_chefs('satvik', 300, (select at from ev), (select array_agg(id) from items8))) = array['e1'], 'e2 is booked that day';
 end $$;
 
+select t.expect_error($$select create_chef_request('veg', 100, 'Birthday', (select at + interval '3 days' from ev), 'Ravindra Nagar',
+  'my number is 9848012345', false, false, 48, (select array_agg(id) from items8), '{}',
+  array['00000000-0000-0000-0000-0000000000e4']::uuid[])$$, 'not allowed here');
+select t.expect_error($$select create_chef_request('veg', 100, 'Birthday', (select at + interval '3 days' from ev), 'Ravindra Nagar',
+  '', false, false, 48, (select array_agg(id) from items8), array['mail me at a@b.com'],
+  array['00000000-0000-0000-0000-0000000000e4']::uuid[])$$, 'not allowed here');
 -- cancelling an open request tells the chefs
 insert into req select create_chef_request('veg', 100, 'Birthday', (select at + interval '3 days' from ev), 'Ravindra Nagar', '',
   true, false, 48, (select array_agg(id) from items8), '{}', array['00000000-0000-0000-0000-0000000000e4']::uuid[]);
@@ -167,6 +177,6 @@ select t.expect_error($$select cancel_chef_request((select id from chef_request_
 
 -- chef bookings appear in earnings
 select t.login('00000000-0000-0000-0000-0000000000ad');
-do $$ begin assert (select sum(platform_commission) from admin_earnings() where source = 'chef') = 6000, 'chef earnings'; end $$;
+do $$ begin assert (select sum(platform_commission) from admin_earnings() where source = 'chef') = 3000, 'chef earnings'; end $$;
 reset role;
 \echo CHEF REQUEST AND QUOTE TESTS PASSED

@@ -127,14 +127,7 @@
       }
     }
   },
-  "emergencyPriceNote": "Poojari: basic dakshina + {percent}%. Chef: their emergency rate per plate. You can set a maximum budget.",
-  "@emergencyPriceNote": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
+  "emergencyPriceNote": "Poojari: his own emergency dakshina. Chef: their emergency rate per plate. You can set a maximum budget.",
   "yourRequests": "Your requests",
   "noActiveEmergency": "No active emergency requests.",
   "emOpen": "Looking for a provider",
@@ -189,14 +182,7 @@
   "maxBudgetLabel": "Maximum budget (optional)",
   "budgetInvalid": "Enter an amount or leave empty.",
   "notesLabel": "Notes (optional)",
-  "emergencyFormNote": "Poojari: basic dakshina + {percent}% for the short notice. Chef: their emergency rate × plates. Only those within your budget can accept.",
-  "@emergencyFormNote": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
+  "emergencyFormNote": "Poojari: his own emergency dakshina. Chef: their emergency rate × plates. Only those within your budget can accept.",
   "sendEmergency": "Send emergency request",
   "emergencySent": "Request sent to available providers.",
   "myBookings": "My bookings",
@@ -290,7 +276,7 @@
   "decline": "Decline",
   "accept": "Accept",
   "declinedMsg": "Declined.",
-  "confirmedCanCall": "Confirmed. The family can now call you.",
+  "confirmedCanCall": "Confirmed. You can now call the family.",
   "confirmedBookings": "Confirmed bookings",
   "noConfirmed": "No confirmed bookings yet.",
   "wonInBidding": "Booked (old bidding)",
@@ -315,7 +301,7 @@
     }
   },
   "acceptJob": "Accept this job",
-  "acceptedCall": "Accepted. Call the family to confirm the details.",
+  "acceptedCall": "Accepted. The family has been told.",
   "adminTitle": "Admin",
   "superAdminTitle": "Super admin",
   "providersTab": "Providers",
@@ -409,7 +395,7 @@
   },
   "onlySuperRates": "Only the super admin can change these.",
   "rStandard": "Commission on chef bookings",
-  "rStandardHelp": "0 = chef bookings are free.",
+  "rStandardHelp": "Plates in every 100. 5 = the price of 5 plates for every 100 plates.",
   "rSurcharge": "Emergency extra on basic dakshina",
   "rSurchargeHelp": "Poojaris only. Chefs set their own emergency rate per plate.",
   "rWindow": "Emergency window",
@@ -573,7 +559,7 @@
   "msgOnlyVerified": "Only verified providers can accept.",
   "msgTurnOn": "Turn on emergency availability first.",
   "msgTaken": "This request has already been taken or has expired.",
-  "msgOverBudget": "Your emergency price {price} is above this family's budget of {budget}.",
+  "msgOverBudget": "Your emergency amount {price} is above this family's budget of {budget}.",
   "@msgOverBudget": {
     "placeholders": {
       "price": {
@@ -607,7 +593,7 @@
     }
   },
   "referTitleNoReward": "Register a poojari or chef you know",
-  "referPitch": "Know a poojari or chef? Register them with their photo, ID and location. You get {amount} after their first booking.",
+  "referPitch": "Know a poojari or chef? Register them with their photo, ID and location. You get {amount} after their first function is done.",
   "@referPitch": {
     "placeholders": {
       "amount": {
@@ -617,7 +603,7 @@
   },
   "referPitchNoReward": "Register them with their photo, ID and location.",
   "referScreenTitle": "Register a poojari or chef",
-  "referBanner": "You get {amount} after their first booking. We call them before listing them.",
+  "referBanner": "You get {amount} after their first function is done. We call them before listing them.",
   "@referBanner": {
     "placeholders": {
       "amount": {
@@ -634,7 +620,7 @@
   "consentLabel": "They agreed to be listed and to share their photo, ID and location.",
   "consentRequired": "Ask them first, then tick the box.",
   "submitReferral": "Submit",
-  "referDone": "Thank you! We will call {name} to confirm. You get {amount} after their first booking.",
+  "referDone": "Thank you! We will call {name} to confirm. You get {amount} after their first function is done.",
   "@referDone": {
     "placeholders": {
       "name": {
@@ -812,7 +798,7 @@
   "noReferrals": "No referrals yet.",
   "rRewardPoojari": "Reward for registering a poojari",
   "rRewardChef": "Reward for registering a chef",
-  "rRewardHelp": "Paid after their first booking. 0 = off.",
+  "rRewardHelp": "Paid after their first function is done. 0 = off.",
   "msgOwnNumber": "This is your own number. To list yourself, use \"Register as a poojari or chef\".",
   "msgNumberTaken": "This number is already registered.",
   "msgTenPerDay": "You can register up to 10 people a day.",
@@ -1253,7 +1239,7 @@
   "dakshinaLabel": "Dakshina",
   "muhurthamDakshinaLabel": "Muhurtham day dakshina (optional)",
   "muhurthamDakshinaHelp": "For busy auspicious days. At least the normal dakshina.",
-  "dakshinaFamilyNote": "Families see one dakshina for each pooja. The muhurtham day dakshina applies on days the admins mark.",
+  "dakshinaFamilyNote": "Families see one dakshina for each pooja. Your muhurtham day dakshina applies on the days you mark. Only you can change these.",
   "iPerformThis": "I perform this pooja",
   "savedShort": "Saved.",
   "unavailableDates": "Unavailable dates",
@@ -1557,5 +1543,270 @@
   "msgMorePlates": "This is more plates than your maximum.",
   "msgSetRate": "Set your emergency rate per plate first.",
   "msgYouDeclined": "You have declined this request.",
-  "msgBiddingEnded": "Bidding has ended. Book at the fixed dakshina, or ask chefs for quotes."
+  "msgBiddingEnded": "Bidding has ended. Book at the fixed dakshina, or ask chefs for quotes.",
+  "callShubhakaryam": "Call Shubhakaryam",
+  "poojariCallNote": "We connect you with the poojari. If he does not answer, call us and we will give you his number.",
+  "chefCallNote": "For anything about the cooking, call us. We speak to the chef for you.",
+  "markFunctionDone": "Function done",
+  "functionDoneThanks": "Marked as done. Thank you!",
+  "chefSideCallNote": "Shubhakaryam gives you the address and the family's needs. Call us for anything.",
+  "commissionLine": "Our commission: {percent} plates in every 100 ({amount}). You receive {payout}.",
+  "@commissionLine": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "payout": {
+        "type": "String"
+      }
+    }
+  },
+  "noContactHelp": "No phone numbers, emails or links. Shubhakaryam connects you.",
+  "confirmedChef": "Confirmed. Shubhakaryam will give you the details.",
+  "noEmergencyDakshina": "Emergency dakshina not set yet.",
+  "emergencyDakshinaLine": "Your emergency dakshina: {price}",
+  "@emergencyDakshinaLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "setEmergencyDakshinaFirst": "Set your emergency dakshina in \"My dakshina\" to accept urgent requests.",
+  "askInboxTitle": "Families asking for a poojari",
+  "noAskInbox": "No requests from families right now.",
+  "repliesClose": "reply by {time}",
+  "@repliesClose": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prInvited": "New",
+  "prReplied": "Replied",
+  "prDeclined": "Declined",
+  "prSelected": "Booked",
+  "prNotSelected": "Not selected",
+  "noContactMsg": "Phone numbers, emails and links are not allowed here. Shubhakaryam connects you.",
+  "msgOwnDakshina": "Only the poojari sets his own dakshina.",
+  "msgNeedPooja": "Approval needs at least one pooja with its dakshina.",
+  "msgSetEmergencyDakshina": "Set your emergency dakshina first.",
+  "msgDoneAfter": "This can be marked done after the function, on a confirmed booking.",
+  "msgUseEmergency": "For a function within 12 hours, use Emergency.",
+  "msgWithinYear": "Pick a date within a year.",
+  "msgNotes500": "Notes can be up to 500 letters.",
+  "msgThreeAsks": "You already have 3 open requests to poojaris.",
+  "msgNoPoojariFree": "No poojari is free for this pooja at that time. Try another date.",
+  "msgNotSentToYou": "This request was not sent to you.",
+  "msgReplyEnded": "The reply time has ended.",
+  "msgDakshinaOnePooja": "Enter the dakshina for at least one pooja.",
+  "msgEnterDakshina": "Enter the dakshina.",
+  "msgPoojariNoLongerFree": "This poojari is no longer free at that time. Please choose another.",
+  "nAskNew": "A family asks for a poojari: {pooja}, {time}. Reply with your dakshina.",
+  "@nAskNew": {
+    "placeholders": {
+      "pooja": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nAskReply": "{poojari} replied for {pooja}.",
+  "@nAskReply": {
+    "placeholders": {
+      "poojari": {
+        "type": "String"
+      },
+      "pooja": {
+        "type": "String"
+      }
+    }
+  },
+  "nAskSelected": "You are booked: {pooja}, {time}, dakshina {dakshina}.",
+  "@nAskSelected": {
+    "placeholders": {
+      "pooja": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "dakshina": {
+        "type": "String"
+      }
+    }
+  },
+  "nAskNotSelected": "The family chose another poojari for {pooja} this time.",
+  "@nAskNotSelected": {
+    "placeholders": {
+      "pooja": {
+        "type": "String"
+      }
+    }
+  },
+  "nAskCancelled": "The family cancelled their request for {pooja}.",
+  "@nAskCancelled": {
+    "placeholders": {
+      "pooja": {
+        "type": "String"
+      }
+    }
+  },
+  "tabAsk": "Ask",
+  "askTitle": "Ask all poojaris",
+  "askIntro": "Not sure whom to choose? Tell us the pooja and the date. Every free poojari for that pooja replies with his dakshina within {hours} hours. Only you see the replies. You choose.",
+  "@askIntro": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "askNewRequest": "New request",
+  "askMyRequests": "My requests",
+  "askNoRequests": "You have not asked yet.",
+  "askReplyCount": "{count, plural, =0{no replies yet} =1{1 reply} other{{count} replies}}",
+  "@askReplyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "askNoMatch": "No poojari is free for this pooja at that time. Try another date.",
+  "askWillReach": "{count, plural, =1{1 poojari will get your request.} other{{count} poojaris will get your request.}}",
+  "@askWillReach": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "askSend": "Send to poojaris",
+  "askSent": "Sent to {count} poojaris. Replies come in within {hours} hours.",
+  "@askSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "askNotFound": "This request is no longer available.",
+  "askRepliesTitle": "Replies ({count})",
+  "@askRepliesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "askSortDakshina": "Dakshina",
+  "askSortRating": "Rating",
+  "askOnlyYouSee": "Only you see these replies. No poojari sees another's.",
+  "askWaiting": "Waiting for replies. We will tell you as they come.",
+  "askNoReplies": "No poojari replied this time.",
+  "askCancelQ": "Cancel this request to poojaris?",
+  "askChooseQ": "Book {name} for {dakshina}?",
+  "@askChooseQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "dakshina": {
+        "type": "String"
+      }
+    }
+  },
+  "askChooseBody": "The other poojaris will be told they were not selected this time.",
+  "askBookedMsg": "Booked. {name} has been told.",
+  "@askBookedMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "askChooseBtn": "Book Poojari",
+  "askSentTo": "{count, plural, =1{Sent to 1 poojari} other{Sent to {count} poojaris}}",
+  "@askSentTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "askRepliesBy": "Replies by {time}",
+  "@askRepliesBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askReplyTimeOver": "The reply time is over.",
+  "askYouAreBooked": "The family booked you. Dakshina {dakshina}.",
+  "@askYouAreBooked": {
+    "placeholders": {
+      "dakshina": {
+        "type": "String"
+      }
+    }
+  },
+  "askNotSelectedBox": "The family chose another poojari this time.",
+  "askYouDeclined": "You declined this request.",
+  "askFamilyCancelled": "The family cancelled this request.",
+  "askPrivateReply": "Reply with your dakshina. Only the family sees it; other poojaris do not.",
+  "askReplySent": "Reply sent to the family.",
+  "askSendReply": "Send reply",
+  "askUpdateReply": "Update reply",
+  "myMuhurthamDays": "My muhurtham days",
+  "myMuhurthamDaysNote": "On the days you mark here, your muhurtham day dakshina applies.",
+  "poojariOwnDakshinaNote": "The poojari sets his own dakshina and muhurtham days.",
+  "emergencyDakshinaTitle": "Emergency dakshina",
+  "emergencyDakshinaHelp": "For urgent requests within 12 hours. Leave empty if you do not take them.",
+  "yourDakshinaTitle": "Your dakshina for each pooja",
+  "theirDakshinaTitle": "Their dakshina for each pooja",
+  "dakshinaRegisterHelp": "Fill only the poojas done. Families see exactly this. Shubhakaryam never changes it and takes no commission.",
+  "changeDakshinaLater": "Change your dakshina, emergency dakshina and muhurtham days from the Work tab.",
+  "rEmergencyChef": "Commission on chef emergency bookings",
+  "rEmergencyChefHelp": "Plates in every 100, for urgent chef bookings.",
+  "unitPlatesPer100": "plates / 100",
+  "poojariNoCommission": "Poojaris: no commission. The family pays the poojari's own dakshina.",
+  "sampleChefEmergency": "Chef emergency booking of {total} → you {mine}, chef {theirs}.",
+  "@sampleChefEmergency": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      },
+      "theirs": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmDoneTitle": "Function done? (for referral rewards)",
+  "confirmDoneHelp": "A referral reward is earned only after the function is done. Call the family and confirm if they have not marked it.",
+  "overBudgetDakshinaNote": "Your emergency dakshina {price} is above their budget of {budget}.",
+  "@overBudgetDakshinaNote": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "askOpen": "Waiting for replies"
 }

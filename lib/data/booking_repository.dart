@@ -46,9 +46,10 @@ abstract class BookingRepository extends ChangeNotifier {
   List<MenuItem> get menuItems;
   MenuItem? menuItem(String id) => menuItems.where((i) => i.id == id).firstOrNull;
 
-  /// Busy auspicious days ([dayKey]), set by admins.
-  Set<String> get muhurthamDays;
-  bool isMuhurtham(DateTime t) => muhurthamDays.contains(dayKey(t));
+  /// A poojari's own busy auspicious days ([dayKey]); his muhurtham
+  /// dakshina applies on them.
+  Set<String> muhurthamDays(String providerId);
+  bool isMuhurtham(String providerId, DateTime t) => muhurthamDays(providerId).contains(dayKey(t));
 
   // ---- poojaris: fixed dakshina, first come first booked
   List<PoojaDakshina> dakshinaFor(String providerId);
@@ -69,11 +70,34 @@ abstract class BookingRepository extends ChangeNotifier {
   Future<String?> bookPoojari(String providerId, DateTime when, String poojaType);
   Future<String?> giveExtraDakshina(String bookingId, int amount);
 
+  // ---- ask all poojaris
+  /// Approved poojaris (with the app) who do this pooja and are free then,
+  /// with their own dakshina for that day.
+  Future<List<({String providerId, int dakshina})>> matchingPoojaris(String poojaType, DateTime at);
+  Future<String?> createPoojariRequest(PoojariRequestDraft draft);
+  List<PoojariRequest> get myPoojariRequests;     // as a family
+  List<PoojariRequest> get poojariInbox;          // as a poojari
+  PoojariRequest? poojariRequest(String id);
+
+  /// The family sees every reply; a poojari only his own.
+  List<PoojariReply> repliesFor(String requestId);
+  PoojariReply? myReply(String requestId) =>
+      repliesFor(requestId).where((q) => q.providerId == myListing?.id).firstOrNull;
+  InviteStatus? myPoojariInviteStatus(String requestId);
+  Future<String?> replyPoojariRequest(String requestId, int dakshina, String note);
+  Future<String?> declinePoojariRequest(String requestId);
+  Future<String?> selectPoojariReply(String replyId);
+  Future<String?> cancelPoojariRequest(String requestId);
+
   // ---- the family's bookings
   List<BookingRequest> get myBookings;
   Future<String?> cancelBooking(String requestId);
   List<Review> reviewsFor(String providerId);
   Future<String?> addReview(String bookingId, int stars, String comment);
+
+  /// The family after the function (or an admin, after calling them). The
+  /// referral reward is earned only then. [id]: a booking or an emergency.
+  Future<String?> markFunctionDone(String id);
 
   // ---- chefs: request for quotes
   Set<String> chefMenu(String providerId);
@@ -127,8 +151,17 @@ abstract class BookingRepository extends ChangeNotifier {
   Future<String?> acceptEmergency(String id);
   Future<String?> uploadIdProof(Uint8List bytes, String fileName);
 
-  /// [dakshina] null removes the pooja. Providers edit their own; admins anyone's.
+  /// [dakshina] null removes the pooja. Only the poojari himself (or whoever
+  /// registered him, while he has no app). Never an admin.
   Future<String?> setDakshina(String providerId, String poojaType, int? dakshina, int? muhurthamDakshina);
+  Future<String?> setMuhurthamDay(String providerId, DateTime day, bool on);
+
+  /// The poojari's own emergency dakshina (null: not set).
+  Future<String?> setEmergencyDakshina(int? amount);
+
+  /// Whether I may change this poojari's dakshina and muhurtham days.
+  bool maySetDakshina(ServiceProvider p) =>
+      p.type == ProviderType.poojari && (p.userId == me?.id || (!p.hasApp && p.addedBy == me?.id));
   Future<String?> setUnavailable(String providerId, DateTime day, bool unavailable);
   Future<String?> setChefMenu(String providerId, Set<String> itemIds);
 
@@ -167,13 +200,12 @@ abstract class BookingRepository extends ChangeNotifier {
   List<Profile> get users;
   List<EarningEntry> get earnings;
   Future<String?> setVerified(String providerId, bool verified);
-  Future<String?> setBaseFee(String providerId, int fee);        // super admin
+  Future<String?> setBaseFee(String providerId, int fee);        // super admin, chefs only
   Future<String?> updateRules(AppRules rules);                   // super admin
   Future<String?> setRole(String userId, UserRole role);         // super admin
   Future<String?> idProofLink(String providerId);
   Future<String?> saveMenuCategory(MenuCategory c);              // admin; id '' = new
   Future<String?> saveMenuItem(MenuItem i);                      // admin; id '' = new
-  Future<String?> setMuhurthamDay(DateTime day, bool on);        // admin
 
   /// Pending requests for providers who have no app yet; admins answer them.
   List<BookingRequest> get requestsForProvidersWithoutApp;
@@ -181,17 +213,22 @@ abstract class BookingRepository extends ChangeNotifier {
   /// Cooking requests sent to chefs who have no app yet; admins quote for them.
   List<ChefInvite> get chefInvitesWithoutApp;
   List<ReferralReward> get allRewards;
+
+  /// Admins: past bookings of referred providers (reward pending) that the
+  /// family has not marked done yet; staff call and confirm.
+  List<BookingRequest> get bookingsToConfirmDone;
   Future<String?> confirmProviderCall(String providerId);           // admin
   Future<String?> markReferralPaid(String rewardId, String note);   // super admin
   Future<String?> cancelReferral(String rewardId, String note);     // super admin
 }
 
 /// Mirrors the database rule: null when a listing may be approved.
-String? listingProblem(ServiceProvider p, ProviderPrivate? info) {
+String? listingProblem(ServiceProvider p, ProviderPrivate? info, {bool hasDakshina = true}) {
   if (!p.hasPhoto) return 'Approval needs a photo.';
   if (p.idProofPath == null) return 'Approval needs an ID proof.';
   if (info?.location == null) return 'Approval needs the location.';
   if (p.addedBy != null && !(info?.callConfirmed ?? false)) return 'Call the provider to confirm before approving.';
+  if (p.type == ProviderType.poojari && !hasDakshina) return 'Approval needs at least one pooja with its dakshina.';
   return null;
 }
 
@@ -210,7 +247,20 @@ String? chefRequestProblem(ChefRequestDraft d, DateTime now, List<MenuItem> item
     final i = items.where((x) => x.id == id).firstOrNull;
     if (i == null || !i.active || !d.foodType.allows(i.diet)) return 'Some items do not suit the food type.';
   }
+  if ([d.functionType, d.locality, d.notes, ...d.customItems].any(hasContactInfo)) return contactInfoMessage;
   if (d.chefIds.isEmpty) return 'Select at least one chef.';
   if (d.chefIds.length > 20) return 'Select up to 20 chefs.';
+  return null;
+}
+
+/// The same checks as the database, for an instant answer in the app.
+String? poojariRequestProblem(PoojariRequestDraft d, DateTime now) {
+  if (d.poojaType.isEmpty) return 'Choose the pooja.';
+  if (!d.eventAt.isAfter(now.add(const Duration(hours: poojariReplyHours)))) {
+    return 'For a function within 12 hours, use Emergency.';
+  }
+  if (d.eventAt.isAfter(now.add(const Duration(days: 365)))) return 'Pick a date within a year.';
+  if (d.notes.length > 500) return 'Notes can be up to 500 letters.';
+  if (hasContactInfo(d.notes)) return contactInfoMessage;
   return null;
 }

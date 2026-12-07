@@ -5,10 +5,9 @@ import '../models/models.dart';
 class AppRules {
   const AppRules({
     this.holdDepositPercent = 20,
-    this.emergencySurchargePercent = 30,
     this.emergencyWindowHours = 48,
-    this.standardCommissionPercent = 0,
-    this.poojariCommissionPercent = 0,
+    this.standardCommissionPercent = 5,
+    this.emergencyChefCommissionPercent = 8,
     this.referralRewardPoojari = 100,
     this.referralRewardChef = 100,
     this.minPlateVeg = 120,
@@ -17,20 +16,17 @@ class AppRules {
   });
 
   final int holdDepositPercent;
-
-  /// Added to a poojari's basic dakshina for emergencies. Chefs set their
-  /// own emergency rate per plate.
-  final int emergencySurchargePercent;
   final int emergencyWindowHours;
 
-  /// Platform's cut of chef bookings (0 = free).
+  /// Commission on chef bookings: 5 = the price of 5 plates in every 100.
+  /// Poojaris: always 0 (they set their own dakshina; we do not take a cut).
   final int standardCommissionPercent;
 
-  /// Platform's cut of dakshina (0 = free). Never taken on extra dakshina.
-  final int poojariCommissionPercent;
+  /// Commission on chef emergency bookings.
+  final int emergencyChefCommissionPercent;
 
   /// Paid to whoever registers a new poojari / chef, after that provider's
-  /// first booking. 0 turns it off.
+  /// first booking is marked done. 0 turns it off.
   final int referralRewardPoojari;
   final int referralRewardChef;
   int referralReward(ProviderType t) => t == ProviderType.poojari ? referralRewardPoojari : referralRewardChef;
@@ -45,15 +41,14 @@ class AppRules {
         FoodType.nonveg => minPlateNonveg,
       };
 
-  int commissionPercent(ProviderType t) =>
-      t == ProviderType.poojari ? poojariCommissionPercent : standardCommissionPercent;
+  int commissionPercent(ProviderType t) => t == ProviderType.poojari ? 0 : standardCommissionPercent;
+  int emergencyCommissionPercent(ProviderType t) => t == ProviderType.poojari ? 0 : emergencyChefCommissionPercent;
 
   AppRules copyWith({
     int? holdDepositPercent,
-    int? emergencySurchargePercent,
     int? emergencyWindowHours,
     int? standardCommissionPercent,
-    int? poojariCommissionPercent,
+    int? emergencyChefCommissionPercent,
     int? referralRewardPoojari,
     int? referralRewardChef,
     int? minPlateVeg,
@@ -62,10 +57,9 @@ class AppRules {
   }) =>
       AppRules(
         holdDepositPercent: holdDepositPercent ?? this.holdDepositPercent,
-        emergencySurchargePercent: emergencySurchargePercent ?? this.emergencySurchargePercent,
         emergencyWindowHours: emergencyWindowHours ?? this.emergencyWindowHours,
         standardCommissionPercent: standardCommissionPercent ?? this.standardCommissionPercent,
-        poojariCommissionPercent: poojariCommissionPercent ?? this.poojariCommissionPercent,
+        emergencyChefCommissionPercent: emergencyChefCommissionPercent ?? this.emergencyChefCommissionPercent,
         referralRewardPoojari: referralRewardPoojari ?? this.referralRewardPoojari,
         referralRewardChef: referralRewardChef ?? this.referralRewardChef,
         minPlateVeg: minPlateVeg ?? this.minPlateVeg,
@@ -75,11 +69,8 @@ class AppRules {
 
   /// Returns a problem with these values, or null if they are usable.
   String? problem() {
-    for (final p in [holdDepositPercent, standardCommissionPercent, poojariCommissionPercent]) {
+    for (final p in [holdDepositPercent, standardCommissionPercent, emergencyChefCommissionPercent]) {
       if (p < 0 || p > 100) return 'Percentages must be between 0 and 100.';
-    }
-    if (emergencySurchargePercent < 0 || emergencySurchargePercent > 300) {
-      return 'Emergency surcharge must be between 0% and 300%.';
     }
     if (emergencyWindowHours < 1 || emergencyWindowHours > 168) {
       return 'Emergency window must be between 1 and 168 hours.';
@@ -95,14 +86,16 @@ class AppRules {
 
   int holdDeposit(int amount) => (amount * holdDepositPercent / 100).ceil();
 
-  /// Poojari: basic dakshina plus the emergency surcharge, rounded up.
-  int emergencyPrice(int baseFee) => baseFee + (baseFee * emergencySurchargePercent / 100).ceil();
-
-  /// What a provider charges for an emergency request, or null if a chef
-  /// has not set an emergency rate.
+  /// What a provider charges for an emergency request, or null if they have
+  /// not set it: poojaris their own emergency dakshina, chefs their rate per
+  /// plate × plates.
   int? emergencyPriceFor(ServiceProvider p, {int? guests}) => p.type == ProviderType.chef
       ? (p.emergencyPlateRate == null ? null : p.emergencyPlateRate! * (guests ?? 0))
-      : emergencyPrice(p.baseFee);
+      : p.emergencyDakshina;
+
+  /// Commission on a chef booking, in plates: [percent] plates out of
+  /// every 100, so 300 plates at 5% = 15 plates.
+  static int commissionPlates(int plates, int percent) => (plates * percent / 100).floor();
 }
 
 /// Formats rupees with Indian digit grouping: 1234567 -> ₹12,34,567.

@@ -88,8 +88,9 @@ class MockBookingRepository extends BookingRepository {
   final List<MenuCategory> menuCategories = [...seedMenuCategories];
   @override
   final List<MenuItem> menuItems = [...seedMenuItems];
+  final Map<String, Set<String>> _muhurtham = {};
   @override
-  final Set<String> muhurthamDays = {};
+  Set<String> muhurthamDays(String providerId) => _muhurtham[providerId] ?? const {};
   final Map<String, Map<String, PoojaDakshina>> _dakshina = {};
   final Map<String, Set<String>> _unavailable = {};
   final Map<String, Set<String>> _menus = {};
@@ -99,6 +100,9 @@ class MockBookingRepository extends BookingRepository {
   final List<ChefInvite> _invites = [];
   final List<ChefQuote> _quotes = [];
   final List<(String, AppNotification)> _notes = [];   // (user id, notification)
+  final List<PoojariRequest> _pRequests = [];
+  final List<PoojariInvite> _pInvites = [];
+  final List<PoojariReply> _pReplies = [];
 
   void _notify(String? userId, String kind, Map<String, dynamic> params, [String? ref]) {
     if (userId == null) return;
@@ -109,7 +113,7 @@ class MockBookingRepository extends BookingRepository {
     ServiceProvider p(String id, ProviderType t, String n, String sp, String lang, int base, double? r, int bk,
             {bool verified = true, bool emergency = false, int? expected, bool app = true, String? addedBy,
             int? years, int? maxPlates, bool veg = true, bool nonveg = false, bool satvik = false, int? rate,
-            int reviews = 0}) =>
+            int reviews = 0, int? emergencyDakshina}) =>
         ServiceProvider(
           id: id, type: t, name: n, specialities: sp, languages: lang, city: 'Kadapa',
           baseFee: base, expectedFee: expected ?? base, rating: r, completedBookings: bk,
@@ -118,14 +122,15 @@ class MockBookingRepository extends BookingRepository {
           photoUrl: 'asset:assets/demo/$id.png',
           userId: app ? id : null, addedBy: addedBy, experienceYears: years, maxPlates: maxPlates,
           servesVeg: veg, servesNonveg: nonveg, pureSatvik: satvik, emergencyPlateRate: rate, reviewCount: reviews,
+          emergencyDakshina: emergencyDakshina,
         );
     allProviders.addAll([
       p('p1', ProviderType.poojari, 'Pt. Raghavendra Sharma', 'Vedic homam, Satyanarayana vratham', 'Telugu, Sanskrit',
-          5100, 4.9, 312, emergency: true, years: 28, reviews: 86),
+          3100, 4.9, 312, emergency: true, years: 28, reviews: 86, emergencyDakshina: 7100),
       p('p2', ProviderType.poojari, 'Pt. Venkatesh Iyer', 'Griha pravesam, Ganapathi homam', 'Telugu, Tamil, Sanskrit',
-          3500, 4.7, 188, emergency: true, years: 12, reviews: 41),
+          2500, 4.7, 188, emergency: true, years: 12, reviews: 41, emergencyDakshina: 4600),
       p('p3', ProviderType.poojari, 'Acharya Mohan Joshi', 'Weddings, upanayanam', 'Telugu, Sanskrit, Hindi',
-          11000, 4.8, 241, years: 22, reviews: 63),
+          7000, 4.8, 241, years: 22, reviews: 63),
       p('c1', ProviderType.chef, 'Chef Lakshmi Narayanan', 'Satvik South Indian, banana-leaf meals', 'Telugu, Tamil',
           18000, 4.9, 156, emergency: true, years: 18, maxPlates: 600, satvik: true, rate: 260, reviews: 48),
       p('c2', ProviderType.chef, 'Chef Arjun Rao', 'Andhra wedding feasts, pulihora, bobbatlu', 'Telugu',
@@ -152,7 +157,7 @@ class MockBookingRepository extends BookingRepository {
     priv('c4', '+91 90000 77777', 14.4761, 78.8016, mocked: true);
     final now = _now();
     _rewards.addAll([
-      ReferralReward(id: 'rw1', providerId: 'c3', referrerId: 'u1', amount: 100, status: ReferralStatus.earned,
+      ReferralReward(id: 'rw1', providerId: 'c3', referrerId: 'u1', amount: 100, status: ReferralStatus.pending,
           createdAt: now.subtract(const Duration(days: 40))),
       ReferralReward(id: 'rw2', providerId: 'p4', referrerId: 'u1', amount: 100, status: ReferralStatus.pending,
           createdAt: now.subtract(const Duration(days: 1))),
@@ -177,7 +182,10 @@ class MockBookingRepository extends BookingRepository {
     dk('p3', 'shashtipoorthi', 9000);
     dk('p4', 'satyanarayana_vratham', 4500);
     DateTime day(int d, [int h = 0, int m = 0]) => DateTime(now.year, now.month, now.day + d, h, m);
-    muhurthamDays.addAll([dayKey(day(13)), dayKey(day(21)), dayKey(day(27))]);
+    // Each poojari marks his own muhurtham days.
+    for (final pid in ['p1', 'p2', 'p3']) {
+      _muhurtham[pid] = {dayKey(day(13)), dayKey(day(21)), dayKey(day(27))};
+    }
     _unavailable['p2'] = {dayKey(day(10))};
     _unavailable['c1'] = {dayKey(day(30))};
 
@@ -202,12 +210,13 @@ class MockBookingRepository extends BookingRepository {
     BookingRequest b(String id, String pid, Profile c, DateTime slot, BookingStatus st, {String? pooja, int? price}) {
       final pr = allProviders.firstWhere((x) => x.id == pid);
       final booked = st.isBooked;
-      final amount = price ?? (pooja == null ? pr.baseFee : _dakshina[pid]![pooja]!.priceOn(muhurtham: isMuhurtham(slot)));
+      final amount = price ?? (pooja == null ? pr.baseFee : _dakshina[pid]![pooja]!.priceOn(muhurtham: isMuhurtham(pid, slot)));
       _bookingOwner[id] = c.id;
       return BookingRequest(
         id: id, providerId: pid, providerName: pr.name, providerType: pr.type,
         customerName: c.name, customerLocality: c.locality, slot: slot, status: st, price: amount,
-        providerPhone: booked ? _private[pid]?.phone : null, customerPhone: booked ? c.phone : null,
+        // Families never see a provider's number; a poojari sees the family's once booked.
+        customerPhone: booked && pr.type == ProviderType.poojari ? c.phone : null,
         providerPayout: booked ? amount : null, iAmCustomer: c.id == _customer.id, providerHasApp: pr.hasApp,
         poojaType: pooja,
       );
@@ -220,6 +229,8 @@ class MockBookingRepository extends BookingRepository {
       b('r4', 'p1', users[7], day(12, 18), BookingStatus.confirmed, pooja: 'ganapathi_homam'),
       // Finished, not yet rated.
       b('r5', 'p1', _customer, day(-6, 7, 30), BookingStatus.confirmed, pooja: 'satyanarayana_vratham'),
+      // Chef Ramana (registered by the demo family) cooked last week; nobody marked it done yet.
+      b('r6', 'c3', users[6], day(-5, 12), BookingStatus.confirmed, price: 48000),
     ]);
 
     _emergencyOwner.addAll({'e1': 'u2', 'e2': 'u3'});
@@ -260,6 +271,20 @@ class MockBookingRepository extends BookingRepository {
       _notify(c, 'chef_request_new',
           {'function': req.functionType, 'plates': req.plates, 'slot': req.eventAt.toIso8601String()}, 'cr1');
     }
+
+    // A family asked all poojaris; Pt. Venkatesh has replied, Pt. Raghavendra (p1) has not yet.
+    final pr = PoojariRequest(
+      id: 'pr1', customerId: 'u2', customerName: 'Ramesh Kumar', poojaType: 'satyanarayana_vratham',
+      eventAt: day(18, 10), locality: 'Maruthi Nagar', notes: 'Vratham at home, about 40 people.',
+      replyDeadline: now.add(const Duration(hours: 9)), createdAt: now.subtract(const Duration(hours: 3)));
+    _pRequests.add(pr);
+    _pInvites.addAll([
+      PoojariInvite(requestId: 'pr1', providerId: 'p1', status: InviteStatus.invited),
+      PoojariInvite(requestId: 'pr1', providerId: 'p2', status: InviteStatus.quoted),
+    ]);
+    _pReplies.add(PoojariReply(id: 'pq1', requestId: 'pr1', providerId: 'p2', dakshina: 2500,
+        note: 'I will bring the vratham book.', updatedAt: now.subtract(const Duration(hours: 1))));
+    _notify('p1', 'poojari_request_new', {'pooja': pr.poojaType, 'slot': pr.eventAt.toIso8601String()}, 'pr1');
 
     _pastEarnings.addAll(const [
       EarningEntry(source: EarningSource.emergency, providerName: 'Pt. Venkatesh Iyer', baseFee: 4550, total: 4550,
@@ -310,7 +335,7 @@ class MockBookingRepository extends BookingRepository {
     _bookings.insert(0, BookingRequest(
       id: id, providerId: p.id, providerName: p.name, providerType: p.type, customerName: me.name,
       customerLocality: me.locality, slot: when, status: BookingStatus.pending,
-      price: d.priceOn(muhurtham: isMuhurtham(when)), providerHasApp: p.hasApp, poojaType: poojaType));
+      price: d.priceOn(muhurtham: isMuhurtham(p.id, when)), providerHasApp: p.hasApp, poojaType: poojaType));
     _notify(p.userId, 'booking_new', {'pooja': poojaType, 'slot': when.toIso8601String()}, id);
     notifyListeners();
     return null;
@@ -326,6 +351,185 @@ class MockBookingRepository extends BookingRepository {
     b.extraDakshina = amount;
     if (amount > 0) {
       _notify(_p(b.providerId)?.userId, 'extra_dakshina', {'amount': amount, 'slot': b.slot.toIso8601String()}, b.id);
+    }
+    notifyListeners();
+    return null;
+  }
+
+  // ---------------------------------------------------------------- ask all poojaris
+  List<({String providerId, int dakshina})> _matchPoojaris(String pooja, DateTime at, String customerId) {
+    final out = <({String providerId, int dakshina})>[];
+    final list = providers.where((p) => p.type == ProviderType.poojari && p.hasApp).toList()
+      ..sort((a, b) => (b.rating ?? 0).compareTo(a.rating ?? 0));
+    for (final p in list) {
+      final d = _dakshina[p.id]?[pooja];
+      if (d == null || unavailableDays(p.id).contains(dayKey(at)) || _timeTaken(p.id, at, customerId)) continue;
+      out.add((providerId: p.id, dakshina: d.priceOn(muhurtham: isMuhurtham(p.id, at))));
+    }
+    return out;
+  }
+
+  @override
+  Future<List<({String providerId, int dakshina})>> matchingPoojaris(String poojaType, DateTime at) async =>
+      _matchPoojaris(poojaType, at, me.id);
+
+  @override
+  Future<String?> createPoojariRequest(PoojariRequestDraft d) async {
+    final now = _now();
+    final problem = poojariRequestProblem(d, now);
+    if (problem != null) return problem;
+    if (poojaType(d.poojaType) == null) return 'Choose the pooja.';
+    if (myPoojariRequests.where((r) => r.status == ChefRequestStatus.open).length >= 3) {
+      return 'You already have 3 open requests to poojaris.';
+    }
+    final matches = _matchPoojaris(d.poojaType, d.eventAt, me.id);
+    if (matches.isEmpty) return 'No poojari is free for this pooja at that time. Try another date.';
+    final r = PoojariRequest(
+      id: _id(), customerId: me.id, customerName: me.name, poojaType: d.poojaType, eventAt: d.eventAt,
+      locality: d.locality, notes: d.notes.trim(), replyDeadline: now.add(const Duration(hours: poojariReplyHours)),
+      createdAt: now, invitedCount: matches.length);
+    _pRequests.insert(0, r);
+    for (final m in matches) {
+      _pInvites.add(PoojariInvite(requestId: r.id, providerId: m.providerId, status: InviteStatus.invited));
+      _notify(_p(m.providerId)?.userId, 'poojari_request_new',
+          {'pooja': r.poojaType, 'slot': r.eventAt.toIso8601String()}, r.id);
+    }
+    notifyListeners();
+    if (_simulate) _simulateReplies(r, {for (final m in matches) m.providerId: m.dakshina});
+    return null;
+  }
+
+  /// Demo: the other poojaris reply a few seconds later with their own dakshina.
+  void _simulateReplies(PoojariRequest r, Map<String, int> listed) {
+    var delay = 3;
+    for (final inv in _pInvites.where((i) => i.requestId == r.id && i.providerId != 'p1').toList()) {
+      delay += 3;
+      _timers.add(Timer(Duration(seconds: delay), () {
+        if (!r.takesReplies(_now()) || inv.status != InviteStatus.invited) return;
+        _putReply(r, inv.providerId, listed[inv.providerId] ?? 2100, '');
+        notifyListeners();
+      }));
+    }
+  }
+
+  void _putReply(PoojariRequest r, String pid, int dakshina, String note) {
+    _pReplies.removeWhere((q) => q.requestId == r.id && q.providerId == pid);
+    _pReplies.add(PoojariReply(id: _id(), requestId: r.id, providerId: pid, dakshina: dakshina, note: note.trim(),
+        updatedAt: _now()));
+    _pInvites.firstWhere((i) => i.requestId == r.id && i.providerId == pid).status = InviteStatus.quoted;
+    _notify(r.customerId, 'poojari_reply', {'poojari': _p(pid)?.name ?? '', 'pooja': r.poojaType}, r.id);
+  }
+
+  @override
+  List<PoojariRequest> get myPoojariRequests => _pRequests.where((r) => r.customerId == me.id).toList();
+
+  @override
+  List<PoojariRequest> get poojariInbox {
+    final mine = myListing?.id;
+    if (mine == null) return const [];
+    final ids = {for (final i in _pInvites) if (i.providerId == mine) i.requestId};
+    return _pRequests.where((r) => ids.contains(r.id)).toList();
+  }
+
+  bool _ownsPoojariRequest(String id) => isAdmin || _pRequests.any((r) => r.id == id && r.customerId == me.id);
+
+  @override
+  PoojariRequest? poojariRequest(String id) {
+    final r = _pRequests.where((x) => x.id == id).firstOrNull;
+    if (r == null) return null;
+    if (_ownsPoojariRequest(id)) {
+      r.invitedCount = _pInvites.where((i) => i.requestId == id).length;
+      return r;
+    }
+    return myPoojariInviteStatus(id) == null ? null : r;
+  }
+
+  @override
+  List<PoojariReply> repliesFor(String requestId) {
+    final all = _pReplies.where((q) => q.requestId == requestId);
+    if (_ownsPoojariRequest(requestId)) return all.toList();
+    return all.where((q) => q.providerId == myListing?.id).toList();   // sealed
+  }
+
+  @override
+  InviteStatus? myPoojariInviteStatus(String requestId) =>
+      _pInvites.where((i) => i.requestId == requestId && i.providerId == myListing?.id).firstOrNull?.status;
+
+  @override
+  Future<String?> replyPoojariRequest(String requestId, int dakshina, String note) async {
+    final mine = myListing?.id;
+    final r = _pRequests.where((x) => x.id == requestId).firstOrNull;
+    final inv = _pInvites.where((i) => i.requestId == requestId && i.providerId == mine).firstOrNull;
+    if (mine == null || r == null || inv == null) return 'This request was not sent to you.';
+    if (r.status != ChefRequestStatus.open) return 'This request is closed.';
+    if (inv.status != InviteStatus.invited && inv.status != InviteStatus.quoted) return 'You have declined this request.';
+    if (!_now().isBefore(r.replyDeadline)) return 'The reply time has ended.';
+    if (dakshina < 1 || dakshina > 1000000) return 'Enter your dakshina.';
+    if (hasContactInfo(note)) return contactInfoMessage;
+    _putReply(r, mine, dakshina, note);
+    notifyListeners();
+    return null;
+  }
+
+  @override
+  Future<String?> declinePoojariRequest(String requestId) async {
+    final r = _pRequests.where((x) => x.id == requestId).firstOrNull;
+    if (r == null || r.status != ChefRequestStatus.open) return 'This request is closed.';
+    final inv = _pInvites.where((i) => i.requestId == requestId && i.providerId == myListing?.id
+        && (i.status == InviteStatus.invited || i.status == InviteStatus.quoted)).firstOrNull;
+    if (inv == null) return 'This request was not sent to you.';
+    inv.status = InviteStatus.declined;
+    _pReplies.removeWhere((q) => q.requestId == requestId && q.providerId == inv.providerId);
+    notifyListeners();
+    return null;
+  }
+
+  @override
+  Future<String?> selectPoojariReply(String replyId) async {
+    final q = _pReplies.where((x) => x.id == replyId).firstOrNull;
+    final r = q == null ? null : _pRequests.where((x) => x.id == q.requestId && x.customerId == me.id).firstOrNull;
+    if (q == null || r == null) return 'Reply not found.';
+    if (r.status != ChefRequestStatus.open || !r.eventAt.isAfter(_now())) return 'This request is closed.';
+    if (unavailableDays(q.providerId).contains(dayKey(r.eventAt)) || _timeTaken(q.providerId, r.eventAt, me.id)) {
+      return 'This poojari is no longer free at that time. Please choose another.';
+    }
+    final p = _p(q.providerId)!;
+    final id = _id();
+    _bookingOwner[id] = me.id;
+    _bookings.insert(0, BookingRequest(
+      id: id, providerId: p.id, providerName: p.name, providerType: ProviderType.poojari, customerName: me.name,
+      customerLocality: me.locality, slot: r.eventAt, status: BookingStatus.confirmed, price: q.dakshina,
+      providerPayout: q.dakshina, customerPhone: me.phone, providerHasApp: p.hasApp, poojaType: r.poojaType,
+      poojariRequestId: r.id));
+    _pastEarnings.insert(0, EarningEntry(source: EarningSource.standard, providerName: p.name, baseFee: q.dakshina,
+        total: q.dakshina, platformCommission: 0, providerPayout: q.dakshina));
+    r
+      ..status = ChefRequestStatus.booked
+      ..selectedReplyId = q.id
+      ..bookingId = id;
+    for (final i in _pInvites.where((i) => i.requestId == r.id)) {
+      final user = _p(i.providerId)?.userId;
+      if (i.providerId == q.providerId) {
+        i.status = InviteStatus.selected;
+        _notify(user, 'poojari_selected',
+            {'pooja': r.poojaType, 'slot': r.eventAt.toIso8601String(), 'dakshina': q.dakshina}, id);
+      } else if (i.status == InviteStatus.invited || i.status == InviteStatus.quoted) {
+        i.status = InviteStatus.notSelected;
+        _notify(user, 'poojari_not_selected', {'pooja': r.poojaType}, r.id);
+      }
+    }
+    notifyListeners();
+    return null;
+  }
+
+  @override
+  Future<String?> cancelPoojariRequest(String requestId) async {
+    final r = _pRequests.where((x) => x.id == requestId && x.customerId == me.id).firstOrNull;
+    if (r == null || r.status != ChefRequestStatus.open) return 'This request is closed.';
+    r.status = ChefRequestStatus.cancelled;
+    for (final i in _pInvites.where((i) => i.requestId == r.id
+        && (i.status == InviteStatus.invited || i.status == InviteStatus.quoted))) {
+      _notify(_p(i.providerId)?.userId, 'poojari_request_cancelled', {'pooja': r.poojaType}, r.id);
     }
     notifyListeners();
     return null;
@@ -368,6 +572,49 @@ class MockBookingRepository extends BookingRepository {
     }
     notifyListeners();
     return null;
+  }
+
+  @override
+  Future<String?> markFunctionDone(String id) async {
+    final now = _now();
+    const notYet = 'This can be marked done after the function, on a confirmed booking.';
+    final b = _bookings.where((x) => x.id == id).firstOrNull;
+    if (b != null) {
+      if ((_bookingOwner[b.id] != me.id && !isAdmin) || !b.status.isBooked || !b.slot.isBefore(now) || b.doneAt != null) {
+        return notYet;
+      }
+      b.doneAt = now;
+    } else {
+      final e = _emergencies.where((x) => x.id == id).firstOrNull;
+      if (e == null || (_emergencyOwner[e.id] != me.id && !isAdmin) || e.status != EmergencyStatus.accepted
+          || !e.neededAt.isBefore(now) || e.doneAt != null) {
+        return notYet;
+      }
+      e.doneAt = now;
+    }
+    _awardReferrals();
+    notifyListeners();
+    return null;
+  }
+
+  /// Same as the database: a reward is earned once a booking of that
+  /// (approved) provider is marked done.
+  void _awardReferrals() {
+    for (final r in _rewards.where((r) => r.status == ReferralStatus.pending)) {
+      final p = _p(r.providerId);
+      if (p == null || !p.verified) continue;
+      final done = _bookings.any((b) => b.providerId == p.id && b.status.isBooked && b.doneAt != null)
+          || _emergencies.any((e) => e.providerId == p.id && e.status == EmergencyStatus.accepted && e.doneAt != null);
+      if (done) r.status = ReferralStatus.earned;
+    }
+  }
+
+  @override
+  List<BookingRequest> get bookingsToConfirmDone {
+    if (!isAdmin) return const [];
+    final pending = {for (final r in _rewards) if (r.status == ReferralStatus.pending) r.providerId};
+    return _bookings.where((b) => pending.contains(b.providerId) && b.status.isBooked
+        && b.slot.isBefore(_now()) && b.doneAt == null).toList();
   }
 
   // ---------------------------------------------------------------- chefs
@@ -518,6 +765,7 @@ class MockBookingRepository extends BookingRepository {
     }
     final min = rules.minPerPlate(r.foodType);
     if (perPlate < min) return 'The minimum is ${formatInr(min)} per plate for this food type. Please quote at least that.';
+    if (hasContactInfo(note)) return contactInfoMessage;
     _putQuote(r, chef, perPlate, includes, note);
     notifyListeners();
     return null;
@@ -572,8 +820,8 @@ class MockBookingRepository extends BookingRepository {
     _bookings.insert(0, BookingRequest(
       id: id, providerId: chef.id, providerName: chef.name, providerType: ProviderType.chef, customerName: me.name,
       customerLocality: me.locality, slot: r.eventAt, status: BookingStatus.confirmed, price: q.total,
-      providerPayout: split.providerPayout, providerPhone: _private[chef.id]?.phone, customerPhone: me.phone,
-      providerHasApp: chef.hasApp, chefRequestId: r.id));
+      // No numbers either way: Shubhakaryam connects the family and the chef.
+      providerPayout: split.providerPayout, providerHasApp: chef.hasApp, chefRequestId: r.id));
     _pastEarnings.insert(0, EarningEntry(source: EarningSource.chef, providerName: chef.name, baseFee: q.total,
         total: q.total, platformCommission: split.platformCommission, providerPayout: split.providerPayout));
     r
@@ -626,11 +874,11 @@ class MockBookingRepository extends BookingRepository {
     final out = <ProviderType, ({int ready, int fromPrice})>{};
     for (final t in ProviderType.values) {
       final ready = providers.where((p) => p.type == t && p.emergencyAvailable
-          && (t == ProviderType.poojari || p.emergencyPlateRate != null)).toList();
+          && (t == ProviderType.poojari ? p.emergencyDakshina : p.emergencyPlateRate) != null).toList();
       if (ready.isEmpty) continue;
       out[t] = (
         ready: ready.length,
-        fromPrice: ready.map((p) => t == ProviderType.chef ? p.emergencyPlateRate! : rules.emergencyPrice(p.baseFee)).reduce(min),
+        fromPrice: ready.map((p) => (t == ProviderType.chef ? p.emergencyPlateRate : p.emergencyDakshina)!).reduce(min),
       );
     }
     return out;
@@ -673,13 +921,15 @@ class MockBookingRepository extends BookingRepository {
 
   void _accept(EmergencyRequest e, ServiceProvider p) {
     final price = rules.emergencyPriceFor(p, guests: e.guests)!;
-    final s = CommissionSplit.of(price: price, commissionPercent: rules.commissionPercent(p.type));
+    final s = CommissionSplit.of(price: price, commissionPercent: rules.emergencyCommissionPercent(p.type));
     e
       ..status = EmergencyStatus.accepted
       ..providerId = p.id
       ..providerName = p.name
-      ..providerPhone = _private[p.id]?.phone
-      ..customerPhone = users.where((u) => u.id == _emergencyOwner[e.id]).firstOrNull?.phone
+      // A poojari sees the family's number; chefs never (Shubhakaryam connects them).
+      ..customerPhone = p.type == ProviderType.poojari
+          ? users.where((u) => u.id == _emergencyOwner[e.id]).firstOrNull?.phone
+          : null
       ..price = s.total
       ..providerPayout = s.providerPayout;
     _pastEarnings.insert(0, EarningEntry(source: EarningSource.emergency, providerName: p.name, baseFee: price,
@@ -724,6 +974,9 @@ class MockBookingRepository extends BookingRepository {
 
   @override
   Future<String?> registerProvider(ServiceProvider p) async {
+    if (p.type == ProviderType.chef && (hasContactInfo(p.name) || hasContactInfo(p.specialities))) {
+      return contactInfoMessage;
+    }
     final old = myListing;
     final listing = ServiceProvider(
       id: old?.id ?? me.id, userId: me.id, type: p.type, name: p.name, specialities: p.specialities,
@@ -736,7 +989,7 @@ class MockBookingRepository extends BookingRepository {
       rating: old?.rating, completedBookings: old?.completedBookings ?? 0, reviewCount: old?.reviewCount ?? 0,
       addedBy: old?.addedBy, experienceYears: p.experienceYears, maxPlates: old?.maxPlates,
       servesVeg: old?.servesVeg ?? true, servesNonveg: old?.servesNonveg ?? false, pureSatvik: old?.pureSatvik ?? false,
-      emergencyPlateRate: old?.emergencyPlateRate);
+      emergencyPlateRate: old?.emergencyPlateRate, emergencyDakshina: old?.emergencyDakshina);
     allProviders.removeWhere((x) => x.id == listing.id);
     allProviders.add(listing);
     final loc = pendingLocation;
@@ -759,7 +1012,7 @@ class MockBookingRepository extends BookingRepository {
   @override
   Future<String?> setDakshina(String providerId, String poojaType, int? dakshina, int? muhurthamDakshina) async {
     final p = _p(providerId);
-    if (p == null || !_mayEdit(providerId) || p.type != ProviderType.poojari) return 'Not allowed.';
+    if (p == null || !maySetDakshina(p)) return 'The poojari sets his own dakshina.';
     if (dakshina == null) {
       _dakshina[providerId]?.remove(poojaType);
     } else {
@@ -770,7 +1023,29 @@ class MockBookingRepository extends BookingRepository {
       (_dakshina[providerId] ??= {})[poojaType] = PoojaDakshina(providerId: providerId, poojaType: poojaType,
           dakshina: dakshina, muhurthamDakshina: muhurthamDakshina);
     }
+    // The list shows "dakshina from": the lowest.
+    final low = lowestDakshina(providerId);
+    if (low != null) _replace(_p(providerId)!.copyWith(baseFee: low));
     notifyListeners();
+    return null;
+  }
+
+  @override
+  Future<String?> setMuhurthamDay(String providerId, DateTime day, bool on) async {
+    final p = _p(providerId);
+    if (p == null || !maySetDakshina(p)) return 'The poojari sets his own dakshina.';
+    final days = _muhurtham[providerId] ??= {};
+    on ? days.add(dayKey(day)) : days.remove(dayKey(day));
+    notifyListeners();
+    return null;
+  }
+
+  @override
+  Future<String?> setEmergencyDakshina(int? amount) async {
+    final l = myListing;
+    if (l == null || l.type != ProviderType.poojari) return 'The poojari sets his own dakshina.';
+    if (amount != null && (amount < 1 || amount > 1000000)) return 'Enter your dakshina.';
+    _replace(l.copyWith(emergencyDakshina: amount, clearEmergencyDakshina: amount == null));
     return null;
   }
 
@@ -834,6 +1109,9 @@ class MockBookingRepository extends BookingRepository {
     if (accept) {
       final s = CommissionSplit.of(price: b.price, commissionPercent: rules.commissionPercent(b.providerType));
       b.providerPayout = s.providerPayout;
+      if (b.providerType == ProviderType.poojari) {
+        b.customerPhone = users.where((u) => u.id == _bookingOwner[b.id]).firstOrNull?.phone;
+      }
       _pastEarnings.insert(0, EarningEntry(source: EarningSource.standard, providerName: b.providerName,
           baseFee: b.price, total: b.price, platformCommission: s.platformCommission, providerPayout: s.providerPayout));
     }
@@ -859,7 +1137,9 @@ class MockBookingRepository extends BookingRepository {
     if (!l.emergencyAvailable) return 'Turn on emergency availability first.';
     if (e.status != EmergencyStatus.open) return 'This request has already been taken or has expired.';
     final price = rules.emergencyPriceFor(l, guests: e.guests);
-    if (price == null) return 'Set your emergency rate per plate first.';
+    if (price == null) {
+      return l.type == ProviderType.chef ? 'Set your emergency rate per plate first.' : 'Set your emergency dakshina first.';
+    }
     if (l.type == ProviderType.chef && l.maxPlates != null && (e.guests ?? 0) > l.maxPlates!) {
       return 'This is more plates than your maximum.';
     }
@@ -906,7 +1186,7 @@ class MockBookingRepository extends BookingRepository {
     if (!isAdmin) return 'Admins only.';
     final p = allProviders.firstWhere((x) => x.id == providerId);
     if (verified && !p.verified) {
-      final problem = listingProblem(p, _private[providerId]);
+      final problem = listingProblem(p, _private[providerId], hasDakshina: dakshinaFor(providerId).isNotEmpty);
       if (problem != null) return problem;
     }
     _replace(p.copyWith(verified: verified));
@@ -915,6 +1195,7 @@ class MockBookingRepository extends BookingRepository {
 
   @override
   Future<String?> setBaseFee(String providerId, int fee) async {
+    if (_p(providerId)?.type == ProviderType.poojari) return 'The poojari sets his own dakshina.';
     if (!isSuperAdmin) return 'Only the super admin can set prices.';
     if (fee <= 0) return 'Enter a price above ₹0.';
     _replace(allProviders.firstWhere((x) => x.id == providerId).copyWith(baseFee: fee));
@@ -974,14 +1255,6 @@ class MockBookingRepository extends BookingRepository {
     return null;
   }
 
-  @override
-  Future<String?> setMuhurthamDay(DateTime day, bool on) async {
-    if (!isAdmin) return 'Admins only.';
-    on ? muhurthamDays.add(dayKey(day)) : muhurthamDays.remove(dayKey(day));
-    notifyListeners();
-    return null;
-  }
-
   // ---------------------------------------------------------------- location and referrals
   @override
   GeoPoint? pendingLocation;
@@ -1029,7 +1302,9 @@ class MockBookingRepository extends BookingRepository {
     }
     if (_private.values.any((v) => digits10(v.phone) == ph)) return 'This number is already registered.';
     if (d.name.trim().isEmpty) return 'Enter the name.';
-    if (d.expectedFee <= 0) return 'Enter the expected fee.';
+    if (d.type == ProviderType.poojari && d.dakshina.isEmpty) return 'Enter the dakshina for at least one pooja.';
+    if (d.type == ProviderType.chef && d.expectedFee <= 0) return 'Enter the expected fee.';
+    if (d.dakshina.values.any((v) => v < 1 || v > 1000000)) return 'Enter the dakshina.';
     if (!d.location.inIndia) return 'Location must be in India. Turn on location and try again.';
     final today = _rewards.where((r) => r.referrerId == me.id && _now().difference(r.createdAt).inHours < 24);
     if (today.length >= 10) return 'You can register up to 10 people a day.';
@@ -1040,6 +1315,11 @@ class MockBookingRepository extends BookingRepository {
       city: 'Kadapa', baseFee: d.expectedFee, expectedFee: d.expectedFee, availableDays: d.availableDays,
       idProofPath: 'id-proofs/${me.id}/${d.idProofName}', photoBytes: d.photo, addedBy: me.id));
     _private[id] = ProviderPrivate(providerId: id, phone: '+91 $ph', location: d.location);
+    for (final e in d.dakshina.entries) {
+      (_dakshina[id] ??= {})[e.key] = PoojaDakshina(providerId: id, poojaType: e.key, dakshina: e.value);
+    }
+    final low = lowestDakshina(id);
+    if (low != null) _replace(_p(id)!.copyWith(baseFee: low));
     final amount = rules.referralReward(d.type);
     if (amount > 0) {
       _rewards.insert(0, ReferralReward(id: _id(), providerId: id, referrerId: me.id, amount: amount,
