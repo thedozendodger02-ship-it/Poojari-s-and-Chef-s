@@ -61,6 +61,18 @@ class WorkScreen extends StatelessWidget {
           ]),
         ),
       ),
+      if (repo.privateInfo[me.id]?.location == null && repo.pendingLocation == null)
+        Card(
+          color: AppColors.saffronLight,
+          child: ListTile(
+            leading: const Icon(Icons.location_off_outlined, color: AppColors.kumkum),
+            title: Text(l.addLocationNote, style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.w700)),
+            trailing: TextButton(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RegisterScreen(standalone: true))),
+              child: Text(l.takeLocation),
+            ),
+          ),
+        ),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(l.availableEmergencies, style: const TextStyle(fontWeight: FontWeight.w700)),

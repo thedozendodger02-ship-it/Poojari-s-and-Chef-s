@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../logic/auction_rules.dart';
+import '../logic/location.dart';
 import '../models/models.dart';
 import 'booking_repository.dart';
 
@@ -57,6 +58,19 @@ class SupabaseBookingRepository extends BookingRepository {
   @override
   bool loading = true;
   @override
+  Map<String, ProviderPrivate> privateInfo = {};
+  @override
+  List<ServiceProvider> myReferredProviders = [];
+  @override
+  List<ReferralReward> myRewards = [];
+  @override
+  List<ReferralReward> allRewards = [];
+  @override
+  List<BookingRequest> requestsForProvidersWithoutApp = [];
+  @override
+  GeoPoint? pendingLocation;
+  bool _claimTried = false;
+  @override
   String? loadError;
 
   String? get _uid => _db.auth.currentUser?.id;
@@ -72,6 +86,11 @@ class SupabaseBookingRepository extends BookingRepository {
     final uid = _uid;
     if (uid == null) return;
     try {
+      // A listing someone registered with my phone number becomes mine.
+      if (!_claimTried) {
+        _claimTried = true;
+        await _db.rpc('claim_my_listing');
+      }
       final r = await Future.wait<dynamic>([
         _db.from('app_rules').select().single(),
         _db.from('profiles').select().eq('id', uid).single(),
@@ -80,6 +99,8 @@ class SupabaseBookingRepository extends BookingRepository {
         _db.from('booking_view').select().order('slot_start'),
         _db.from('emergency_view').select().order('needed_at'),
         _db.rpc('emergency_ready_counts'),
+        _db.from('provider_private').select(),      // RLS: admins, own, ones I registered
+        _db.from('referral_rewards').select().order('created_at', ascending: false),
       ]);
       rules = _rules(r[0] as Map<String, dynamic>);
       me = _profile(r[1] as Map<String, dynamic>);
@@ -88,7 +109,14 @@ class SupabaseBookingRepository extends BookingRepository {
       // RLS returns verified listings, plus my own and (for admins) everyone's.
       allProviders = [for (final row in (r[2] as List).cast<Map<String, dynamic>>()) _provider(row)];
       providers = allProviders.where((p) => p.verified).toList();
-      myListing = allProviders.where((p) => p.id == uid).firstOrNull;
+      myListing = allProviders.where((p) => p.userId == uid).firstOrNull;
+      myReferredProviders = allProviders.where((p) => p.addedBy == uid).toList();
+      privateInfo = {
+        for (final v in (r[7] as List).cast<Map<String, dynamic>>()) v['provider_id'] as String: _private(v),
+      };
+      final rewards = [for (final row in (r[8] as List).cast<Map<String, dynamic>>()) _reward(row)];
+      myRewards = rewards.where((x) => x.referrerId == uid).toList();
+      allRewards = rewards;
       final byId = {for (final p in allProviders) p.id: p};
 
       final openRows = (r[3] as List).cast<Map<String, dynamic>>();
@@ -121,7 +149,10 @@ class SupabaseBookingRepository extends BookingRepository {
 
       final bookings = [for (final row in (r[4] as List).cast<Map<String, dynamic>>()) _booking(row)];
       myBookings = bookings.where((b) => b.iAmCustomer).toList();
-      incomingRequests = bookings.where((b) => b.providerId == uid).toList();
+      incomingRequests = bookings.where((b) => b.providerId == myListing?.id).toList();
+      requestsForProvidersWithoutApp = me!.role.isAdmin
+          ? bookings.where((b) => !b.providerHasApp && b.status == BookingStatus.pending).toList()
+          : [];
 
       final ems = [for (final row in (r[5] as List).cast<Map<String, dynamic>>()) (row, _emergency(row))];
       myEmergencies = [for (final (_, e) in ems) if (e.iAmCustomer) e];
@@ -129,7 +160,7 @@ class SupabaseBookingRepository extends BookingRepository {
         for (final (row, e) in ems)
           if (!e.iAmCustomer && e.status == EmergencyStatus.open && row['provider_id'] == null) e
       ];
-      myEmergencyJobs = [for (final (row, e) in ems) if (row['provider_id'] == uid) e];
+      myEmergencyJobs = [for (final (row, e) in ems) if (myListing != null && row['provider_id'] == myListing!.id) e];
 
       emergencyReady = {
         for (final row in (r[6] as List).cast<Map<String, dynamic>>())
@@ -171,6 +202,8 @@ class SupabaseBookingRepository extends BookingRepository {
         emergencySurchargePercent: r['emergency_surcharge_percent'] as int,
         emergencyWindowHours: _hours(r['emergency_window'] as String),
         standardCommissionPercent: r['standard_commission_percent'] as int,
+        referralRewardPoojari: r['referral_reward_poojari'] as int,
+        referralRewardChef: r['referral_reward_chef'] as int,
       );
 
   /// Postgres interval text such as "48:00:00" or "2 days".
@@ -186,6 +219,27 @@ class SupabaseBookingRepository extends BookingRepository {
         phone: r['phone'] as String?,
         locality: r['locality'] as String?,
         role: UserRoleX.parse(r['role']),
+        upiId: r['upi_id'] as String?,
+      );
+
+  ProviderPrivate _private(Map<String, dynamic> r) => ProviderPrivate(
+        providerId: r['provider_id'] as String,
+        phone: r['phone'] as String?,
+        location: r['latitude'] == null
+            ? null
+            : GeoPoint((r['latitude'] as num).toDouble(), (r['longitude'] as num).toDouble(),
+                accuracyM: r['location_accuracy_m'] as int?, mocked: r['location_mocked'] as bool),
+        callConfirmed: r['call_confirmed_at'] != null,
+      );
+
+  ReferralReward _reward(Map<String, dynamic> r) => ReferralReward(
+        id: r['id'] as String,
+        providerId: r['provider_id'] as String,
+        referrerId: r['referrer_id'] as String,
+        amount: r['amount'] as int,
+        status: ReferralStatusX.parse(r['status']),
+        createdAt: DateTime.parse(r['created_at'] as String).toLocal(),
+        note: (r['note'] as String?) ?? '',
       );
 
   ServiceProvider _provider(Map<String, dynamic> r) => ServiceProvider(
@@ -206,6 +260,8 @@ class SupabaseBookingRepository extends BookingRepository {
         photoUrl: r['photo_path'] == null
             ? null
             : _db.storage.from('provider-photos').getPublicUrl(r['photo_path'] as String),
+        userId: r['user_id'] as String?,
+        addedBy: r['added_by'] as String?,
       );
 
   BookingRequest _booking(Map<String, dynamic> r) => BookingRequest(
@@ -222,6 +278,7 @@ class SupabaseBookingRepository extends BookingRepository {
         customerPhone: r['customer_phone'] as String?,
         providerPayout: r['provider_payout'] as int?,
         iAmCustomer: r['i_am_customer'] as bool,
+        providerHasApp: (r['provider_has_app'] as bool?) ?? true,
       );
 
   EmergencyRequest _emergency(Map<String, dynamic> r) => EmergencyRequest(
@@ -303,8 +360,10 @@ class SupabaseBookingRepository extends BookingRepository {
   Future<String?> registerProvider(ServiceProvider p) async {
     final uid = _uid;
     if (uid == null) return 'Sign in first.';
-    return _act(() => _db.from('providers').upsert({
-          'id': uid,
+    final id = myListing?.id ?? uid;
+    return _act(() async {
+      await _db.from('providers').upsert({
+          'id': id,
           'type': p.type.dbName,
           'display_name': p.name,
           'specialities': p.specialities,
@@ -316,16 +375,88 @@ class SupabaseBookingRepository extends BookingRepository {
           'available_days': p.availableDays.toList(),
           if ((p.idProofPath ?? _pendingIdProof) != null) 'id_proof_path': p.idProofPath ?? _pendingIdProof,
           if (_pendingPhotoPath != null) 'photo_path': _pendingPhotoPath,
-        }));
+        });
+      final loc = pendingLocation;
+      if (loc != null) await _saveLocation(id, loc);
+    });
   }
+
+  Future<void> _saveLocation(String providerId, GeoPoint p) => _db.rpc('set_listing_location', params: {
+        'p_provider': providerId, 'p_lat': p.lat, 'p_lng': p.lng,
+        'p_accuracy': p.accuracyM, 'p_mocked': p.mocked,
+      });
+
+  @override
+  Future<String?> setMyLocation(GeoPoint point) async {
+    if (!point.inIndia) return 'Location must be in India. Turn on location and try again.';
+    pendingLocation = point;
+    final l = myListing;
+    if (l == null) {
+      notifyListeners();
+      return null;
+    }
+    return _act(() => _saveLocation(l.id, point));
+  }
+
+  @override
+  Future<String?> referProvider(ReferralDraft d) async {
+    final uid = _uid;
+    if (uid == null) return 'Sign in first.';
+    final ts = DateTime.now().millisecondsSinceEpoch;
+    final photoExt = d.photoName.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
+    final idExt = d.idProofName.contains('.') ? d.idProofName.split('.').last.toLowerCase() : 'jpg';
+    final photoPath = '$uid/ref-$ts.$photoExt';
+    final idPath = '$uid/ref-$ts-id.$idExt';
+    return _act(() async {
+      await _db.storage.from('provider-photos').uploadBinary(photoPath, d.photo,
+          fileOptions: FileOptions(contentType: photoExt == 'png' ? 'image/png' : 'image/jpeg'));
+      await _db.storage.from('id-proofs').uploadBinary(idPath, d.idProof);
+      await _db.rpc('refer_provider', params: {
+        'p_type': d.type.dbName,
+        'p_name': d.name,
+        'p_phone': d.phone,
+        'p_specialities': d.specialities,
+        'p_languages': d.languages,
+        'p_expected_fee': d.expectedFee,
+        'p_days': d.availableDays.toList(),
+        'p_photo_path': photoPath,
+        'p_id_proof_path': idPath,
+        'p_lat': d.location.lat,
+        'p_lng': d.location.lng,
+        'p_accuracy': d.location.accuracyM,
+        'p_mocked': d.location.mocked,
+      });
+    });
+  }
+
+  @override
+  Future<String?> setUpiId(String upiId) {
+    if (!isValidUpi(upiId)) return Future.value('Enter a UPI ID like name@okaxis.');
+    return _act(() => _db.from('profiles').update({'upi_id': upiId.trim()}).eq('id', _uid!));
+  }
+
+  @override
+  Future<String?> confirmProviderCall(String providerId) =>
+      _act(() => _db.rpc('confirm_provider_call', params: {'p_provider': providerId}));
+
+  @override
+  Future<String?> markReferralPaid(String rewardId, String note) =>
+      _act(() => _db.rpc('mark_referral_paid', params: {'p_reward': rewardId, 'p_note': note}));
+
+  @override
+  Future<String?> cancelReferral(String rewardId, String note) =>
+      _act(() => _db.rpc('cancel_referral', params: {'p_reward': rewardId, 'p_note': note}));
 
   @override
   Future<String?> respondToRequest(String requestId, bool accept) =>
       _act(() => _db.rpc('respond_to_request', params: {'p_request': requestId, 'p_accept': accept}));
 
   @override
-  Future<String?> setEmergencyAvailable(bool on) =>
-      _act(() => _db.from('providers').update({'emergency_available': on}).eq('id', _uid!));
+  Future<String?> setEmergencyAvailable(bool on) async {
+    final l = myListing;
+    if (l == null) return 'Register as a provider first.';
+    return _act(() => _db.from('providers').update({'emergency_available': on}).eq('id', l.id));
+  }
 
   @override
   Future<String?> acceptEmergency(String id) => _act(() => _db.rpc('accept_emergency', params: {'p_request': id}));
@@ -339,7 +470,7 @@ class SupabaseBookingRepository extends BookingRepository {
     return _act(() async {
       await _db.storage.from('id-proofs').uploadBinary(path, bytes);
       if (myListing != null) {
-        await _db.from('providers').update({'id_proof_path': path}).eq('id', uid);
+        await _db.from('providers').update({'id_proof_path': path}).eq('id', myListing!.id);
       }
       _pendingIdProof = path;
     });
@@ -363,7 +494,7 @@ class SupabaseBookingRepository extends BookingRepository {
       await _db.storage.from('provider-photos').uploadBinary(path, bytes,
           fileOptions: FileOptions(contentType: ext == 'png' ? 'image/png' : 'image/jpeg'));
       if (myListing != null) {
-        await _db.from('providers').update({'photo_path': path}).eq('id', uid);
+        await _db.from('providers').update({'photo_path': path}).eq('id', myListing!.id);
       }
       _pendingPhotoPath = path;
       pendingPhoto = bytes;
@@ -391,6 +522,8 @@ class SupabaseBookingRepository extends BookingRepository {
           'emergency_surcharge_percent': r.emergencySurchargePercent,
           'emergency_window': '${r.emergencyWindowHours} hours',
           'standard_commission_percent': r.standardCommissionPercent,
+          'referral_reward_poojari': r.referralRewardPoojari,
+          'referral_reward_chef': r.referralRewardChef,
         }).eq('id', true));
   }
 

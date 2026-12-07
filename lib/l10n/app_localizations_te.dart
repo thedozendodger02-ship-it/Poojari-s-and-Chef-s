@@ -1064,4 +1064,343 @@ class AppLocalizationsTe extends AppLocalizations {
   String msgBadRates(String detail) {
     return 'విలువలు చూసుకోండి: $detail';
   }
+
+  @override
+  String referEarnTitle(String amount) {
+    return '$amount సంపాదించండి: పూజారి లేదా వంటవారిని నమోదు చేయండి';
+  }
+
+  @override
+  String get referTitleNoReward =>
+      'మీకు తెలిసిన పూజారి లేదా వంటవారిని నమోదు చేయండి';
+
+  @override
+  String referPitch(String amount) {
+    return 'మీకు తెలిసిన పూజారి లేదా వంటవారు ఉన్నారా? వారి ఫోటో, గుర్తింపు, లొకేషన్‌తో నమోదు చేయండి. వారి మొదటి బుకింగ్ తర్వాత మీకు $amount వస్తుంది.';
+  }
+
+  @override
+  String get referPitchNoReward =>
+      'వారి ఫోటో, గుర్తింపు, లొకేషన్‌తో నమోదు చేయండి.';
+
+  @override
+  String get referScreenTitle => 'పూజారి లేదా వంటవారి నమోదు';
+
+  @override
+  String referBanner(String amount) {
+    return 'వారి మొదటి బుకింగ్ తర్వాత మీకు $amount వస్తుంది. జాబితాలో చేర్చే ముందు మేము వారికి కాల్ చేస్తాం.';
+  }
+
+  @override
+  String get referBannerNoReward =>
+      'జాబితాలో చేర్చే ముందు మేము వారికి కాల్ చేస్తాం.';
+
+  @override
+  String get theirName => 'వారి పూర్తి పేరు';
+
+  @override
+  String get theirPhone => 'వారి మొబైల్ నంబర్';
+
+  @override
+  String get theirPhoneHelp =>
+      'బుకింగ్‌లు చూసుకోవడానికి వారు ఈ నంబర్‌తో లాగిన్ అవుతారు.';
+
+  @override
+  String get theirPhoto => 'వారి ఫోటో';
+
+  @override
+  String get theirPhotoNote =>
+      'వారి ముఖం స్పష్టంగా కనిపించే ఫోటో, ఇప్పుడే తీసింది.';
+
+  @override
+  String get consentLabel =>
+      'జాబితాలో చేరడానికి, ఫోటో, గుర్తింపు, లొకేషన్ ఇవ్వడానికి వారు ఒప్పుకున్నారు.';
+
+  @override
+  String get consentRequired => 'ముందు వారిని అడిగి, బాక్స్ టిక్ చేయండి.';
+
+  @override
+  String get submitReferral => 'పంపండి';
+
+  @override
+  String referDone(String name, String amount) {
+    return 'ధన్యవాదాలు! నిర్ధారణ కోసం $name కు కాల్ చేస్తాం. వారి మొదటి బుకింగ్ తర్వాత మీకు $amount వస్తుంది.';
+  }
+
+  @override
+  String referDoneNoReward(String name) {
+    return 'ధన్యవాదాలు! నిర్ధారణ కోసం $name కు కాల్ చేస్తాం.';
+  }
+
+  @override
+  String get registerAnother => 'మరొకరిని నమోదు చేయండి';
+
+  @override
+  String get myReferrals => 'మీరు నమోదు చేసినవారు';
+
+  @override
+  String refSummary(String earned, String paid) {
+    return 'సంపాదించింది $earned · చెల్లించింది $paid';
+  }
+
+  @override
+  String get refWaitingApproval => 'ఆమోదం కోసం వేచి ఉంది';
+
+  @override
+  String get refWaitingBooking => 'ఆమోదించారు · మొదటి బుకింగ్ తర్వాత బహుమతి';
+
+  @override
+  String refEarned(String amount) {
+    return '$amount సంపాదించారు · చెల్లించాలి';
+  }
+
+  @override
+  String refPaid(String amount) {
+    return '$amount చెల్లించాం';
+  }
+
+  @override
+  String get refCancelled => 'బహుమతి లేదు';
+
+  @override
+  String get refApproved => 'ఆమోదించారు';
+
+  @override
+  String get upiTitle => 'బహుమతి కోసం UPI ID';
+
+  @override
+  String get upiNotSet => 'బహుమతి పంపడానికి మీ UPI ID ఇవ్వండి.';
+
+  @override
+  String get upiSaved => 'UPI ID సేవ్ అయింది.';
+
+  @override
+  String get upiInvalid => 'name@okaxis లాంటి UPI ID ఇవ్వండి.';
+
+  @override
+  String get locationTitle => 'లొకేషన్';
+
+  @override
+  String get locationNoteSelf =>
+      'మీ ఇంటి వద్ద ఫోన్ GPS నుండి తీసుకుంటాం. శుభకార్యం సిబ్బంది మాత్రమే చూడగలరు.';
+
+  @override
+  String get locationNoteRefer =>
+      'వారి ఇంటి వద్ద నిలబడి లొకేషన్ తీసుకోండి. శుభకార్యం సిబ్బంది మాత్రమే చూడగలరు.';
+
+  @override
+  String get takeLocation => 'ఇక్కడి లొకేషన్ తీసుకోండి';
+
+  @override
+  String get retakeLocation => 'మళ్ళీ తీసుకోండి';
+
+  @override
+  String get gettingLocation => 'లొకేషన్ తీసుకుంటున్నాం…';
+
+  @override
+  String locationSaved(int metres) {
+    return 'లొకేషన్ తీసుకున్నాం · ±$metres మీ';
+  }
+
+  @override
+  String locationRough(int metres) {
+    return 'లొకేషన్ సరిగ్గా లేదు (±$metres మీ). బయటకు వెళ్ళి మళ్ళీ ప్రయత్నించండి.';
+  }
+
+  @override
+  String get locationRequired => 'లొకేషన్ తీసుకోండి.';
+
+  @override
+  String get locServiceOff => 'లొకేషన్ (GPS) ఆన్ చేసి మళ్ళీ ప్రయత్నించండి.';
+
+  @override
+  String get locDenied => 'కొనసాగడానికి లొకేషన్ అనుమతి ఇవ్వండి.';
+
+  @override
+  String get locDeniedForever =>
+      'ఈ యాప్‌కు లొకేషన్ బ్లాక్ అయింది. ఫోన్ సెట్టింగ్స్‌లో అనుమతి ఇవ్వండి.';
+
+  @override
+  String get locFailed =>
+      'లొకేషన్ రాలేదు. బయట లేదా కిటికీ దగ్గరకు వెళ్ళి మళ్ళీ ప్రయత్నించండి.';
+
+  @override
+  String get locMocked =>
+      'మీ ఫోన్ నకిలీ లొకేషన్ యాప్ వాడుతోంది. దాన్ని ఆపి మళ్ళీ ప్రయత్నించండి.';
+
+  @override
+  String get openMap => 'మ్యాప్ తెరవండి';
+
+  @override
+  String get addLocationNote => 'మీ లొకేషన్ ఇవ్వండి. ఆమోదానికి ఇది అవసరం.';
+
+  @override
+  String get noAppChip => 'యాప్ ఇంకా లేదు';
+
+  @override
+  String addedByLine(String name, String amount) {
+    return '$name నమోదు చేశారు · బహుమతి $amount';
+  }
+
+  @override
+  String addedByNoReward(String name) {
+    return '$name నమోదు చేశారు';
+  }
+
+  @override
+  String get callProvider => 'కాల్';
+
+  @override
+  String distanceLine(String km, int metres) {
+    return 'కడప కేంద్రం నుండి $km కి.మీ · ±$metres మీ';
+  }
+
+  @override
+  String get flagNoLocation => 'లొకేషన్ ఇంకా లేదు';
+
+  @override
+  String get flagMocked => 'ఫోన్‌లో నకిలీ GPS యాప్ కనిపించింది';
+
+  @override
+  String flagFar(String km) {
+    return 'కడపకు దూరం ($km కి.మీ)';
+  }
+
+  @override
+  String flagNear(String name, int metres) {
+    return '$name $metres మీ దూరంలో నమోదయ్యారు';
+  }
+
+  @override
+  String get flagNoCall => 'ఇంకా కాల్ చేయలేదు';
+
+  @override
+  String callFirstTitle(String name) {
+    return 'ముందు $name కు కాల్ చేయండి';
+  }
+
+  @override
+  String get callFirstBody =>
+      'వీరిని వేరొకరు నమోదు చేశారు. కాల్ చేసి, వారు ఒప్పుకున్నారో, వివరాలు సరైనవో చూడండి.';
+
+  @override
+  String get calledAgreed => 'కాల్ చేశాను, ఒప్పుకున్నారు';
+
+  @override
+  String get answerForNoApp => 'యాప్ లేని సేవాదారుల తరపున జవాబు';
+
+  @override
+  String get answerForNoAppNote =>
+      'సేవాదారుకి కాల్ చేసి, వారి తరపున అంగీకరించండి లేదా తిరస్కరించండి.';
+
+  @override
+  String get referralsTab => 'రెఫరల్స్';
+
+  @override
+  String get toPay => 'చెల్లించాలి';
+
+  @override
+  String get paidTotal => 'చెల్లించాం';
+
+  @override
+  String get waitingCount => 'మొదటి బుకింగ్ కోసం వేచి';
+
+  @override
+  String get rwPending => 'వేచి ఉంది';
+
+  @override
+  String get rwEarned => 'చెల్లించాలి';
+
+  @override
+  String get rwPaid => 'చెల్లించాం';
+
+  @override
+  String get rwCancelled => 'రద్దు';
+
+  @override
+  String rewardFor(String name) {
+    return 'నమోదు చేసినవారు: $name';
+  }
+
+  @override
+  String get noUpi => 'UPI ID ఇంకా లేదు';
+
+  @override
+  String get markPaid => 'చెల్లించినట్లు గుర్తించండి';
+
+  @override
+  String get paidNoteLabel => 'UPI రిఫరెన్స్ (ఐచ్ఛికం)';
+
+  @override
+  String get cancelReward => 'బహుమతి రద్దు';
+
+  @override
+  String get cancelReasonLabel => 'కారణం';
+
+  @override
+  String get markedPaid => 'చెల్లించినట్లు గుర్తించాం.';
+
+  @override
+  String get rewardCancelled => 'బహుమతి రద్దు అయింది.';
+
+  @override
+  String get noReferrals => 'ఇంకా రెఫరల్స్ లేవు.';
+
+  @override
+  String get rRewardPoojari => 'పూజారిని నమోదు చేసినందుకు బహుమతి';
+
+  @override
+  String get rRewardChef => 'వంటవారిని నమోదు చేసినందుకు బహుమతి';
+
+  @override
+  String get rRewardHelp => 'వారి మొదటి బుకింగ్ తర్వాత. 0 = ఆపివేయి.';
+
+  @override
+  String get msgOwnNumber =>
+      'ఇది మీ సొంత నంబర్. మిమ్మల్ని మీరు చేర్చుకోవడానికి \"పూజారి లేదా వంటవారిగా నమోదు\" వాడండి.';
+
+  @override
+  String get msgNumberTaken => 'ఈ నంబర్ ఇప్పటికే నమోదైంది.';
+
+  @override
+  String get msgTenPerDay => 'రోజుకు 10 మంది వరకు నమోదు చేయగలరు.';
+
+  @override
+  String get msgLocationIndia =>
+      'లొకేషన్ భారతదేశంలో ఉండాలి. లొకేషన్ ఆన్ చేసి మళ్ళీ ప్రయత్నించండి.';
+
+  @override
+  String get msgNeedPhoto => 'ఆమోదానికి ఫోటో అవసరం.';
+
+  @override
+  String get msgNeedId => 'ఆమోదానికి గుర్తింపు పత్రం అవసరం.';
+
+  @override
+  String get msgNeedLocation => 'ఆమోదానికి లొకేషన్ అవసరం.';
+
+  @override
+  String get msgCallFirst =>
+      'ఆమోదించే ముందు సేవాదారుకి కాల్ చేసి నిర్ధారించండి.';
+
+  @override
+  String get msgOnlyEarnedPaid =>
+      'సంపాదించిన బహుమతులనే చెల్లించినట్లు గుర్తించవచ్చు.';
+
+  @override
+  String get msgCannotCancelReward => 'ఈ బహుమతిని రద్దు చేయలేం.';
+
+  @override
+  String get msgNeedsApp => 'అత్యవసర సేవకు సేవాదారు యాప్ వాడాలి.';
+
+  @override
+  String get msgEnterName => 'పేరు ఇవ్వండి.';
+
+  @override
+  String get msgEnterFee => 'ఆశించే ధర ఇవ్వండి.';
+
+  @override
+  String get msgAddPhoto => 'ఫోటో ఇవ్వండి.';
+
+  @override
+  String get msgUploadId => 'గుర్తింపు పత్రం అప్‌లోడ్ చేయండి.';
 }

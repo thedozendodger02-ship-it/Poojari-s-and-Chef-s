@@ -1918,6 +1918,582 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check the values: {detail}'**
   String msgBadRates(String detail);
+
+  /// No description provided for @referEarnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn {amount}: register a poojari or chef'**
+  String referEarnTitle(String amount);
+
+  /// No description provided for @referTitleNoReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Register a poojari or chef you know'**
+  String get referTitleNoReward;
+
+  /// No description provided for @referPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Know a poojari or chef? Register them with their photo, ID and location. You get {amount} after their first booking.'**
+  String referPitch(String amount);
+
+  /// No description provided for @referPitchNoReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Register them with their photo, ID and location.'**
+  String get referPitchNoReward;
+
+  /// No description provided for @referScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Register a poojari or chef'**
+  String get referScreenTitle;
+
+  /// No description provided for @referBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You get {amount} after their first booking. We call them before listing them.'**
+  String referBanner(String amount);
+
+  /// No description provided for @referBannerNoReward.
+  ///
+  /// In en, this message translates to:
+  /// **'We call them before listing them.'**
+  String get referBannerNoReward;
+
+  /// No description provided for @theirName.
+  ///
+  /// In en, this message translates to:
+  /// **'Their full name'**
+  String get theirName;
+
+  /// No description provided for @theirPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Their mobile number'**
+  String get theirPhone;
+
+  /// No description provided for @theirPhoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'They sign in with this number to manage their bookings.'**
+  String get theirPhoneHelp;
+
+  /// No description provided for @theirPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Their photo'**
+  String get theirPhoto;
+
+  /// No description provided for @theirPhotoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A clear photo of their face, taken now.'**
+  String get theirPhotoNote;
+
+  /// No description provided for @consentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'They agreed to be listed and to share their photo, ID and location.'**
+  String get consentLabel;
+
+  /// No description provided for @consentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask them first, then tick the box.'**
+  String get consentRequired;
+
+  /// No description provided for @submitReferral.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submitReferral;
+
+  /// No description provided for @referDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! We will call {name} to confirm. You get {amount} after their first booking.'**
+  String referDone(String name, String amount);
+
+  /// No description provided for @referDoneNoReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! We will call {name} to confirm.'**
+  String referDoneNoReward(String name);
+
+  /// No description provided for @registerAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Register another'**
+  String get registerAnother;
+
+  /// No description provided for @myReferrals.
+  ///
+  /// In en, this message translates to:
+  /// **'People you registered'**
+  String get myReferrals;
+
+  /// No description provided for @refSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned {earned} · Paid {paid}'**
+  String refSummary(String earned, String paid);
+
+  /// No description provided for @refWaitingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get refWaitingApproval;
+
+  /// No description provided for @refWaitingBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved · reward after first booking'**
+  String get refWaitingBooking;
+
+  /// No description provided for @refEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned {amount} · to be paid'**
+  String refEarned(String amount);
+
+  /// No description provided for @refPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount}'**
+  String refPaid(String amount);
+
+  /// No description provided for @refCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'No reward'**
+  String get refCancelled;
+
+  /// No description provided for @refApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get refApproved;
+
+  /// No description provided for @upiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI ID for rewards'**
+  String get upiTitle;
+
+  /// No description provided for @upiNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your UPI ID so we can send your rewards.'**
+  String get upiNotSet;
+
+  /// No description provided for @upiSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI ID saved.'**
+  String get upiSaved;
+
+  /// No description provided for @upiInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a UPI ID like name@okaxis.'**
+  String get upiInvalid;
+
+  /// No description provided for @locationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get locationTitle;
+
+  /// No description provided for @locationNoteSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken from your phone\'s GPS at your home. Only Shubhakaryam staff can see it.'**
+  String get locationNoteSelf;
+
+  /// No description provided for @locationNoteRefer.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand at their home and take the location. Only Shubhakaryam staff can see it.'**
+  String get locationNoteRefer;
+
+  /// No description provided for @takeLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Take location here'**
+  String get takeLocation;
+
+  /// No description provided for @retakeLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Take again'**
+  String get retakeLocation;
+
+  /// No description provided for @gettingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting location…'**
+  String get gettingLocation;
+
+  /// No description provided for @locationSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Location taken · ±{metres} m'**
+  String locationSaved(int metres);
+
+  /// No description provided for @locationRough.
+  ///
+  /// In en, this message translates to:
+  /// **'The location is rough (±{metres} m). Try again outdoors.'**
+  String locationRough(int metres);
+
+  /// No description provided for @locationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the location.'**
+  String get locationRequired;
+
+  /// No description provided for @locServiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location (GPS) and try again.'**
+  String get locServiceOff;
+
+  /// No description provided for @locDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location to continue.'**
+  String get locDenied;
+
+  /// No description provided for @locDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is blocked for this app. Allow it in your phone settings.'**
+  String get locDeniedForever;
+
+  /// No description provided for @locFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get the location. Go outside or near a window and try again.'**
+  String get locFailed;
+
+  /// No description provided for @locMocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is using a fake location app. Turn it off and try again.'**
+  String get locMocked;
+
+  /// No description provided for @openMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open map'**
+  String get openMap;
+
+  /// No description provided for @addLocationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your location. It is needed for approval.'**
+  String get addLocationNote;
+
+  /// No description provided for @noAppChip.
+  ///
+  /// In en, this message translates to:
+  /// **'No app yet'**
+  String get noAppChip;
+
+  /// No description provided for @addedByLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered by {name} · reward {amount}'**
+  String addedByLine(String name, String amount);
+
+  /// No description provided for @addedByNoReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered by {name}'**
+  String addedByNoReward(String name);
+
+  /// No description provided for @callProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callProvider;
+
+  /// No description provided for @distanceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km from Kadapa centre · ±{metres} m'**
+  String distanceLine(String km, int metres);
+
+  /// No description provided for @flagNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No location yet'**
+  String get flagNoLocation;
+
+  /// No description provided for @flagMocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone reported a fake GPS app'**
+  String get flagMocked;
+
+  /// No description provided for @flagFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Far from Kadapa ({km} km)'**
+  String flagFar(String km);
+
+  /// No description provided for @flagNear.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is registered {metres} m away'**
+  String flagNear(String name, int metres);
+
+  /// No description provided for @flagNoCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Not called yet'**
+  String get flagNoCall;
+
+  /// No description provided for @callFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name} first'**
+  String callFirstTitle(String name);
+
+  /// No description provided for @callFirstBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else registered this person. Call them and check that they agreed to be listed and that the details are right.'**
+  String get callFirstBody;
+
+  /// No description provided for @calledAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'I called, they agreed'**
+  String get calledAgreed;
+
+  /// No description provided for @answerForNoApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer for providers without the app'**
+  String get answerForNoApp;
+
+  /// No description provided for @answerForNoAppNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the provider, then accept or decline for them.'**
+  String get answerForNoAppNote;
+
+  /// No description provided for @referralsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Referrals'**
+  String get referralsTab;
+
+  /// No description provided for @toPay.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get toPay;
+
+  /// No description provided for @paidTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paidTotal;
+
+  /// No description provided for @waitingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for first booking'**
+  String get waitingCount;
+
+  /// No description provided for @rwPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get rwPending;
+
+  /// No description provided for @rwEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get rwEarned;
+
+  /// No description provided for @rwPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get rwPaid;
+
+  /// No description provided for @rwCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get rwCancelled;
+
+  /// No description provided for @rewardFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered by {name}'**
+  String rewardFor(String name);
+
+  /// No description provided for @noUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'no UPI ID yet'**
+  String get noUpi;
+
+  /// No description provided for @markPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark paid'**
+  String get markPaid;
+
+  /// No description provided for @paidNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI reference (optional)'**
+  String get paidNoteLabel;
+
+  /// No description provided for @cancelReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reward'**
+  String get cancelReward;
+
+  /// No description provided for @cancelReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get cancelReasonLabel;
+
+  /// No description provided for @markedPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked paid.'**
+  String get markedPaid;
+
+  /// No description provided for @rewardCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward cancelled.'**
+  String get rewardCancelled;
+
+  /// No description provided for @noReferrals.
+  ///
+  /// In en, this message translates to:
+  /// **'No referrals yet.'**
+  String get noReferrals;
+
+  /// No description provided for @rRewardPoojari.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward for registering a poojari'**
+  String get rRewardPoojari;
+
+  /// No description provided for @rRewardChef.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward for registering a chef'**
+  String get rRewardChef;
+
+  /// No description provided for @rRewardHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid after their first booking. 0 = off.'**
+  String get rRewardHelp;
+
+  /// No description provided for @msgOwnNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your own number. To list yourself, use \"Register as a poojari or chef\".'**
+  String get msgOwnNumber;
+
+  /// No description provided for @msgNumberTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is already registered.'**
+  String get msgNumberTaken;
+
+  /// No description provided for @msgTenPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'You can register up to 10 people a day.'**
+  String get msgTenPerDay;
+
+  /// No description provided for @msgLocationIndia.
+  ///
+  /// In en, this message translates to:
+  /// **'Location must be in India. Turn on location and try again.'**
+  String get msgLocationIndia;
+
+  /// No description provided for @msgNeedPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval needs a photo.'**
+  String get msgNeedPhoto;
+
+  /// No description provided for @msgNeedId.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval needs an ID proof.'**
+  String get msgNeedId;
+
+  /// No description provided for @msgNeedLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval needs the location.'**
+  String get msgNeedLocation;
+
+  /// No description provided for @msgCallFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the provider to confirm before approving.'**
+  String get msgCallFirst;
+
+  /// No description provided for @msgOnlyEarnedPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only earned rewards can be marked paid.'**
+  String get msgOnlyEarnedPaid;
+
+  /// No description provided for @msgCannotCancelReward.
+  ///
+  /// In en, this message translates to:
+  /// **'This reward cannot be cancelled.'**
+  String get msgCannotCancelReward;
+
+  /// No description provided for @msgNeedsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency availability needs the provider to use the app.'**
+  String get msgNeedsApp;
+
+  /// No description provided for @msgEnterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name.'**
+  String get msgEnterName;
+
+  /// No description provided for @msgEnterFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the expected fee.'**
+  String get msgEnterFee;
+
+  /// No description provided for @msgAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo.'**
+  String get msgAddPhoto;
+
+  /// No description provided for @msgUploadId.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload the ID proof.'**
+  String get msgUploadId;
 }
 
 class _AppLocalizationsDelegate

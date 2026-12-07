@@ -1064,4 +1064,339 @@ class AppLocalizationsEn extends AppLocalizations {
   String msgBadRates(String detail) {
     return 'Check the values: $detail';
   }
+
+  @override
+  String referEarnTitle(String amount) {
+    return 'Earn $amount: register a poojari or chef';
+  }
+
+  @override
+  String get referTitleNoReward => 'Register a poojari or chef you know';
+
+  @override
+  String referPitch(String amount) {
+    return 'Know a poojari or chef? Register them with their photo, ID and location. You get $amount after their first booking.';
+  }
+
+  @override
+  String get referPitchNoReward =>
+      'Register them with their photo, ID and location.';
+
+  @override
+  String get referScreenTitle => 'Register a poojari or chef';
+
+  @override
+  String referBanner(String amount) {
+    return 'You get $amount after their first booking. We call them before listing them.';
+  }
+
+  @override
+  String get referBannerNoReward => 'We call them before listing them.';
+
+  @override
+  String get theirName => 'Their full name';
+
+  @override
+  String get theirPhone => 'Their mobile number';
+
+  @override
+  String get theirPhoneHelp =>
+      'They sign in with this number to manage their bookings.';
+
+  @override
+  String get theirPhoto => 'Their photo';
+
+  @override
+  String get theirPhotoNote => 'A clear photo of their face, taken now.';
+
+  @override
+  String get consentLabel =>
+      'They agreed to be listed and to share their photo, ID and location.';
+
+  @override
+  String get consentRequired => 'Ask them first, then tick the box.';
+
+  @override
+  String get submitReferral => 'Submit';
+
+  @override
+  String referDone(String name, String amount) {
+    return 'Thank you! We will call $name to confirm. You get $amount after their first booking.';
+  }
+
+  @override
+  String referDoneNoReward(String name) {
+    return 'Thank you! We will call $name to confirm.';
+  }
+
+  @override
+  String get registerAnother => 'Register another';
+
+  @override
+  String get myReferrals => 'People you registered';
+
+  @override
+  String refSummary(String earned, String paid) {
+    return 'Earned $earned · Paid $paid';
+  }
+
+  @override
+  String get refWaitingApproval => 'Waiting for approval';
+
+  @override
+  String get refWaitingBooking => 'Approved · reward after first booking';
+
+  @override
+  String refEarned(String amount) {
+    return 'Earned $amount · to be paid';
+  }
+
+  @override
+  String refPaid(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String get refCancelled => 'No reward';
+
+  @override
+  String get refApproved => 'Approved';
+
+  @override
+  String get upiTitle => 'UPI ID for rewards';
+
+  @override
+  String get upiNotSet => 'Add your UPI ID so we can send your rewards.';
+
+  @override
+  String get upiSaved => 'UPI ID saved.';
+
+  @override
+  String get upiInvalid => 'Enter a UPI ID like name@okaxis.';
+
+  @override
+  String get locationTitle => 'Location';
+
+  @override
+  String get locationNoteSelf =>
+      'Taken from your phone\'s GPS at your home. Only Shubhakaryam staff can see it.';
+
+  @override
+  String get locationNoteRefer =>
+      'Stand at their home and take the location. Only Shubhakaryam staff can see it.';
+
+  @override
+  String get takeLocation => 'Take location here';
+
+  @override
+  String get retakeLocation => 'Take again';
+
+  @override
+  String get gettingLocation => 'Getting location…';
+
+  @override
+  String locationSaved(int metres) {
+    return 'Location taken · ±$metres m';
+  }
+
+  @override
+  String locationRough(int metres) {
+    return 'The location is rough (±$metres m). Try again outdoors.';
+  }
+
+  @override
+  String get locationRequired => 'Take the location.';
+
+  @override
+  String get locServiceOff => 'Turn on location (GPS) and try again.';
+
+  @override
+  String get locDenied => 'Allow location to continue.';
+
+  @override
+  String get locDeniedForever =>
+      'Location is blocked for this app. Allow it in your phone settings.';
+
+  @override
+  String get locFailed =>
+      'Could not get the location. Go outside or near a window and try again.';
+
+  @override
+  String get locMocked =>
+      'Your phone is using a fake location app. Turn it off and try again.';
+
+  @override
+  String get openMap => 'Open map';
+
+  @override
+  String get addLocationNote => 'Add your location. It is needed for approval.';
+
+  @override
+  String get noAppChip => 'No app yet';
+
+  @override
+  String addedByLine(String name, String amount) {
+    return 'Registered by $name · reward $amount';
+  }
+
+  @override
+  String addedByNoReward(String name) {
+    return 'Registered by $name';
+  }
+
+  @override
+  String get callProvider => 'Call';
+
+  @override
+  String distanceLine(String km, int metres) {
+    return '$km km from Kadapa centre · ±$metres m';
+  }
+
+  @override
+  String get flagNoLocation => 'No location yet';
+
+  @override
+  String get flagMocked => 'Phone reported a fake GPS app';
+
+  @override
+  String flagFar(String km) {
+    return 'Far from Kadapa ($km km)';
+  }
+
+  @override
+  String flagNear(String name, int metres) {
+    return '$name is registered $metres m away';
+  }
+
+  @override
+  String get flagNoCall => 'Not called yet';
+
+  @override
+  String callFirstTitle(String name) {
+    return 'Call $name first';
+  }
+
+  @override
+  String get callFirstBody =>
+      'Someone else registered this person. Call them and check that they agreed to be listed and that the details are right.';
+
+  @override
+  String get calledAgreed => 'I called, they agreed';
+
+  @override
+  String get answerForNoApp => 'Answer for providers without the app';
+
+  @override
+  String get answerForNoAppNote =>
+      'Call the provider, then accept or decline for them.';
+
+  @override
+  String get referralsTab => 'Referrals';
+
+  @override
+  String get toPay => 'To pay';
+
+  @override
+  String get paidTotal => 'Paid';
+
+  @override
+  String get waitingCount => 'Waiting for first booking';
+
+  @override
+  String get rwPending => 'Waiting';
+
+  @override
+  String get rwEarned => 'To pay';
+
+  @override
+  String get rwPaid => 'Paid';
+
+  @override
+  String get rwCancelled => 'Cancelled';
+
+  @override
+  String rewardFor(String name) {
+    return 'Registered by $name';
+  }
+
+  @override
+  String get noUpi => 'no UPI ID yet';
+
+  @override
+  String get markPaid => 'Mark paid';
+
+  @override
+  String get paidNoteLabel => 'UPI reference (optional)';
+
+  @override
+  String get cancelReward => 'Cancel reward';
+
+  @override
+  String get cancelReasonLabel => 'Reason';
+
+  @override
+  String get markedPaid => 'Marked paid.';
+
+  @override
+  String get rewardCancelled => 'Reward cancelled.';
+
+  @override
+  String get noReferrals => 'No referrals yet.';
+
+  @override
+  String get rRewardPoojari => 'Reward for registering a poojari';
+
+  @override
+  String get rRewardChef => 'Reward for registering a chef';
+
+  @override
+  String get rRewardHelp => 'Paid after their first booking. 0 = off.';
+
+  @override
+  String get msgOwnNumber =>
+      'This is your own number. To list yourself, use \"Register as a poojari or chef\".';
+
+  @override
+  String get msgNumberTaken => 'This number is already registered.';
+
+  @override
+  String get msgTenPerDay => 'You can register up to 10 people a day.';
+
+  @override
+  String get msgLocationIndia =>
+      'Location must be in India. Turn on location and try again.';
+
+  @override
+  String get msgNeedPhoto => 'Approval needs a photo.';
+
+  @override
+  String get msgNeedId => 'Approval needs an ID proof.';
+
+  @override
+  String get msgNeedLocation => 'Approval needs the location.';
+
+  @override
+  String get msgCallFirst => 'Call the provider to confirm before approving.';
+
+  @override
+  String get msgOnlyEarnedPaid => 'Only earned rewards can be marked paid.';
+
+  @override
+  String get msgCannotCancelReward => 'This reward cannot be cancelled.';
+
+  @override
+  String get msgNeedsApp =>
+      'Emergency availability needs the provider to use the app.';
+
+  @override
+  String get msgEnterName => 'Enter the name.';
+
+  @override
+  String get msgEnterFee => 'Enter the expected fee.';
+
+  @override
+  String get msgAddPhoto => 'Add a photo.';
+
+  @override
+  String get msgUploadId => 'Upload the ID proof.';
 }

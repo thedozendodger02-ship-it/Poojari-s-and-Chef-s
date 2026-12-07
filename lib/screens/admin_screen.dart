@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../logic/auction_rules.dart';
 import '../logic/commission.dart';
+import '../logic/location.dart';
 import '../main.dart';
 import '../l10n/l10n.dart';
 import '../models/models.dart';
@@ -20,7 +21,7 @@ class AdminScreen extends StatelessWidget {
     final l = context.l;
     final pendingCount = repo.allProviders.where((p) => !p.verified).length;
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -33,9 +34,10 @@ class AdminScreen extends StatelessWidget {
           Tab(text: pendingCount == 0 ? l.providersTab : l.providersNew(pendingCount)),
           Tab(text: l.ratesTab),
           Tab(text: l.usersTab),
+          Tab(text: l.referralsTab),
           Tab(text: l.earningsTab),
         ]),
-        const Expanded(child: TabBarView(children: [_Providers(), _Rates(), _Users(), _Earnings()])),
+        const Expanded(child: TabBarView(children: [_Providers(), _Rates(), _Users(), _Referrals(), _Earnings()])),
       ]),
     );
   }
@@ -67,6 +69,7 @@ class _ProvidersState extends State<_Providers> {
         onSelectionChanged: (s) => setState(() => _pendingOnly = s.first),
       ),
       const SizedBox(height: 12),
+      if (repo.requestsForProvidersWithoutApp.isNotEmpty) const _AnswerForNoApp(),
       if (list.isEmpty) EmptyNote(l.nobodyWaiting),
       for (final p in list) _ProviderAdminCard(p),
     ]);
@@ -82,6 +85,10 @@ class _ProviderAdminCard extends StatelessWidget {
     final repo = RepoScope.of(context);
     final t = Theme.of(context).textTheme;
     final l = context.l;
+    final info = repo.privateInfo[p.id];
+    final reward = repo.allRewards.where((r) => r.providerId == p.id).firstOrNull;
+    final referrer = p.addedBy == null ? null : repo.users.where((u) => u.id == p.addedBy).firstOrNull;
+    final needsCall = p.addedBy != null && !(info?.callConfirmed ?? false);
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
@@ -95,13 +102,24 @@ class _ProviderAdminCard extends StatelessWidget {
               Text(p.name, style: const TextStyle(fontWeight: FontWeight.w800)),
               Text('${p.type.tr(l)} · ${p.city}', style: t.bodySmall),
               const SizedBox(height: 4),
-              StatusChip(p.verified ? l.verified : l.underReview, good: p.verified),
-              if (!p.hasPhoto) ...[const SizedBox(height: 4), StatusChip(l.noPhoto, bad: true)],
+              Wrap(spacing: 4, runSpacing: 4, children: [
+                StatusChip(p.verified ? l.verified : l.underReview, good: p.verified),
+                if (!p.hasApp) StatusChip(l.noAppChip),
+                if (!p.hasPhoto) StatusChip(l.noPhoto, bad: true),
+                if (needsCall && !p.verified) StatusChip(l.flagNoCall, bad: true),
+              ]),
               if (!p.verified && p.hasPhoto && p.idProofPath != null)
                 Padding(padding: const EdgeInsets.only(top: 4), child: Text(l.checkPhotoId, style: t.bodySmall)),
             ])),
           ]),
           const SizedBox(height: 8),
+          if (p.addedBy != null)
+            Text(reward != null
+                    ? l.addedByLine(referrer?.name ?? '?', formatInr(reward.amount))
+                    : l.addedByNoReward(referrer?.name ?? '?'),
+                style: t.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
+          if (info?.phone != null) PhoneButton(info!.phone!, label: l.callProvider),
+          _LocationLine(p, info),
           Text('${p.specialities} · ${p.languages}', style: t.bodySmall),
           Text(l.daysLine(p.availableDays.isEmpty ? l.notGiven : p.availableDays.map((d) => dayLabel(l, d)).join(', ')), style: t.bodySmall),
           const SizedBox(height: 6),
@@ -134,7 +152,7 @@ class _ProviderAdminCard extends StatelessWidget {
           Row(children: [
             if (!p.verified)
               Expanded(child: FilledButton(
-                onPressed: () => runAction(context, () => repo.setVerified(p.id, true), success: l.nowLive(p.name)),
+                onPressed: () => _approve(context, p, needsCall ? info?.phone : null, needsCall),
                 child: Text(l.approve),
               ))
             else
@@ -148,6 +166,32 @@ class _ProviderAdminCard extends StatelessWidget {
         ]),
       ),
     );
+  }
+
+  /// Someone else registered this provider: call them before approving.
+  Future<void> _approve(BuildContext context, ServiceProvider p, String? phone, bool needsCall) async {
+    final repo = RepoScope.of(context);
+    final l = context.l;
+    if (needsCall) {
+      final called = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(l.callFirstTitle(p.name)),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.callFirstBody),
+            if (phone != null) PhoneButton(phone, label: l.callProvider),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(l.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.calledAgreed)),
+          ],
+        ),
+      );
+      if (called != true || !context.mounted) return;
+      if (!await runAction(context, () => repo.confirmProviderCall(p.id))) return;
+      if (!context.mounted) return;
+    }
+    await runAction(context, () => repo.setVerified(p.id, true), success: l.nowLive(p.name));
   }
 
   Future<void> _setPrice(BuildContext context, ServiceProvider p) async {
@@ -201,6 +245,99 @@ class _PriceDialogState extends State<_PriceDialog> {
   }
 }
 
+/// Distance from Kadapa, GPS accuracy, map link and warning signs.
+class _LocationLine extends StatelessWidget {
+  const _LocationLine(this.p, this.info);
+  final ServiceProvider p;
+  final ProviderPrivate? info;
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = RepoScope.of(context);
+    final l = context.l;
+    final t = Theme.of(context).textTheme;
+    final loc = info?.location;
+    if (loc == null) return Text(l.flagNoLocation, style: t.bodySmall?.copyWith(color: AppColors.kumkum, fontWeight: FontWeight.w700));
+    final km = loc.distanceKm(kadapaCentre);
+    // Nearest other listing: many listings from one spot can mean fake entries.
+    (ServiceProvider, double)? nearest;
+    for (final o in repo.allProviders) {
+      final ol = repo.privateInfo[o.id]?.location;
+      if (o.id == p.id || ol == null) continue;
+      final d = loc.distanceKm(ol) * 1000;
+      if (nearest == null || d < nearest.$2) nearest = (o, d);
+    }
+    final flags = [
+      if (loc.mocked) l.flagMocked,
+      if (km > farFromKadapaKm) l.flagFar(km.toStringAsFixed(0)),
+      if (nearest != null && nearest.$2 < 100) l.flagNear(nearest.$1.name, nearest.$2.round()),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        const Icon(Icons.location_on_outlined, size: 18),
+        const SizedBox(width: 4),
+        Expanded(child: Text(l.distanceLine(km.toStringAsFixed(1), loc.accuracyM ?? 0), style: t.bodySmall)),
+        TextButton(
+          style: TextButton.styleFrom(minimumSize: const Size(44, 36)),
+          onPressed: () => launchUrl(loc.mapLink, mode: LaunchMode.externalApplication),
+          child: Text(l.openMap),
+        ),
+      ]),
+      for (final f in flags)
+        Row(children: [
+          const Icon(Icons.warning_amber_rounded, size: 16, color: AppColors.kumkum),
+          const SizedBox(width: 4),
+          Expanded(child: Text(f, style: t.bodySmall?.copyWith(color: AppColors.kumkum, fontWeight: FontWeight.w700))),
+        ]),
+    ]);
+  }
+}
+
+/// Booking requests for providers who do not have the app yet: an admin
+/// calls the provider and answers for them.
+class _AnswerForNoApp extends StatelessWidget {
+  const _AnswerForNoApp();
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = RepoScope.of(context);
+    final l = context.l;
+    final list = repo.requestsForProvidersWithoutApp;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('${l.answerForNoApp} (${list.length})', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      Text(l.answerForNoAppNote, style: Theme.of(context).textTheme.bodySmall),
+      const SizedBox(height: 8),
+      for (final b in list)
+        Card(
+          color: AppColors.saffronLight,
+          margin: const EdgeInsets.only(bottom: 10),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: DefaultTextStyle.merge(
+              style: const TextStyle(color: Colors.black87),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(b.providerName, style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text('${b.customerName}${b.customerLocality != null ? ' · ${areaName(context, b.customerLocality!)}' : ''}'),
+                Text('${formatSlot(b.slot)} · ${formatInr(b.price)}'),
+                if (repo.privateInfo[b.providerId]?.phone case final phone?) PhoneButton(phone, label: l.callProvider),
+                Row(children: [
+                  Expanded(child: OutlinedButton(
+                      onPressed: () => runAction(context, () => repo.respondToRequest(b.id, false), success: l.declinedMsg),
+                      child: Text(l.decline))),
+                  const SizedBox(width: 8),
+                  Expanded(child: FilledButton(
+                      onPressed: () => runAction(context, () => repo.respondToRequest(b.id, true), success: l.confirmedCanCall),
+                      child: Text(l.accept))),
+                ]),
+              ]),
+            ),
+          ),
+        ),
+      const SizedBox(height: 8),
+    ]);
+  }
+}
+
 // ------------------------------------------------------------------ rates
 class _Rates extends StatefulWidget {
   const _Rates();
@@ -216,6 +353,7 @@ class _RatesState extends State<_Rates> {
   static const _keys = [
     'platformSharePercent', 'standardCommissionPercent', 'emergencySurchargePercent', 'emergencyWindowHours',
     'demandThreshold', 'minRaise', 'maxMultipleOfCurrent', 'holdDepositPercent',
+    'referralRewardPoojari', 'referralRewardChef',
   ];
 
   /// (key, label, unit, help) for each rate.
@@ -228,6 +366,8 @@ class _RatesState extends State<_Rates> {
         ('minRaise', l.rMinRaise, '₹', ''),
         ('maxMultipleOfCurrent', l.rMaxMultiple, l.unitTimesCurrent, l.rMaxMultipleHelp),
         ('holdDepositPercent', l.rDeposit, '%', ''),
+        ('referralRewardPoojari', l.rRewardPoojari, '₹', l.rRewardHelp),
+        ('referralRewardChef', l.rRewardChef, '₹', l.rRewardHelp),
       ];
 
   int _get(AuctionRules r, String k) => switch (k) {
@@ -238,6 +378,8 @@ class _RatesState extends State<_Rates> {
         'demandThreshold' => r.demandThreshold,
         'minRaise' => r.minRaise,
         'maxMultipleOfCurrent' => r.maxMultipleOfCurrent,
+        'referralRewardPoojari' => r.referralRewardPoojari,
+        'referralRewardChef' => r.referralRewardChef,
         _ => r.holdDepositPercent,
       };
 
@@ -299,6 +441,8 @@ class _RatesState extends State<_Rates> {
                       minRaise: _v('minRaise'),
                       maxMultipleOfCurrent: _v('maxMultipleOfCurrent'),
                       holdDepositPercent: _v('holdDepositPercent'),
+                      referralRewardPoojari: _v('referralRewardPoojari'),
+                      referralRewardChef: _v('referralRewardChef'),
                     );
                     final ok = await runAction(context, () => repo.updateRules(next), success: l.ratesSaved);
                     if (!mounted) return;
@@ -363,6 +507,150 @@ class _UsersState extends State<_Users> {
         ),
     ]);
   }
+}
+
+// ------------------------------------------------------------------ referrals
+/// Rewards for registering providers. Earned after the provider's first
+/// booking; the super admin sends the money by UPI and marks it paid.
+class _Referrals extends StatelessWidget {
+  const _Referrals();
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = RepoScope.of(context);
+    final l = context.l;
+    final t = Theme.of(context).textTheme;
+    final list = [...repo.allRewards]..sort((a, b) {
+        int rank(ReferralStatus s) => switch (s) {
+              ReferralStatus.earned => 0,
+              ReferralStatus.pending => 1,
+              ReferralStatus.paid => 2,
+              ReferralStatus.cancelled => 3,
+            };
+        return rank(a.status).compareTo(rank(b.status));
+      });
+    int sum(ReferralStatus s) => list.where((r) => r.status == s).fold(0, (a, r) => a + r.amount);
+
+    Widget kpi(String value, String label) => Expanded(
+          child: Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                FittedBox(child: Text(value, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
+                Text(label, style: t.bodySmall),
+              ]),
+            ),
+          ),
+        );
+
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Row(children: [
+        kpi(formatInr(sum(ReferralStatus.earned)), l.toPay),
+        const SizedBox(width: 8),
+        kpi(formatInr(sum(ReferralStatus.paid)), l.paidTotal),
+        const SizedBox(width: 8),
+        kpi('${list.where((r) => r.status == ReferralStatus.pending).length}', l.waitingCount),
+      ]),
+      const SizedBox(height: 12),
+      if (list.isEmpty) EmptyNote(l.noReferrals),
+      for (final r in list) _RewardCard(r),
+    ]);
+  }
+}
+
+class _RewardCard extends StatelessWidget {
+  const _RewardCard(this.r);
+  final ReferralReward r;
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = RepoScope.of(context);
+    final l = context.l;
+    final t = Theme.of(context).textTheme;
+    final p = repo.allProviders.where((x) => x.id == r.providerId).firstOrNull;
+    final who = repo.users.where((u) => u.id == r.referrerId).firstOrNull;
+    final canAct = repo.isSuperAdmin && (r.status == ReferralStatus.earned || r.status == ReferralStatus.pending);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            if (p != null) ...[ProviderAvatar(p, radius: 20), const SizedBox(width: 10)],
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(p?.name ?? '—', style: const TextStyle(fontWeight: FontWeight.w800)),
+              Text(l.rewardFor(who?.name ?? '?'), style: t.bodySmall),
+            ])),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(formatInr(r.amount), style: const TextStyle(fontWeight: FontWeight.w800)),
+              StatusChip(r.status.tr(l),
+                  good: r.status == ReferralStatus.paid, bad: r.status == ReferralStatus.earned),
+            ]),
+          ]),
+          const SizedBox(height: 4),
+          Text([who?.phone, who?.upiId == null ? l.noUpi : 'UPI ${who!.upiId}'].whereType<String>().join(' · '),
+              style: t.bodySmall),
+          if (r.note.isNotEmpty) Text(r.note, style: t.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
+          if (canAct)
+            Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
+              TextButton(
+                onPressed: () async {
+                  final note = await _askNote(context, l.cancelReward, l.cancelReasonLabel);
+                  if (note != null && context.mounted) {
+                    await runAction(context, () => repo.cancelReferral(r.id, note), success: l.rewardCancelled);
+                  }
+                },
+                child: Text(l.cancelReward),
+              ),
+              if (r.status == ReferralStatus.earned)
+                FilledButton(
+                  // the theme's full-width size cannot be used inside a Row
+                  style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
+                  onPressed: () async {
+                    final note = await _askNote(context, l.markPaid, l.paidNoteLabel);
+                    if (note != null && context.mounted) {
+                      await runAction(context, () => repo.markReferralPaid(r.id, note), success: l.markedPaid);
+                    }
+                  },
+                  child: Text(l.markPaid),
+                ),
+            ]),
+        ]),
+      ),
+    );
+  }
+
+  Future<String?> _askNote(BuildContext context, String title, String label) =>
+      showDialog<String>(context: context, builder: (_) => _NoteDialog(title: title, label: label));
+}
+
+class _NoteDialog extends StatefulWidget {
+  const _NoteDialog({required this.title, required this.label});
+  final String title;
+  final String label;
+  @override
+  State<_NoteDialog> createState() => _NoteDialogState();
+}
+
+class _NoteDialogState extends State<_NoteDialog> {
+  final _c = TextEditingController();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(widget.title),
+        content: TextField(controller: _c, autofocus: true, decoration: InputDecoration(labelText: widget.label)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, _c.text.trim()), child: Text(context.l.save)),
+        ],
+      );
 }
 
 // ------------------------------------------------------------------ earnings

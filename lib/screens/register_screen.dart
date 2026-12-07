@@ -2,32 +2,40 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../logic/auction_rules.dart';
+import '../logic/location.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
-/// Register as a provider, or edit an existing listing. A face photo and an
-/// ID proof are required: families recognise the photo, staff check it
-/// against the ID.
+/// Register as a provider, edit your listing, or ([forSomeoneElse]) register
+/// a poojari or chef you know for a referral reward. A face photo, an ID
+/// proof and the location are always required: families recognise the
+/// photo, staff check it against the ID, and the location is where the
+/// provider lives.
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key, this.standalone = false});
+  const RegisterScreen({super.key, this.standalone = false, this.forSomeoneElse = false});
 
   /// Opened as its own page (with a back button).
   final bool standalone;
+
+  /// Referral: the details are someone else's, entered on the spot.
+  final bool forSomeoneElse;
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-enum _Result { submitted, updated, review }
+enum _Result { submitted, updated, review, referred }
 
 class _RegisterScreenState extends State<RegisterScreen> {
   static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
+  final _phone = TextEditingController();
   final _city = TextEditingController(text: 'Kadapa');
   final _spec = TextEditingController();
   final _lang = TextEditingController();
@@ -36,18 +44,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final Set<String> _available = {'Sat', 'Sun'};
   String? _idFile;
   bool _wasVerified = false;
-  bool _proofChanged = false; // new photo or ID on this visit
+  bool _proofChanged = false; // new photo, ID or location on this visit
   String? _doneName;
+  int _doneReward = 0;
   _Result? _result;
   String? _error;
   bool _busy = false;
+  bool _locating = false;
   bool _prefilled = false;
+
+  // Referral only: kept here until submit.
+  Uint8List? _refPhoto;
+  String _refPhotoName = 'photo.jpg';
+  Uint8List? _refId;
+  GeoPoint? _refLocation;
+  bool _consent = false;
+
+  bool get _refer => widget.forSomeoneElse;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_prefilled) return;
     _prefilled = true;
+    if (_refer) return;
     final repo = RepoScope.of(context);
     final l = repo.myListing;
     if (repo.hasPendingIdProof) _idFile = context.l.idUploadedShort;
@@ -65,19 +85,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _city, _spec, _lang, _fee]) {
+    for (final c in [_name, _phone, _city, _spec, _lang, _fee]) {
       c.dispose();
     }
     super.dispose();
   }
 
+  // ---------------------------------------------------------------- photo, ID, location
   Future<void> _pickPhoto(ImageSource source) async {
     final repo = RepoScope.of(context);
     final l = context.l;
     final XFile? f;
     try {
-      f = await ImagePicker().pickImage(
-          source: source, maxWidth: 800, imageQuality: 80, preferredCameraDevice: CameraDevice.front);
+      f = await ImagePicker().pickImage(source: source, maxWidth: 800, imageQuality: 80,
+          preferredCameraDevice: _refer ? CameraDevice.rear : CameraDevice.front);
     } on PlatformException {
       if (mounted) showMessage(context, l.genericError);
       return;
@@ -85,6 +106,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (f == null || !mounted) return;
     final bytes = await f.readAsBytes();
     if (!mounted) return;
+    if (_refer) {
+      setState(() {
+        _refPhoto = bytes;
+        _refPhotoName = f!.name;
+      });
+      return;
+    }
     await _upload(() => repo.uploadPhoto(bytes, f!.name), l.photoUploaded);
   }
 
@@ -99,12 +127,52 @@ class _RegisterScreenState extends State<RegisterScreen> {
       showMessage(context, l.fileTooBig);
       return;
     }
+    if (_refer) {
+      setState(() {
+        _refId = bytes;
+        _idFile = f.name;
+      });
+      return;
+    }
     if (await _upload(() => repo.uploadIdProof(bytes, f.name), l.idUploadedMsg)) {
       setState(() => _idFile = f.name);
     }
   }
 
-  Future<bool> _upload(Future<String?> Function() job, String success) async {
+  Future<void> _takeLocation() async {
+    final repo = RepoScope.of(context);
+    final l = context.l;
+    setState(() => _locating = true);
+    GeoPoint? point;
+    String? problem;
+    try {
+      point = await captureLocation();
+      if (point.mocked) problem = l.locMocked;
+    } on LocationException catch (e) {
+      problem = locationMessage(l, e.problem);
+    } catch (_) {
+      problem = l.locFailed;
+    }
+    if (!mounted) return;
+    setState(() => _locating = false);
+    if (problem != null || point == null) {
+      showMessage(context, problem ?? l.locFailed);
+      return;
+    }
+    final p = point;
+    if ((p.accuracyM ?? 0) > 100) showMessage(context, l.locationRough(p.accuracyM!));
+    if (_refer) {
+      if (!p.inIndia) {
+        showMessage(context, l.msgLocationIndia);
+        return;
+      }
+      setState(() => _refLocation = p);
+      return;
+    }
+    await _upload(() => repo.setMyLocation(p), null);
+  }
+
+  Future<bool> _upload(Future<String?> Function() job, String? success) async {
     setState(() => _busy = true);
     final ok = await runAction(context, job, success: success);
     if (!mounted) return ok;
@@ -115,31 +183,51 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return ok;
   }
 
+  GeoPoint? _location() {
+    if (_refer) return _refLocation;
+    final repo = RepoScope.of(context);
+    final listing = repo.myListing;
+    return repo.pendingLocation ?? (listing == null ? null : repo.privateInfo[listing.id]?.location);
+  }
+
+  // ---------------------------------------------------------------- submit
   Future<void> _submit() async {
     final repo = RepoScope.of(context);
     final l = context.l;
     final listing = repo.myListing;
     final formOk = _form.currentState!.validate();
-    final hasPhoto = repo.pendingPhoto != null || (listing?.hasPhoto ?? false);
-    final hasId = repo.hasPendingIdProof || listing?.idProofPath != null;
-    setState(() => _error = !hasPhoto ? l.photoRequired : !hasId ? l.idRequired : null);
+    final hasPhoto = _refer ? _refPhoto != null : repo.pendingPhoto != null || (listing?.hasPhoto ?? false);
+    final hasId = _refer ? _refId != null : repo.hasPendingIdProof || listing?.idProofPath != null;
+    setState(() => _error = !hasPhoto
+        ? l.photoRequired
+        : !hasId
+            ? l.idRequired
+            : _location() == null
+                ? l.locationRequired
+                : _refer && !_consent
+                    ? l.consentRequired
+                    : null);
     if (!formOk || _error != null) return;
 
     var name = _name.text.trim();
     if (_type == ProviderType.chef && !name.startsWith('Chef')) name = 'Chef $name';
     final fee = int.parse(_fee.text);
+    final specialities = _spec.text.trim().isEmpty ? 'General' : _spec.text.trim();
+    final languages = _lang.text.trim().isEmpty ? 'Telugu' : _lang.text.trim();
     setState(() => _busy = true);
-    final err = await repo.registerProvider(ServiceProvider(
-      id: repo.me?.id ?? '',
-      type: _type,
-      name: name,
-      specialities: _spec.text.trim().isEmpty ? 'General' : _spec.text.trim(),
-      languages: _lang.text.trim().isEmpty ? 'Telugu' : _lang.text.trim(),
-      city: _city.text.trim(),
-      baseFee: fee,
-      expectedFee: fee,
-      availableDays: {..._available},
-    ));
+    final String? err;
+    if (_refer) {
+      err = await repo.referProvider(ReferralDraft(
+        type: _type, name: name, phone: digits10(_phone.text), specialities: specialities, languages: languages,
+        expectedFee: fee, availableDays: {..._available}, photo: _refPhoto!, photoName: _refPhotoName,
+        idProof: _refId!, idProofName: _idFile ?? 'id.jpg', location: _refLocation!,
+      ));
+    } else {
+      err = await repo.registerProvider(ServiceProvider(
+        id: repo.me?.id ?? '', type: _type, name: name, specialities: specialities, languages: languages,
+        city: _city.text.trim(), baseFee: fee, expectedFee: fee, availableDays: {..._available},
+      ));
+    }
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -148,20 +236,38 @@ class _RegisterScreenState extends State<RegisterScreen> {
         return;
       }
       _doneName = name;
-      _result = !_wasVerified
-          ? _Result.submitted
-          : _proofChanged ? _Result.review : _Result.updated;
+      _doneReward = repo.rules.referralReward(_type);
+      _result = _refer
+          ? _Result.referred
+          : !_wasVerified
+              ? _Result.submitted
+              : _proofChanged ? _Result.review : _Result.updated;
     });
   }
 
+  void _reset() => setState(() {
+        _result = null;
+        _error = null;
+        for (final c in [_name, _phone, _spec, _lang]) {
+          c.clear();
+        }
+        _refPhoto = null;
+        _refId = null;
+        _idFile = null;
+        _refLocation = null;
+        _consent = false;
+      });
+
+  // ---------------------------------------------------------------- views
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final l = context.l;
-    final editing = RepoScope.of(context).myListing != null;
+    final editing = !_refer && RepoScope.of(context).myListing != null;
     final body = _result != null ? _doneView(l) : _formView(t, l, editing);
     if (!widget.standalone) return body;
-    return Scaffold(appBar: AppBar(title: Text(editing ? l.myListing : l.joinProvider)), body: body);
+    final title = _refer ? l.referScreenTitle : editing ? l.myListing : l.joinProvider;
+    return Scaffold(appBar: AppBar(title: Text(title)), body: body);
   }
 
   Widget _doneView(AppLocalizations l) => ListView(padding: const EdgeInsets.all(16), children: [
@@ -173,10 +279,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 _Result.updated => l.savedUpdated,
                 _Result.review => l.savedReview,
                 _Result.submitted => l.submittedNote(_doneName!),
+                _Result.referred => _doneReward > 0
+                    ? l.referDone(_doneName!, formatInr(_doneReward))
+                    : l.referDoneNoReward(_doneName!),
               },
               style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w600)),
         ),
         const SizedBox(height: 12),
+        if (_result == _Result.referred)
+          OutlinedButton(onPressed: _reset, child: Text(l.registerAnother)),
+        const SizedBox(height: 8),
         if (widget.standalone)
           FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.done)),
       ]);
@@ -194,14 +306,55 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return ProviderPhotoHeader(preview);
   }
 
+  Widget _locationSection(TextTheme t, AppLocalizations l) {
+    final loc = _location();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(l.locationTitle, style: t.titleSmall),
+      const SizedBox(height: 4),
+      Text(_refer ? l.locationNoteRefer : l.locationNoteSelf, style: t.bodySmall),
+      const SizedBox(height: 6),
+      if (loc != null)
+        Row(children: [
+          const Icon(Icons.location_on, color: AppColors.leaf),
+          const SizedBox(width: 6),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.locationSaved(loc.accuracyM ?? 0),
+                style: const TextStyle(color: AppColors.leaf, fontWeight: FontWeight.w700)),
+            Text(loc.label, style: t.bodySmall),
+          ])),
+          TextButton(
+            onPressed: () => launchUrl(loc.mapLink, mode: LaunchMode.externalApplication),
+            child: Text(l.openMap),
+          ),
+        ]),
+      OutlinedButton.icon(
+        onPressed: _busy || _locating ? null : _takeLocation,
+        icon: _locating
+            ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.my_location),
+        label: Text(_locating ? l.gettingLocation : loc == null ? l.takeLocation : l.retakeLocation),
+      ),
+    ]);
+  }
+
   Widget _formView(TextTheme t, AppLocalizations l, bool editing) {
     const gap = SizedBox(height: 12);
     final repo = RepoScope.of(context);
-    final listing = repo.myListing;
+    final listing = _refer ? null : repo.myListing;
+    final reward = repo.rules.referralReward(_type);
     return Form(
       key: _form,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-        if (!widget.standalone) ...[PageTitle(l.joinProvider), gap],
+        if (!widget.standalone) ...[PageTitle(_refer ? l.referScreenTitle : l.joinProvider), gap],
+        if (_refer) ...[
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: AppColors.saffronLight, borderRadius: BorderRadius.circular(12)),
+            child: Text(reward > 0 ? l.referBanner(formatInr(reward)) : l.referBannerNoReward,
+                style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.w600)),
+          ),
+          gap,
+        ],
         SegmentedButton<ProviderType>(
           segments: [
             ButtonSegment(value: ProviderType.poojari, label: Text(l.typePoojari)),
@@ -211,10 +364,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
           onSelectionChanged: editing ? null : (s) => setState(() => _type = s.first),
         ),
         const SizedBox(height: 16),
-        Text(l.yourPhoto, style: t.titleSmall),
+        Text(_refer ? l.theirPhoto : l.yourPhoto, style: t.titleSmall),
         const SizedBox(height: 6),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _photoPreview(listing, repo.pendingPhoto),
+          _photoPreview(listing, _refer ? _refPhoto : repo.pendingPhoto),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             OutlinedButton.icon(
@@ -229,17 +382,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
               label: Text(l.chooseFromGallery),
             ),
             const SizedBox(height: 6),
-            Text(l.photoNote, style: t.bodySmall),
+            Text(_refer ? l.theirPhotoNote : l.photoNote, style: t.bodySmall),
           ])),
         ]),
         const SizedBox(height: 16),
-        TextFormField(controller: _name, decoration: InputDecoration(labelText: l.fullName),
-            autofillHints: const [AutofillHints.name],
+        TextFormField(controller: _name, decoration: InputDecoration(labelText: _refer ? l.theirName : l.fullName),
+            autofillHints: _refer ? null : const [AutofillHints.name],
             onChanged: (_) => setState(() {}), // initials in the preview
             validator: (v) => (v ?? '').trim().isEmpty ? l.enterName : null),
         gap,
-        TextFormField(controller: _city, decoration: InputDecoration(labelText: l.cityArea)),
-        gap,
+        if (_refer) ...[
+          TextFormField(
+            controller: _phone,
+            keyboardType: TextInputType.phone,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
+            decoration: InputDecoration(labelText: l.theirPhone, prefixText: '+91 ', helperText: l.theirPhoneHelp),
+            validator: (v) => isValidMobile(v ?? '') ? null : l.invalidPhone,
+          ),
+          gap,
+        ] else ...[
+          TextFormField(controller: _city, decoration: InputDecoration(labelText: l.cityArea)),
+          gap,
+        ],
         TextFormField(controller: _spec, decoration: InputDecoration(
             labelText: l.specialities,
             hintText: _type == ProviderType.poojari ? l.specHintPoojari : l.specHintChef)),
@@ -266,12 +430,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 onSelected: (on) => setState(() => on ? _available.add(d) : _available.remove(d))),
         ]),
         gap,
+        _locationSection(t, l),
+        const SizedBox(height: 16),
         OutlinedButton.icon(
           onPressed: _busy ? null : _pickId,
           icon: Icon(_idFile == null ? Icons.upload_file : Icons.check_circle, color: _idFile == null ? null : AppColors.leaf),
           label: Text(_idFile == null ? l.uploadId : l.idUploadedFile(_idFile!)),
         ),
         Text(l.idNote, style: t.bodySmall),
+        if (_refer) ...[
+          gap,
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _consent,
+            onChanged: (v) => setState(() => _consent = v ?? false),
+            title: Text(l.consentLabel),
+          ),
+        ],
         const SizedBox(height: 20),
         if (_error != null)
           Padding(
@@ -279,7 +455,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         FilledButton(onPressed: _busy ? null : _submit,
-            child: Text(_busy ? l.saving : editing ? l.saveChanges : l.submitVerify)),
+            child: Text(_busy
+                ? l.saving
+                : _refer ? l.submitReferral : editing ? l.saveChanges : l.submitVerify)),
       ]),
     );
   }

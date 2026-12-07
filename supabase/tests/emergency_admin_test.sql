@@ -15,6 +15,8 @@ set role authenticated;
 -- provider asks ₹20,000; it is stored as a request, not a price they control
 select t.login('00000000-0000-0000-0000-00000000000c');
 insert into providers (id, type, display_name, base_fee, expected_fee) values (auth.uid(), 'chef', 'Chef Lakshmi', 20000, 20000);
+update providers set photo_path = 'c/photo.jpg', id_proof_path = 'c/id.png' where id = auth.uid();
+select set_listing_location(auth.uid(), 14.47, 78.83, 20, false);
 select t.expect_error($$update providers set base_fee = 30000 where id = auth.uid()$$, 'Only the super admin can set prices');
 update providers set specialities = 'Satvik meals', emergency_available = true where id = auth.uid();
 

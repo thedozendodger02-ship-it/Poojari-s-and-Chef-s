@@ -98,6 +98,37 @@ exchanged only after acceptance. Requests not taken in time expire.
 - A new photo or ID on an approved listing sends it back for review (database rule).
 - The demo pictures in `assets/demo/` are drawings, not real people.
 
+## Referrals: register a poojari or chef, earn a reward
+
+- Anyone signed in can register a poojari or chef they know (Account → "Earn ₹100").
+  They enter the provider's name, **mobile number**, photo, ID proof and **location
+  taken with the phone's GPS at the provider's home**, and tick that the provider agreed.
+- Reward amounts are set by the super admin in Rates & rules (poojari ₹100, chef ₹100
+  to start; 0 turns it off). The amount is fixed when the person is registered.
+- A reward is **earned only after that provider's first booking has taken place**
+  (a confirmed or won booking, or an accepted emergency, whose time has passed).
+  It is checked every 15 minutes (`award_referrals`).
+- There is no payment gateway yet: the super admin sends the money by UPI to the
+  referrer's UPI ID (shown in Admin → Referrals) and taps "Mark paid".
+- Fraud checks: valid 10-digit number, each number registered once, not your own
+  number (also cancelled if you later sign in with it), up to 10 a day, files must be
+  your own uploads, location must be in India. Admins see a warning for a fake-GPS app,
+  a location far from Kadapa, or another listing within 100 m.
+- Before approving a referred listing, an admin must **call the provider** and confirm
+  they agreed ("I called, they agreed").
+- A referred provider does not need the app. Their booking requests appear in
+  Admin → Providers under "Answer for providers without the app"; staff call them and
+  accept or decline for them. When the provider signs in with that number, the listing
+  becomes theirs (`claim_my_listing`).
+
+## Location
+
+- Every listing needs a location before approval (self-registered too). It is taken
+  from the phone's GPS; a fake-GPS app is refused.
+- Phone numbers and locations are kept in `provider_private`, readable only by admins,
+  the provider and the person who registered them. Families never see them.
+- A new location on an approved listing sends it back for review.
+
 ## How the rules are enforced
 
 Everything about money and bidding runs inside the database, so a modified app
@@ -134,5 +165,7 @@ The numbers live in the `app_rules` table and are edited in Admin → Rates & ru
 
 - Payments (Razorpay Route to split each payment) and the 20% hold deposit.
 - A native Telugu speaker should review the wording in `tool/strings.py`.
-- Push notifications (new emergency request, outbid, request answered).
+- Push notifications (new emergency request, outbid, request answered) and an SMS
+  to a referred provider telling them they were registered.
+- Paying referral rewards automatically (now: UPI by hand, then "Mark paid").
 - Ratings and reviews after a booking.

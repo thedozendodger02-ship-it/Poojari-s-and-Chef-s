@@ -46,6 +46,8 @@ set role authenticated;
 select t.login('00000000-0000-0000-0000-00000000000b');
 insert into providers (id, type, display_name, base_fee, verified, rating)
 values (auth.uid(), 'poojari', 'Pt. Raghavendra Sharma', 5100, true, 5.0);
+update providers set photo_path = 'b/photo.jpg', id_proof_path = 'b/id.png' where id = auth.uid();
+select set_listing_location(auth.uid(), 14.4673, 78.8242, 12, false);
 do $$ begin
   assert (select not verified and rating is null from providers), 'self-verification blocked';
 end $$;

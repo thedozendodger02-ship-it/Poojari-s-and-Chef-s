@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../logic/auction_rules.dart';
 import '../logic/commission.dart';
+import '../logic/location.dart';
 import '../models/models.dart';
 
 /// Everything the app reads and changes. Two implementations: sample data
@@ -76,6 +77,20 @@ abstract class BookingRepository extends ChangeNotifier {
   Uint8List? get pendingPhoto;
   bool get hasPendingIdProof;
 
+  /// Every listing needs its location. Taken before the listing exists, it
+  /// is kept here and saved on registration. On an approved listing a new
+  /// location sends it back for review.
+  GeoPoint? get pendingLocation;
+  Future<String?> setMyLocation(GeoPoint point);
+
+  // ---- referrals: anyone can register a poojari or chef they know
+  /// Phone and location, for listings I may see them for (admins: all).
+  Map<String, ProviderPrivate> get privateInfo;
+  List<ServiceProvider> get myReferredProviders;
+  List<ReferralReward> get myRewards;
+  Future<String?> referProvider(ReferralDraft draft);
+  Future<String?> setUpiId(String upiId);
+
   // ---- admin and super admin
   List<ServiceProvider> get allProviders;         // includes unverified
   List<Profile> get users;
@@ -85,7 +100,26 @@ abstract class BookingRepository extends ChangeNotifier {
   Future<String?> updateRules(AuctionRules rules);               // super admin
   Future<String?> setRole(String userId, UserRole role);         // super admin
   Future<String?> idProofLink(String providerId);
+
+  /// Pending requests for providers who have no app yet; admins answer them.
+  List<BookingRequest> get requestsForProvidersWithoutApp;
+  List<ReferralReward> get allRewards;
+  Future<String?> confirmProviderCall(String providerId);           // admin
+  Future<String?> markReferralPaid(String rewardId, String note);   // super admin
+  Future<String?> cancelReferral(String rewardId, String note);     // super admin
 }
+
+/// Mirrors the database rule: null when a listing may be approved.
+String? listingProblem(ServiceProvider p, ProviderPrivate? info) {
+  if (!p.hasPhoto) return 'Approval needs a photo.';
+  if (p.idProofPath == null) return 'Approval needs an ID proof.';
+  if (info?.location == null) return 'Approval needs the location.';
+  if (p.addedBy != null && !(info?.callConfirmed ?? false)) return 'Call the provider to confirm before approving.';
+  return null;
+}
+
+final _upiPattern = RegExp(r'^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,64}$');
+bool isValidUpi(String v) => _upiPattern.hasMatch(v.trim());
 
 class MockBookingRepository extends BookingRepository {
   MockBookingRepository({bool simulateRivals = true, DateTime Function()? clock})
@@ -114,8 +148,9 @@ class MockBookingRepository extends BookingRepository {
   static const _admin = Profile(id: 'u9', name: 'Platform staff', phone: '+91 90000 99999', role: UserRole.admin);
   static const _super = Profile(id: 'u0', name: 'Owner', phone: '+91 90000 00000', role: UserRole.superAdmin);
   Profile _me = _customer;
+  final Map<String, String> _upi = {};
   @override
-  Profile get me => _me;
+  Profile get me => _me.copyWith(upiId: _upi[_me.id]);
 
   @override
   void switchDemoRole(UserRole role) {
@@ -141,18 +176,21 @@ class MockBookingRepository extends BookingRepository {
   final Map<String, String> _emergencyOwner = {};   // request id -> user id
   final List<({String providerId, DateTime when})> bookingRequests = [];
   final List<EarningEntry> _pastEarnings = [];
+  final Map<String, ProviderPrivate> _private = {};
+  final List<ReferralReward> _rewards = [];
 
   static const _rivals = ['Family in Ravindra Nagar', 'Family in Nagarajupet', 'Family in Maruthi Nagar', 'Family in Yerramukkapalli'];
 
   void _seed() {
     ServiceProvider p(String id, ProviderType t, String n, String sp, String lang, int base, double? r, int bk,
-            {bool verified = true, bool emergency = false, int? expected}) =>
+            {bool verified = true, bool emergency = false, int? expected, bool app = true, String? addedBy}) =>
         ServiceProvider(
           id: id, type: t, name: n, specialities: sp, languages: lang, city: 'Kadapa',
           baseFee: base, expectedFee: expected ?? base, rating: r, completedBookings: bk,
           availableDays: const {'Sat', 'Sun'}, verified: verified, emergencyAvailable: emergency,
           idProofPath: verified ? 'id-proofs/$id/aadhaar.jpg' : 'id-proofs/$id/pan.pdf',
           photoUrl: 'asset:assets/demo/$id.png',
+          userId: app ? id : null, addedBy: addedBy,
         );
     allProviders.addAll([
       p('p1', ProviderType.poojari, 'Pt. Raghavendra Sharma', 'Vedic homam, Satyanarayan vratam', 'Telugu, Sanskrit', 5100, 4.9, 312, emergency: true),
@@ -160,10 +198,33 @@ class MockBookingRepository extends BookingRepository {
       p('p3', ProviderType.poojari, 'Acharya Mohan Joshi', 'Weddings, upanayanam', 'Telugu, Sanskrit', 11000, 4.8, 241),
       p('c1', ProviderType.chef, 'Chef Lakshmi Narayanan', 'Satvik South Indian, banana-leaf meals', 'Per 50 guests', 18000, 4.9, 156, emergency: true),
       p('c2', ProviderType.chef, 'Chef Arjun Rao', 'Andhra wedding feasts, pulihora, bobbatlu', 'Per 50 guests', 25000, 4.6, 97),
-      p('c3', ProviderType.chef, 'Chef Ramana Reddy', 'Rayalaseema meals, ragi sangati', 'Per 50 guests', 15000, 4.8, 130),
-      p('p4', ProviderType.poojari, 'Pt. Srinivasa Charyulu', 'Vratams, nakshatra shanti', 'Telugu, Sanskrit', 4500, null, 0, verified: false, expected: 4500),
+      // Registered by the demo family (referral) and has no app: admins answer for him.
+      p('c3', ProviderType.chef, 'Chef Ramana Reddy', 'Rayalaseema meals, ragi sangati', 'Per 50 guests', 15000, 4.8, 130,
+          app: false, addedBy: 'u1'),
+      p('p4', ProviderType.poojari, 'Pt. Srinivasa Charyulu', 'Vratams, nakshatra shanti', 'Telugu, Sanskrit', 4500, null, 0,
+          verified: false, expected: 4500, app: false, addedBy: 'u1'),
       p('c4', ProviderType.chef, 'Chef Padmavathi', 'Tiffins and small functions', 'Per 50 guests', 12000, null, 0, verified: false, expected: 12000),
     ]);
+    // Phones and locations around Kadapa. c4 shows the fake-GPS warning.
+    void priv(String id, String phone, double lat, double lng, {bool mocked = false, bool called = true}) =>
+        _private[id] = ProviderPrivate(providerId: id, phone: phone,
+            location: GeoPoint(lat, lng, accuracyM: 12, mocked: mocked), callConfirmed: called);
+    priv('p1', '+91 90000 11111', 14.4702, 78.8231);
+    priv('p2', '+91 90000 22222', 14.4815, 78.8170);
+    priv('p3', '+91 90000 33333', 14.4589, 78.8402);
+    priv('c1', '+91 90000 44444', 14.4651, 78.8105);
+    priv('c2', '+91 90000 55555', 14.4930, 78.8311);
+    priv('c3', '+91 97000 66666', 14.4522, 78.8290);
+    priv('p4', '+91 97000 12345', 14.4760, 78.8015, called: false);
+    priv('c4', '+91 90000 77777', 14.4761, 78.8016, mocked: true);
+    final ago = _now();
+    _rewards.addAll([
+      ReferralReward(id: 'rw1', providerId: 'c3', referrerId: 'u1', amount: 100, status: ReferralStatus.earned,
+          createdAt: ago.subtract(const Duration(days: 40))),
+      ReferralReward(id: 'rw2', providerId: 'p4', referrerId: 'u1', amount: 100, status: ReferralStatus.pending,
+          createdAt: ago.subtract(const Duration(days: 1))),
+    ]);
+
     users = [_customer, _providerUser, _admin, _super,
       const Profile(id: 'u2', name: 'Ramesh Kumar', phone: '+91 98665 22222', locality: 'Maruthi Nagar'),
       const Profile(id: 'u3', name: 'Sujatha', phone: '+91 94400 33333', locality: 'Prakash Nagar')];
@@ -191,7 +252,7 @@ class MockBookingRepository extends BookingRepository {
         id: id, providerId: pid, providerName: pr.name, providerType: pr.type,
         customerName: c.name, customerLocality: c.locality, slot: slot, status: st, price: pr.baseFee,
         providerPhone: booked ? '+91 90000 11111' : null, customerPhone: booked ? c.phone : null,
-        providerPayout: booked ? pr.baseFee : null, iAmCustomer: c.id == _customer.id,
+        providerPayout: booked ? pr.baseFee : null, iAmCustomer: c.id == _customer.id, providerHasApp: pr.hasApp,
       );
     }
     _bookings.addAll([
@@ -261,7 +322,8 @@ class MockBookingRepository extends BookingRepository {
     bookingRequests.add((providerId: providerId, when: when));
     _bookings.insert(0, BookingRequest(
       id: _id(), providerId: p.id, providerName: p.name, providerType: p.type, customerName: me.name,
-      customerLocality: me.locality, slot: when, status: BookingStatus.pending, price: p.baseFee));
+      customerLocality: me.locality, slot: when, status: BookingStatus.pending, price: p.baseFee,
+      providerHasApp: p.hasApp));
     notifyListeners();
     return 'Request sent. The provider confirms within 2 hours; you pay '
         '${rules.holdDepositPercent}% to hold the slot.';
@@ -354,13 +416,13 @@ class MockBookingRepository extends BookingRepository {
   @override
   ServiceProvider? get myListing {
     for (final p in allProviders) {
-      if (p.id == me.id) return p;
+      if (p.userId == me.id) return p;
     }
     return null;
   }
 
   @override
-  List<BookingRequest> get incomingRequests => _bookings.where((b) => b.providerId == me.id).toList();
+  List<BookingRequest> get incomingRequests => _bookings.where((b) => b.providerId == myListing?.id).toList();
 
   @override
   List<EmergencyRequest> get openEmergencies {
@@ -373,12 +435,12 @@ class MockBookingRepository extends BookingRepository {
 
   @override
   List<EmergencyRequest> get myEmergencyJobs =>
-      _emergencies.where((e) => e.status == EmergencyStatus.accepted && e.providerId == me.id).toList();
+      _emergencies.where((e) => e.status == EmergencyStatus.accepted && e.providerId == myListing?.id).toList();
 
   @override
   Future<String?> registerProvider(ServiceProvider p) async {
     final listing = ServiceProvider(
-      id: me.id, type: p.type, name: p.name, specialities: p.specialities,
+      id: myListing?.id ?? me.id, userId: me.id, type: p.type, name: p.name, specialities: p.specialities,
       languages: p.languages, city: p.city, baseFee: myListing?.baseFee ?? p.expectedFee ?? p.baseFee,
       expectedFee: p.expectedFee ?? p.baseFee,
       availableDays: p.availableDays, idProofPath: p.idProofPath ?? _pendingIdProof ?? myListing?.idProofPath,
@@ -386,6 +448,11 @@ class MockBookingRepository extends BookingRepository {
       photoUrl: myListing?.photoUrl, photoBytes: pendingPhoto ?? myListing?.photoBytes);
     allProviders.removeWhere((x) => x.id == listing.id);
     allProviders.add(listing);
+    final loc = pendingLocation;
+    if (loc != null || _private[listing.id] == null) {
+      _private[listing.id] = ProviderPrivate(providerId: listing.id, phone: _private[listing.id]?.phone ?? me.phone,
+          location: loc ?? _private[listing.id]?.location);
+    }
     notifyListeners();
     return null;
   }
@@ -406,7 +473,9 @@ class MockBookingRepository extends BookingRepository {
   @override
   Future<String?> respondToRequest(String requestId, bool accept) async {
     final b = _bookings.firstWhere((x) => x.id == requestId);
-    if (b.status != BookingStatus.pending) return 'Request not found or already answered.';
+    final provider = allProviders.where((p) => p.id == b.providerId).firstOrNull;
+    final allowed = b.providerId == myListing?.id || (isAdmin && provider != null && !provider.hasApp);
+    if (b.status != BookingStatus.pending || !allowed) return 'Request not found or already answered.';
     b.status = accept ? BookingStatus.confirmed : BookingStatus.declined;
     if (accept) {
       final s = CommissionSplit.standard(price: b.price, commissionPercent: rules.standardCommissionPercent);
@@ -477,6 +546,11 @@ class MockBookingRepository extends BookingRepository {
   @override
   Future<String?> setVerified(String providerId, bool verified) async {
     if (!isAdmin) return 'Admins only.';
+    final p = allProviders.firstWhere((x) => x.id == providerId);
+    if (verified && !p.verified) {
+      final problem = listingProblem(p, _private[providerId]);
+      if (problem != null) return problem;
+    }
     _replace(allProviders.firstWhere((x) => x.id == providerId).copyWith(verified: verified));
     return null;
   }
@@ -511,6 +585,122 @@ class MockBookingRepository extends BookingRepository {
 
   @override
   Future<String?> idProofLink(String providerId) async => null;
+
+  // ---------------------------------------------------------------- location and referrals
+  @override
+  GeoPoint? pendingLocation;
+
+  @override
+  Future<String?> setMyLocation(GeoPoint point) async {
+    if (!point.inIndia) return 'Location must be in India. Turn on location and try again.';
+    pendingLocation = point;
+    final l = myListing;
+    if (l != null) {
+      final old = _private[l.id];
+      _private[l.id] = ProviderPrivate(providerId: l.id, phone: old?.phone ?? me.phone, location: point,
+          callConfirmed: old?.callConfirmed ?? false);
+      _replace(_backToReview(l));
+    }
+    notifyListeners();
+    return null;
+  }
+
+  @override
+  Map<String, ProviderPrivate> get privateInfo {
+    if (isAdmin) return _private;
+    final mine = {
+      for (final p in allProviders)
+        if (p.userId == me.id || p.addedBy == me.id) p.id,
+    };
+    return {for (final e in _private.entries) if (mine.contains(e.key)) e.key: e.value};
+  }
+
+  @override
+  List<ServiceProvider> get myReferredProviders => allProviders.where((p) => p.addedBy == me.id).toList();
+
+  @override
+  List<ReferralReward> get myRewards => _rewards.where((r) => r.referrerId == me.id).toList();
+
+  @override
+  List<ReferralReward> get allRewards => isAdmin ? _rewards : const [];
+
+  @override
+  Future<String?> referProvider(ReferralDraft d) async {
+    final ph = digits10(d.phone);
+    if (!isValidMobile(ph)) return 'Enter a valid 10-digit mobile number.';
+    if (ph == digits10(me.phone)) {
+      return 'This is your own number. To list yourself, use "Register as a poojari or chef".';
+    }
+    if (_private.values.any((v) => digits10(v.phone) == ph)) return 'This number is already registered.';
+    if (d.name.trim().isEmpty) return 'Enter the name.';
+    if (d.expectedFee <= 0) return 'Enter the expected fee.';
+    if (!d.location.inIndia) return 'Location must be in India. Turn on location and try again.';
+    final today = _rewards.where((r) => r.referrerId == me.id && _now().difference(r.createdAt).inHours < 24);
+    if (today.length >= 10) return 'You can register up to 10 people a day.';
+
+    final id = _id();
+    allProviders.add(ServiceProvider(
+      id: id, type: d.type, name: d.name.trim(), specialities: d.specialities, languages: d.languages,
+      city: 'Kadapa', baseFee: d.expectedFee, expectedFee: d.expectedFee, availableDays: d.availableDays,
+      idProofPath: 'id-proofs/${me.id}/${d.idProofName}', photoBytes: d.photo, addedBy: me.id));
+    _private[id] = ProviderPrivate(providerId: id, phone: '+91 $ph', location: d.location);
+    final amount = rules.referralReward(d.type);
+    if (amount > 0) {
+      _rewards.insert(0, ReferralReward(id: _id(), providerId: id, referrerId: me.id, amount: amount,
+          status: ReferralStatus.pending, createdAt: _now()));
+    }
+    notifyListeners();
+    return null;
+  }
+
+  @override
+  Future<String?> setUpiId(String upiId) async {
+    if (!isValidUpi(upiId)) return 'Enter a UPI ID like name@okaxis.';
+    _upi[me.id] = upiId.trim();
+    notifyListeners();
+    return null;
+  }
+
+  @override
+  List<BookingRequest> get requestsForProvidersWithoutApp {
+    if (!isAdmin) return const [];
+    final noApp = {for (final p in allProviders) if (!p.hasApp) p.id};
+    return _bookings.where((b) => b.status == BookingStatus.pending && noApp.contains(b.providerId)).toList();
+  }
+
+  @override
+  Future<String?> confirmProviderCall(String providerId) async {
+    if (!isAdmin) return 'Admins only.';
+    final v = _private[providerId];
+    if (v == null) return 'Not found.';
+    _private[providerId] = v.copyWith(callConfirmed: true);
+    notifyListeners();
+    return null;
+  }
+
+  @override
+  Future<String?> markReferralPaid(String rewardId, String note) async {
+    if (!isSuperAdmin) return 'Only the super admin can do this.';
+    final r = _rewards.firstWhere((x) => x.id == rewardId);
+    if (r.status != ReferralStatus.earned) return 'Only earned rewards can be marked paid.';
+    r
+      ..status = ReferralStatus.paid
+      ..note = note;
+    notifyListeners();
+    return null;
+  }
+
+  @override
+  Future<String?> cancelReferral(String rewardId, String note) async {
+    if (!isSuperAdmin) return 'Only the super admin can do this.';
+    final r = _rewards.firstWhere((x) => x.id == rewardId);
+    if (r.status != ReferralStatus.pending && r.status != ReferralStatus.earned) return 'This reward cannot be cancelled.';
+    r
+      ..status = ReferralStatus.cancelled
+      ..note = note;
+    notifyListeners();
+    return null;
+  }
 
   @override
   void dispose() {

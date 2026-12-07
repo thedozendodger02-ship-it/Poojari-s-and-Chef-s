@@ -14,6 +14,8 @@ class AuctionRules {
     this.emergencySurchargePercent = 30,
     this.emergencyWindowHours = 48,
     this.standardCommissionPercent = 0,
+    this.referralRewardPoojari = 100,
+    this.referralRewardChef = 100,
   });
 
   /// Requests for the same provider, date and time that open an auction.
@@ -34,6 +36,12 @@ class AuctionRules {
   /// Platform's cut of a normal booking (0 = free).
   final int standardCommissionPercent;
 
+  /// Paid to whoever registers a new poojari / chef, after that provider's
+  /// first booking. 0 turns it off.
+  final int referralRewardPoojari;
+  final int referralRewardChef;
+  int referralReward(ProviderType t) => t == ProviderType.poojari ? referralRewardPoojari : referralRewardChef;
+
   AuctionRules copyWith({
     int? demandThreshold,
     int? minRaise,
@@ -43,6 +51,8 @@ class AuctionRules {
     int? emergencySurchargePercent,
     int? emergencyWindowHours,
     int? standardCommissionPercent,
+    int? referralRewardPoojari,
+    int? referralRewardChef,
   }) =>
       AuctionRules(
         demandThreshold: demandThreshold ?? this.demandThreshold,
@@ -55,6 +65,8 @@ class AuctionRules {
         emergencySurchargePercent: emergencySurchargePercent ?? this.emergencySurchargePercent,
         emergencyWindowHours: emergencyWindowHours ?? this.emergencyWindowHours,
         standardCommissionPercent: standardCommissionPercent ?? this.standardCommissionPercent,
+        referralRewardPoojari: referralRewardPoojari ?? this.referralRewardPoojari,
+        referralRewardChef: referralRewardChef ?? this.referralRewardChef,
       );
 
   /// Returns a problem with these values, or null if they are usable.
@@ -70,6 +82,9 @@ class AuctionRules {
     }
     if (emergencyWindowHours < 1 || emergencyWindowHours > 168) {
       return 'Emergency window must be between 1 and 168 hours.';
+    }
+    for (final r in [referralRewardPoojari, referralRewardChef]) {
+      if (r < 0 || r > 10000) return 'Referral rewards must be between ₹0 and ₹10,000.';
     }
     return null;
   }

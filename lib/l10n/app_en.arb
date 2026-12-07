@@ -805,5 +805,235 @@
         "type": "String"
       }
     }
-  }
+  },
+  "referEarnTitle": "Earn {amount}: register a poojari or chef",
+  "@referEarnTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "referTitleNoReward": "Register a poojari or chef you know",
+  "referPitch": "Know a poojari or chef? Register them with their photo, ID and location. You get {amount} after their first booking.",
+  "@referPitch": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "referPitchNoReward": "Register them with their photo, ID and location.",
+  "referScreenTitle": "Register a poojari or chef",
+  "referBanner": "You get {amount} after their first booking. We call them before listing them.",
+  "@referBanner": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "referBannerNoReward": "We call them before listing them.",
+  "theirName": "Their full name",
+  "theirPhone": "Their mobile number",
+  "theirPhoneHelp": "They sign in with this number to manage their bookings.",
+  "theirPhoto": "Their photo",
+  "theirPhotoNote": "A clear photo of their face, taken now.",
+  "consentLabel": "They agreed to be listed and to share their photo, ID and location.",
+  "consentRequired": "Ask them first, then tick the box.",
+  "submitReferral": "Submit",
+  "referDone": "Thank you! We will call {name} to confirm. You get {amount} after their first booking.",
+  "@referDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "referDoneNoReward": "Thank you! We will call {name} to confirm.",
+  "@referDoneNoReward": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "registerAnother": "Register another",
+  "myReferrals": "People you registered",
+  "refSummary": "Earned {earned} · Paid {paid}",
+  "@refSummary": {
+    "placeholders": {
+      "earned": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "refWaitingApproval": "Waiting for approval",
+  "refWaitingBooking": "Approved · reward after first booking",
+  "refEarned": "Earned {amount} · to be paid",
+  "@refEarned": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "refPaid": "Paid {amount}",
+  "@refPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "refCancelled": "No reward",
+  "refApproved": "Approved",
+  "upiTitle": "UPI ID for rewards",
+  "upiNotSet": "Add your UPI ID so we can send your rewards.",
+  "upiSaved": "UPI ID saved.",
+  "upiInvalid": "Enter a UPI ID like name@okaxis.",
+  "locationTitle": "Location",
+  "locationNoteSelf": "Taken from your phone's GPS at your home. Only Shubhakaryam staff can see it.",
+  "locationNoteRefer": "Stand at their home and take the location. Only Shubhakaryam staff can see it.",
+  "takeLocation": "Take location here",
+  "retakeLocation": "Take again",
+  "gettingLocation": "Getting location…",
+  "locationSaved": "Location taken · ±{metres} m",
+  "@locationSaved": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "locationRough": "The location is rough (±{metres} m). Try again outdoors.",
+  "@locationRough": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "locationRequired": "Take the location.",
+  "locServiceOff": "Turn on location (GPS) and try again.",
+  "locDenied": "Allow location to continue.",
+  "locDeniedForever": "Location is blocked for this app. Allow it in your phone settings.",
+  "locFailed": "Could not get the location. Go outside or near a window and try again.",
+  "locMocked": "Your phone is using a fake location app. Turn it off and try again.",
+  "openMap": "Open map",
+  "addLocationNote": "Add your location. It is needed for approval.",
+  "noAppChip": "No app yet",
+  "addedByLine": "Registered by {name} · reward {amount}",
+  "@addedByLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "addedByNoReward": "Registered by {name}",
+  "@addedByNoReward": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callProvider": "Call",
+  "distanceLine": "{km} km from Kadapa centre · ±{metres} m",
+  "@distanceLine": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "flagNoLocation": "No location yet",
+  "flagMocked": "Phone reported a fake GPS app",
+  "flagFar": "Far from Kadapa ({km} km)",
+  "@flagFar": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "flagNear": "{name} is registered {metres} m away",
+  "@flagNear": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "flagNoCall": "Not called yet",
+  "callFirstTitle": "Call {name} first",
+  "@callFirstTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callFirstBody": "Someone else registered this person. Call them and check that they agreed to be listed and that the details are right.",
+  "calledAgreed": "I called, they agreed",
+  "answerForNoApp": "Answer for providers without the app",
+  "answerForNoAppNote": "Call the provider, then accept or decline for them.",
+  "referralsTab": "Referrals",
+  "toPay": "To pay",
+  "paidTotal": "Paid",
+  "waitingCount": "Waiting for first booking",
+  "rwPending": "Waiting",
+  "rwEarned": "To pay",
+  "rwPaid": "Paid",
+  "rwCancelled": "Cancelled",
+  "rewardFor": "Registered by {name}",
+  "@rewardFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noUpi": "no UPI ID yet",
+  "markPaid": "Mark paid",
+  "paidNoteLabel": "UPI reference (optional)",
+  "cancelReward": "Cancel reward",
+  "cancelReasonLabel": "Reason",
+  "markedPaid": "Marked paid.",
+  "rewardCancelled": "Reward cancelled.",
+  "noReferrals": "No referrals yet.",
+  "rRewardPoojari": "Reward for registering a poojari",
+  "rRewardChef": "Reward for registering a chef",
+  "rRewardHelp": "Paid after their first booking. 0 = off.",
+  "msgOwnNumber": "This is your own number. To list yourself, use \"Register as a poojari or chef\".",
+  "msgNumberTaken": "This number is already registered.",
+  "msgTenPerDay": "You can register up to 10 people a day.",
+  "msgLocationIndia": "Location must be in India. Turn on location and try again.",
+  "msgNeedPhoto": "Approval needs a photo.",
+  "msgNeedId": "Approval needs an ID proof.",
+  "msgNeedLocation": "Approval needs the location.",
+  "msgCallFirst": "Call the provider to confirm before approving.",
+  "msgOnlyEarnedPaid": "Only earned rewards can be marked paid.",
+  "msgCannotCancelReward": "This reward cannot be cancelled.",
+  "msgNeedsApp": "Emergency availability needs the provider to use the app.",
+  "msgEnterName": "Enter the name.",
+  "msgEnterFee": "Enter the expected fee.",
+  "msgAddPhoto": "Add a photo.",
+  "msgUploadId": "Upload the ID proof."
 }

@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import '../logic/location.dart';
+
 enum ProviderType { poojari, chef }
 
 extension ProviderTypeLabel on ProviderType {
@@ -30,15 +32,19 @@ extension UserRoleX on UserRole {
 }
 
 class Profile {
-  const Profile({required this.id, required this.name, this.phone, this.locality, this.role = UserRole.customer});
+  const Profile({required this.id, required this.name, this.phone, this.locality, this.role = UserRole.customer,
+      this.upiId});
   final String id;
   final String name;
   final String? phone;
   final String? locality;
   final UserRole role;
 
-  Profile copyWith({UserRole? role}) =>
-      Profile(id: id, name: name, phone: phone, locality: locality, role: role ?? this.role);
+  /// Where referral rewards are sent, e.g. name@okaxis.
+  final String? upiId;
+
+  Profile copyWith({UserRole? role, String? upiId}) => Profile(
+      id: id, name: name, phone: phone, locality: locality, role: role ?? this.role, upiId: upiId ?? this.upiId);
 }
 
 /// A poojari or chef registered on the platform.
@@ -60,6 +66,8 @@ class ServiceProvider {
     this.idProofPath,
     this.photoUrl,
     this.photoBytes,
+    this.userId,
+    this.addedBy,
   });
 
   final String id;
@@ -88,6 +96,14 @@ class ServiceProvider {
   final Uint8List? photoBytes;
   bool get hasPhoto => photoUrl != null || photoBytes != null;
 
+  /// The account that runs this listing. Null until the provider signs in
+  /// with their phone number; admins answer their requests until then.
+  final String? userId;
+  bool get hasApp => userId != null;
+
+  /// Who registered this provider for a referral reward (null = themselves).
+  final String? addedBy;
+
   String get initials {
     final words = name
         .replaceFirst(RegExp(r'^(Pt\.|Chef|Acharya)\s+'), '')
@@ -97,7 +113,7 @@ class ServiceProvider {
   }
 
   ServiceProvider copyWith({int? baseFee, bool? verified, bool? emergencyAvailable, String? idProofPath,
-          String? photoUrl, Uint8List? photoBytes}) =>
+          String? photoUrl, Uint8List? photoBytes, String? userId}) =>
       ServiceProvider(
         id: id, type: type, name: name, specialities: specialities, languages: languages, city: city,
         baseFee: baseFee ?? this.baseFee, expectedFee: expectedFee, rating: rating,
@@ -107,8 +123,92 @@ class ServiceProvider {
         idProofPath: idProofPath ?? this.idProofPath,
         photoUrl: photoUrl ?? this.photoUrl,
         photoBytes: photoBytes ?? this.photoBytes,
+        userId: userId ?? this.userId,
+        addedBy: addedBy,
       );
 }
+
+/// A provider's phone and location: seen by admins, the provider and who
+/// registered them, never by families.
+class ProviderPrivate {
+  const ProviderPrivate({required this.providerId, this.phone, this.location, this.callConfirmed = false});
+  final String providerId;
+  final String? phone;
+  final GeoPoint? location;
+
+  /// An admin called this (referred) provider and they agreed to be listed.
+  final bool callConfirmed;
+
+  ProviderPrivate copyWith({GeoPoint? location, bool? callConfirmed}) => ProviderPrivate(
+      providerId: providerId, phone: phone, location: location ?? this.location,
+      callConfirmed: callConfirmed ?? this.callConfirmed);
+}
+
+/// pending: waiting for approval and the provider's first booking;
+/// earned: owed to the referrer; paid: sent by UPI.
+enum ReferralStatus { pending, earned, paid, cancelled }
+
+extension ReferralStatusX on ReferralStatus {
+  static ReferralStatus parse(Object? v) =>
+      ReferralStatus.values.firstWhere((s) => s.name == v, orElse: () => ReferralStatus.pending);
+}
+
+class ReferralReward {
+  ReferralReward({
+    required this.id,
+    required this.providerId,
+    required this.referrerId,
+    required this.amount,
+    required this.status,
+    required this.createdAt,
+    this.note = '',
+  });
+  final String id;
+  final String providerId;
+  final String referrerId;
+  final int amount;
+  ReferralStatus status;
+  final DateTime createdAt;
+  String note;
+}
+
+/// Someone registering a poojari or chef they know.
+class ReferralDraft {
+  const ReferralDraft({
+    required this.type,
+    required this.name,
+    required this.phone,
+    required this.specialities,
+    required this.languages,
+    required this.expectedFee,
+    required this.availableDays,
+    required this.photo,
+    required this.photoName,
+    required this.idProof,
+    required this.idProofName,
+    required this.location,
+  });
+  final ProviderType type;
+  final String name;
+  final String phone;          // 10 digits
+  final String specialities;
+  final String languages;
+  final int expectedFee;
+  final Set<String> availableDays;
+  final Uint8List photo;
+  final String photoName;
+  final Uint8List idProof;
+  final String idProofName;
+  final GeoPoint location;
+}
+
+/// Mobile numbers are compared by their last 10 digits.
+String digits10(String? phone) {
+  final d = (phone ?? '').replaceAll(RegExp(r'\D'), '');
+  return d.length <= 10 ? d : d.substring(d.length - 10);
+}
+
+bool isValidMobile(String phone) => RegExp(r'^[6-9]\d{9}$').hasMatch(digits10(phone)) && digits10(phone).length == 10;
 
 class Bid {
   Bid({required this.bidder, required this.amount, required this.placedAt, bool? isMine})
@@ -194,6 +294,7 @@ class BookingRequest {
     this.customerPhone,
     this.providerPayout,
     this.iAmCustomer = true,
+    this.providerHasApp = true,
   });
 
   final String id;
@@ -211,6 +312,9 @@ class BookingRequest {
   final String? providerPhone;
   final String? customerPhone;
   final bool iAmCustomer;
+
+  /// False: the provider has no app yet, so an admin answers for them.
+  final bool providerHasApp;
 }
 
 enum EmergencyStatus { open, accepted, cancelled, expired }

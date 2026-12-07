@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/auction_rules.dart';
+import '../logic/location.dart';
 import '../models/models.dart';
 import 'app_localizations.dart';
 import 'areas.dart';
@@ -95,6 +96,23 @@ String localizeMessage(AppLocalizations l, String msg) {
   if (msg.startsWith('You cannot change your own role')) return l.msgOwnRole;
   if (m(r'you pay (\d+)% to hold') case final r? when msg.startsWith('Request sent')) return l.requestSent(int.parse(r[1]!));
   if (msg.startsWith('This slot is in high demand')) return l.slotNowAuction;
+  if (msg.startsWith('This is your own number')) return l.msgOwnNumber;
+  if (msg.startsWith('This number is already registered')) return l.msgNumberTaken;
+  if (msg.startsWith('You can register up to 10')) return l.msgTenPerDay;
+  if (msg.startsWith('Location must be in India')) return l.msgLocationIndia;
+  if (msg.startsWith('Approval needs a photo')) return l.msgNeedPhoto;
+  if (msg.startsWith('Approval needs an ID')) return l.msgNeedId;
+  if (msg.startsWith('Approval needs the location')) return l.msgNeedLocation;
+  if (msg.startsWith('Call the provider to confirm')) return l.msgCallFirst;
+  if (msg.startsWith('Only earned rewards')) return l.msgOnlyEarnedPaid;
+  if (msg.startsWith('This reward cannot be cancelled')) return l.msgCannotCancelReward;
+  if (msg.startsWith('Emergency availability needs')) return l.msgNeedsApp;
+  if (msg.startsWith('Enter a valid 10-digit')) return l.invalidPhone;
+  if (msg.startsWith('Enter a UPI ID')) return l.upiInvalid;
+  if (msg.startsWith('Enter the name')) return l.msgEnterName;
+  if (msg.startsWith('Enter the expected fee')) return l.msgEnterFee;
+  if (msg.startsWith('Add a photo')) return l.msgAddPhoto;
+  if (msg.startsWith('Upload the ID')) return l.msgUploadId;
   if (msg.startsWith('Could not') || msg.startsWith('Something went wrong')) return l.genericError;
   return msg;
 }
@@ -103,4 +121,21 @@ String localizeMessage(AppLocalizations l, String msg) {
 String? localizedRulesProblem(AppLocalizations l, AuctionRules r) {
   final p = r.problem();
   return p == null ? null : l.msgBadRates(p);
+}
+
+/// Turns a failed GPS capture into a message.
+String locationMessage(AppLocalizations l, LocationProblem p) => switch (p) {
+      LocationProblem.serviceOff => l.locServiceOff,
+      LocationProblem.denied => l.locDenied,
+      LocationProblem.deniedForever => l.locDeniedForever,
+      LocationProblem.failed => l.locFailed,
+    };
+
+extension ReferralStatusL on ReferralStatus {
+  String tr(AppLocalizations l) => switch (this) {
+        ReferralStatus.pending => l.rwPending,
+        ReferralStatus.earned => l.rwEarned,
+        ReferralStatus.paid => l.rwPaid,
+        ReferralStatus.cancelled => l.rwCancelled,
+      };
 }
