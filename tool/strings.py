@@ -354,7 +354,7 @@ S = {
 'referralsTab': ('Referrals', 'రెఫరల్స్'),
 'toPay': ('To pay', 'చెల్లించాలి'),
 'paidTotal': ('Paid', 'చెల్లించాం'),
-'waitingCount': ('Waiting for first booking', 'మొదటి బుకింగ్ కోసం వేచి'),
+'waitingCount': ('Waiting for function done', 'కార్యక్రమం పూర్తి కోసం వేచి'),
 'rwPending': ('Waiting', 'వేచి ఉంది'),
 'rwEarned': ('To pay', 'చెల్లించాలి'),
 'rwPaid': ('Paid', 'చెల్లించాం'),

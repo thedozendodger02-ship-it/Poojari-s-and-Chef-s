@@ -1114,7 +1114,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paidTotal => 'Paid';
 
   @override
-  String get waitingCount => 'Waiting for first booking';
+  String get waitingCount => 'Waiting for function done';
 
   @override
   String get rwPending => 'Waiting';

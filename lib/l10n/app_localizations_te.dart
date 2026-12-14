@@ -1119,7 +1119,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get paidTotal => 'చెల్లించాం';
 
   @override
-  String get waitingCount => 'మొదటి బుకింగ్ కోసం వేచి';
+  String get waitingCount => 'కార్యక్రమం పూర్తి కోసం వేచి';
 
   @override
   String get rwPending => 'వేచి ఉంది';

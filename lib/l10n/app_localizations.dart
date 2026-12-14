@@ -2024,7 +2024,7 @@ abstract class AppLocalizations {
   /// No description provided for @waitingCount.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for first booking'**
+  /// **'Waiting for function done'**
   String get waitingCount;
 
   /// No description provided for @rwPending.
