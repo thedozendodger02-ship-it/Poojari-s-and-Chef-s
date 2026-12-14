@@ -132,16 +132,16 @@ class MockBookingRepository extends BookingRepository {
       p('p3', ProviderType.poojari, 'Acharya Mohan Joshi', 'Weddings, upanayanam', 'Telugu, Sanskrit, Hindi',
           7000, 4.8, 241, years: 22, reviews: 63),
       p('c1', ProviderType.chef, 'Chef Lakshmi Narayanan', 'Satvik South Indian, banana-leaf meals', 'Telugu, Tamil',
-          18000, 4.9, 156, emergency: true, years: 18, maxPlates: 600, satvik: true, rate: 260, reviews: 48),
+          220, 4.9, 156, emergency: true, years: 18, maxPlates: 600, satvik: true, rate: 260, reviews: 48),
       p('c2', ProviderType.chef, 'Chef Arjun Rao', 'Andhra wedding feasts, pulihora, bobbatlu', 'Telugu',
-          25000, 4.6, 97, years: 9, maxPlates: 1000, nonveg: true, satvik: true, rate: 300, reviews: 22),
+          250, 4.6, 97, years: 9, maxPlates: 1000, nonveg: true, satvik: true, rate: 300, reviews: 22),
       // Registered by the demo family (referral) and has no app: admins answer for him.
       p('c3', ProviderType.chef, 'Chef Ramana Reddy', 'Rayalaseema meals, ragi sangati', 'Telugu',
-          15000, 4.8, 130, app: false, addedBy: 'u1', years: 20, maxPlates: 400, nonveg: true, reviews: 30),
+          200, 4.8, 130, app: false, addedBy: 'u1', years: 20, maxPlates: 400, nonveg: true, reviews: 30),
       p('p4', ProviderType.poojari, 'Pt. Srinivasa Charyulu', 'Vratams, nakshatra shanti', 'Telugu, Sanskrit', 4500, null, 0,
           verified: false, expected: 4500, app: false, addedBy: 'u1', years: 15),
-      p('c4', ProviderType.chef, 'Chef Padmavathi', 'Tiffins and small functions', 'Telugu', 12000, null, 0,
-          verified: false, expected: 12000, years: 6, maxPlates: 150),
+      p('c4', ProviderType.chef, 'Chef Padmavathi', 'Tiffins and small functions', 'Telugu', 180, null, 0,
+          verified: false, expected: 180, years: 6, maxPlates: 150),
     ]);
     // Phones and locations around Kadapa. c4 shows the fake-GPS warning.
     void priv(String id, String phone, double lat, double lng, {bool mocked = false, bool called = true}) =>
