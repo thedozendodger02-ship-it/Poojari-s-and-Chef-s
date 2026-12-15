@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../config.dart';
 import '../logic/commission.dart';
 import '../logic/location.dart';
 import '../logic/rules.dart';
@@ -48,7 +49,7 @@ class MockBookingRepository extends BookingRepository {
   Profile _me = _customer;
   final Map<String, String> _upi = {};
   @override
-  Profile get me => _me.copyWith(upiId: _upi[_me.id]);
+  Profile get me => _me.copyWith(upiId: _upi[_me.id]).withTerms(_terms.containsKey(_me.id) ? _terms[_me.id] : termsVersion);
 
   @override
   String get demoPersona => _persona;
@@ -1328,6 +1329,25 @@ class MockBookingRepository extends BookingRepository {
     notifyListeners();
     return null;
   }
+
+  // Demo: everyone has agreed to the current terms, unless a test resets it.
+  final Map<String, String?> _terms = {};
+
+  @override
+  Future<String?> acceptTerms({bool provider = false}) async {
+    _terms[me.id] = termsVersion;
+    notifyListeners();
+    return null;
+  }
+
+  /// Demo/tests: as if this person had not agreed yet.
+  void forgetTerms() {
+    _terms[me.id] = null;
+    notifyListeners();
+  }
+
+  @override
+  Future<String?> deleteMyAccount() async => 'Demo mode: nothing is deleted. In the real app your account and data are removed.';
 
   @override
   Future<String?> setUpiId(String upiId) async {

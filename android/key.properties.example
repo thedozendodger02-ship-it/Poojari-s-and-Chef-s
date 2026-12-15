@@ -1,0 +1,7 @@
+# Copy to android/key.properties (never commit the real file).
+# Create the key once with:
+#   keytool -genkey -v -keystore ~/shubhakaryam-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+storePassword=FILL IN
+keyPassword=FILL IN
+keyAlias=upload
+storeFile=/absolute/path/to/shubhakaryam-upload.jks

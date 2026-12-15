@@ -14,5 +14,9 @@ const kadapaLocalities = [
   'Akkayapalli', 'Chinna Chowk', 'Other',
 ];
 
+/// The terms and privacy policy in assets/legal/ (same as "version" in
+/// assets/legal/details.json). Changing it asks everyone to agree again.
+const termsVersion = '2026-12-15';
+
 /// Shown in Account → Help. Replace with the real support number before launch.
 const supportPhone = String.fromEnvironment('SUPPORT_PHONE', defaultValue: '+91 00000 00000');

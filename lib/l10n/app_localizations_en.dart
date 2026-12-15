@@ -2449,4 +2449,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askOpen => 'Waiting for replies';
+
+  @override
+  String get termsTitle => 'Terms and conditions';
+
+  @override
+  String get privacyTitle => 'Privacy policy';
+
+  @override
+  String get legalInEnglish =>
+      'This legal text is in English. Call us if you would like it explained in Telugu.';
+
+  @override
+  String get termsGateTitle => 'Before you start';
+
+  @override
+  String get termsChangedTitle => 'Our terms have changed';
+
+  @override
+  String get termsGateBody =>
+      'Please read our terms and privacy policy. They explain how bookings work, who sees your details and how to delete your account.';
+
+  @override
+  String get termsAgreeLabel =>
+      'I am 18 or older, and I agree to the terms and conditions and the privacy policy.';
+
+  @override
+  String get termsAgreeBtn => 'Agree and continue';
+
+  @override
+  String get loginAgreePrefix => 'By continuing you agree to our';
+
+  @override
+  String get andWord => 'and';
+
+  @override
+  String get deleteAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountQ => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'This removes your profile, bookings, requests, reviews and notifications for good. Upcoming bookings are cancelled and the other side is told. Referral rewards not yet paid are lost.';
+
+  @override
+  String get deleteAccountProvider =>
+      'Your listing, photo, ID proof and location are removed too, and families with upcoming bookings are told.';
+
+  @override
+  String get deleteAccountBtn => 'Delete';
+
+  @override
+  String get deleteAccountTypeTitle => 'Type DELETE to confirm';
+
+  @override
+  String get deleteAccountTypeLabel => 'Type DELETE';
+
+  @override
+  String get accountDeleted => 'Your account has been deleted.';
+
+  @override
+  String get providerTermsLabel =>
+      'I agree to the terms for poojaris and chefs, including the commission on chef bookings.';
+
+  @override
+  String get providerTermsRequired =>
+      'Please agree to the terms to list yourself.';
+
+  @override
+  String nBookingCancelled(String time) {
+    return 'A family cancelled their booking for $time.';
+  }
+
+  @override
+  String nProviderLeft(String provider, String time) {
+    return '$provider has left Shubhakaryam. Your booking for $time is cancelled. Please book again or call us.';
+  }
+
+  @override
+  String get msgOnlySuperDelete =>
+      'The only super admin cannot delete their account. Make someone else super admin first.';
+
+  @override
+  String get msgDemoDelete =>
+      'Demo mode: nothing is deleted. In the real app your account and data are removed.';
 }

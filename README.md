@@ -193,6 +193,53 @@ The numbers live in the `app_rules` table and are edited in Admin → Rates & ru
 | `supabase/tests/` | Database rule tests |
 | `test/` | Dart rule tests and widget tests: booking a poojari, the chef quote flow, asking all poojaris |
 
+## Publishing to Google Play and the App Store
+
+Everything the stores require is in the project; what only you can supply is
+marked **FILL IN**. Start with `store/FILL_IN_CHECKLIST.md`, and run
+`python3 tool/check_release.py` to see what is left.
+
+- **Terms and Privacy Policy**: `assets/legal/terms.md` and `privacy.md` (drafts:
+  have a lawyer read them). Your name, address, email, phone and Grievance
+  Officer go in `assets/legal/details.json`. The app shows them (Account → Help,
+  and on the sign-in screen) and everyone must agree once before using the app
+  (`profiles.terms_version`). Poojaris and chefs also agree when they list
+  themselves. When you change the text, raise `version` in details.json and
+  `termsVersion` in `lib/config.dart` together: everyone is asked to agree again.
+- **Web pages** the stores link to (privacy policy, account deletion, support):
+  `python3 tool/legal_site.py` writes them to `docs/`. Publish that folder, for
+  example with GitHub Pages (Settings → Pages → branch `main`, folder `/docs`).
+- **Account deletion**: Account → Delete my account (type DELETE to confirm).
+  `delete_my_account()` removes the login, profile, listing, photos, ID proof,
+  bookings and notifications; upcoming bookings are cancelled and the other side
+  is told. The only super admin cannot delete themselves.
+- **Store listing and forms**: `store/PLAY_STORE.md` (listing in English and
+  Telugu, data safety, content rating, app access) and `store/APP_STORE.md`
+  (privacy labels, age rating, review notes, export compliance).
+- **Graphics**: `python3 tool/make_icons.py` draws the diya icon for Android,
+  iOS and the stores, and the Play feature graphic (`store/graphics/`).
+  Screenshots are in `store/screenshots/` (Play 1080×2160, iPhone 6.9" 1290×2796,
+  English and Telugu).
+- **iOS**: Info.plist has the camera, photos and location reasons and declares
+  no non-exempt encryption. The app is iPhone-only.
+
+### Release signing (Android)
+
+Create an upload key once and keep a backup of it and its passwords:
+
+```bash
+keytool -genkey -v -keystore ~/shubhakaryam-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Copy `android/key.properties.example` to `android/key.properties` and fill it in
+(it is git-ignored). Then build:
+
+```bash
+flutter build appbundle --release --dart-define=SUPABASE_URL=https://xyz.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_... --dart-define=SUPPORT_PHONE=+91...
+```
+
+Without `key.properties` a release build is debug-signed, which Play rejects.
+
 ## Not done yet
 
 - Payments (Razorpay Route to split each payment) and the 20% hold deposit.

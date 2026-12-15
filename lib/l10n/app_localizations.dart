@@ -4222,6 +4222,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting for replies'**
   String get askOpen;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and conditions'**
+  String get termsTitle;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyTitle;
+
+  /// No description provided for @legalInEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'This legal text is in English. Call us if you would like it explained in Telugu.'**
+  String get legalInEnglish;
+
+  /// No description provided for @termsGateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get termsGateTitle;
+
+  /// No description provided for @termsChangedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Our terms have changed'**
+  String get termsChangedTitle;
+
+  /// No description provided for @termsGateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please read our terms and privacy policy. They explain how bookings work, who sees your details and how to delete your account.'**
+  String get termsGateBody;
+
+  /// No description provided for @termsAgreeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'I am 18 or older, and I agree to the terms and conditions and the privacy policy.'**
+  String get termsAgreeLabel;
+
+  /// No description provided for @termsAgreeBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and continue'**
+  String get termsAgreeBtn;
+
+  /// No description provided for @loginAgreePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing you agree to our'**
+  String get loginAgreePrefix;
+
+  /// No description provided for @andWord.
+  ///
+  /// In en, this message translates to:
+  /// **'and'**
+  String get andWord;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountQ;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes your profile, bookings, requests, reviews and notifications for good. Upcoming bookings are cancelled and the other side is told. Referral rewards not yet paid are lost.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listing, photo, ID proof and location are removed too, and families with upcoming bookings are told.'**
+  String get deleteAccountProvider;
+
+  /// No description provided for @deleteAccountBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAccountBtn;
+
+  /// No description provided for @deleteAccountTypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type DELETE to confirm'**
+  String get deleteAccountTypeTitle;
+
+  /// No description provided for @deleteAccountTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type DELETE'**
+  String get deleteAccountTypeLabel;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get accountDeleted;
+
+  /// No description provided for @providerTermsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the terms for poojaris and chefs, including the commission on chef bookings.'**
+  String get providerTermsLabel;
+
+  /// No description provided for @providerTermsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please agree to the terms to list yourself.'**
+  String get providerTermsRequired;
+
+  /// No description provided for @nBookingCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'A family cancelled their booking for {time}.'**
+  String nBookingCancelled(String time);
+
+  /// No description provided for @nProviderLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} has left Shubhakaryam. Your booking for {time} is cancelled. Please book again or call us.'**
+  String nProviderLeft(String provider, String time);
+
+  /// No description provided for @msgOnlySuperDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'The only super admin cannot delete their account. Make someone else super admin first.'**
+  String get msgOnlySuperDelete;
+
+  /// No description provided for @msgDemoDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode: nothing is deleted. In the real app your account and data are removed.'**
+  String get msgDemoDelete;
 }
 
 class _AppLocalizationsDelegate

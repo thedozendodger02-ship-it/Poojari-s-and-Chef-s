@@ -7,6 +7,7 @@ import '../main.dart';
 import '../models/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'legal_screen.dart';
 import 'register_screen.dart';
 
 class AccountScreen extends StatelessWidget {
@@ -67,6 +68,18 @@ class AccountScreen extends StatelessWidget {
             title: Text(l.support),
             subtitle: Text(l.supportText(supportPhone)),
           ),
+          ListTile(
+            leading: const Icon(Icons.description_outlined),
+            title: Text(l.termsTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => openLegal(context, LegalDoc.terms),
+          ),
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: Text(l.privacyTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => openLegal(context, LegalDoc.privacy),
+          ),
           // Shown, not switchable: the language is chosen once, at the start.
           ListTile(
             leading: const Icon(Icons.translate),
@@ -76,6 +89,16 @@ class AccountScreen extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ]),
+      ),
+      const SizedBox(height: 8),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+          icon: const Icon(Icons.delete_forever_outlined),
+          label: Text(l.deleteAccount),
+          onPressed: () => confirmDeleteAccount(context),
+        ),
       ),
       if (repo.isDemo) ...[
         SectionTitle(l.demoViewAs),

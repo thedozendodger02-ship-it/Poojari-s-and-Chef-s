@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../config.dart';
 import '../logic/rules.dart';
 
 import '../logic/location.dart';
@@ -369,6 +370,7 @@ class SupabaseBookingRepository extends BookingRepository {
         locality: r['locality'] as String?,
         role: UserRoleX.parse(r['role']),
         upiId: r['upi_id'] as String?,
+        termsVersion: r['terms_version'] as String?,
       );
 
   ProviderPrivate _private(Map<String, dynamic> r) => ProviderPrivate(
@@ -1029,6 +1031,44 @@ class SupabaseBookingRepository extends BookingRepository {
 
   @override
   Future<void> signOut() => _db.auth.signOut();
+
+  @override
+  Future<String?> acceptTerms({bool provider = false}) =>
+      _act(() => _db.rpc('accept_terms', params: {'p_version': termsVersion, 'p_provider': provider}));
+
+  @override
+  Future<String?> deleteMyAccount() async {
+    final uid = _uid;
+    if (uid == null) return 'Sign in first.';
+    // Our own uploads first (photo, ID proof, work photos of my listing).
+    final l = myListing;
+    if (l != null) {
+      bool mine(String? p) => p != null && p.startsWith('$uid/');
+      // Public URLs end in ".../provider-photos/<path>".
+      String? pathOf(String? url) {
+        const marker = '/provider-photos/';
+        final i = url?.indexOf(marker) ?? -1;
+        return i < 0 ? null : Uri.decodeComponent(url!.substring(i + marker.length).split('?').first);
+      }
+      try {
+        final photos = [pathOf(l.photoUrl), for (final w in workPhotos(l.id)) pathOf(w.url)]
+            .where(mine).cast<String>().toList();
+        if (photos.isNotEmpty) await _db.storage.from('provider-photos').remove(photos);
+        if (mine(l.idProofPath)) await _db.storage.from('id-proofs').remove([l.idProofPath!]);
+      } on StorageException {
+        // Not fatal: the account is still deleted; staff clean up leftovers.
+      }
+    }
+    try {
+      await _db.rpc('delete_my_account');
+    } on PostgrestException catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Something went wrong. Check your connection and try again.';
+    }
+    await _db.auth.signOut();
+    return null;
+  }
 
   /// Language saved on the profile at first registration.
   String? language;

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../config.dart';
 import '../logic/location.dart';
 import '../logic/rules.dart';
 import '../models/models.dart';
@@ -30,6 +31,17 @@ abstract class BookingRepository extends ChangeNotifier {
 
   Future<void> refresh() async {}
   Future<void> signOut() async {}
+
+  /// True until the signed-in person agrees to the current terms and
+  /// privacy policy ([termsVersion]).
+  bool get needsTerms => me != null && me!.termsVersion != termsVersion;
+
+  /// Records agreement to the terms (and, for [provider], the provider terms).
+  Future<String?> acceptTerms({bool provider = false});
+
+  /// Deletes the signed-in person's account and everything that is theirs
+  /// (store requirement). People with bookings with them are told.
+  Future<String?> deleteMyAccount();
 
   // ---- browsing
   List<ServiceProvider> get providers;           // verified, bookable

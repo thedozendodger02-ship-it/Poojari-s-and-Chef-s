@@ -2449,4 +2449,90 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get askOpen => 'జవాబుల కోసం';
+
+  @override
+  String get termsTitle => 'నిబంధనలు, షరతులు';
+
+  @override
+  String get privacyTitle => 'గోప్యతా విధానం';
+
+  @override
+  String get legalInEnglish =>
+      'ఈ చట్టపరమైన పాఠం ఆంగ్లంలో ఉంది. తెలుగులో వివరణ కావాలంటే మాకు కాల్ చేయండి.';
+
+  @override
+  String get termsGateTitle => 'మొదలుపెట్టే ముందు';
+
+  @override
+  String get termsChangedTitle => 'మా నిబంధనలు మారాయి';
+
+  @override
+  String get termsGateBody =>
+      'దయచేసి మా నిబంధనలు, గోప్యతా విధానం చదవండి. బుకింగ్‌లు ఎలా పనిచేస్తాయి, మీ వివరాలు ఎవరికి కనిపిస్తాయి, ఖాతా ఎలా తొలగించాలి అనేవి అందులో ఉన్నాయి.';
+
+  @override
+  String get termsAgreeLabel =>
+      'నా వయసు 18 లేదా అంతకంటే ఎక్కువ. నిబంధనలు, షరతులు మరియు గోప్యతా విధానానికి నేను అంగీకరిస్తున్నాను.';
+
+  @override
+  String get termsAgreeBtn => 'అంగీకరించి కొనసాగండి';
+
+  @override
+  String get loginAgreePrefix => 'కొనసాగడం ద్వారా మీరు మా';
+
+  @override
+  String get andWord => 'మరియు';
+
+  @override
+  String get deleteAccount => 'నా ఖాతా తొలగించండి';
+
+  @override
+  String get deleteAccountQ => 'మీ ఖాతా తొలగించాలా?';
+
+  @override
+  String get deleteAccountBody =>
+      'ఇది మీ ప్రొఫైల్, బుకింగ్‌లు, అభ్యర్థనలు, సమీక్షలు, నోటిఫికేషన్లను శాశ్వతంగా తొలగిస్తుంది. రాబోయే బుకింగ్‌లు రద్దవుతాయి, అవతలి వారికి తెలియజేస్తాం. ఇంకా చెల్లించని రిఫరల్ బహుమతులు పోతాయి.';
+
+  @override
+  String get deleteAccountProvider =>
+      'మీ జాబితా, ఫోటో, గుర్తింపు పత్రం, లొకేషన్ కూడా తొలగిస్తాం. రాబోయే బుకింగ్‌లు ఉన్న కుటుంబాలకు తెలియజేస్తాం.';
+
+  @override
+  String get deleteAccountBtn => 'తొలగించండి';
+
+  @override
+  String get deleteAccountTypeTitle =>
+      'నిర్ధారించడానికి DELETE అని టైప్ చేయండి';
+
+  @override
+  String get deleteAccountTypeLabel => 'DELETE అని టైప్ చేయండి';
+
+  @override
+  String get accountDeleted => 'మీ ఖాతా తొలగించబడింది.';
+
+  @override
+  String get providerTermsLabel =>
+      'వంట బుకింగ్‌లపై కమీషన్‌తో సహా పూజారులు, వంటవారి నిబంధనలకు నేను అంగీకరిస్తున్నాను.';
+
+  @override
+  String get providerTermsRequired =>
+      'మిమ్మల్ని జాబితాలో చేర్చడానికి నిబంధనలకు అంగీకరించండి.';
+
+  @override
+  String nBookingCancelled(String time) {
+    return '$time బుకింగ్‌ను ఒక కుటుంబం రద్దు చేసింది.';
+  }
+
+  @override
+  String nProviderLeft(String provider, String time) {
+    return '$provider శుభకార్యం నుండి వెళ్లిపోయారు. $time మీ బుకింగ్ రద్దయింది. మళ్లీ బుక్ చేయండి లేదా మాకు కాల్ చేయండి.';
+  }
+
+  @override
+  String get msgOnlySuperDelete =>
+      'ఏకైక సూపర్ అడ్మిన్ తమ ఖాతా తొలగించలేరు. ముందుగా వేరొకరిని సూపర్ అడ్మిన్ చేయండి.';
+
+  @override
+  String get msgDemoDelete =>
+      'డెమో: ఏదీ తొలగించబడదు. అసలు యాప్‌లో మీ ఖాతా, వివరాలు తొలగిస్తాం.';
 }

@@ -11,6 +11,7 @@ import '../main.dart';
 import '../models/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'legal_screen.dart';
 
 /// Register as a provider, edit your listing, or ([forSomeoneElse]) register
 /// a poojari or chef you know for a referral reward. A face photo, an ID
@@ -245,8 +246,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ? l.idRequired
             : _location() == null
                 ? l.locationRequired
-                : _refer && !_consent
-                    ? l.consentRequired
+                : (_refer || listing == null) && !_consent
+                    ? (_refer ? l.consentRequired : l.providerTermsRequired)
                     : null);
     if (!formOk || _error != null) return;
     final poojaDakshina = _poojaDakshina;
@@ -279,6 +280,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         city: _city.text.trim(), baseFee: fee, expectedFee: fee, availableDays: {..._available},
         experienceYears: int.tryParse(_exp.text),
       ));
+      if (err == null && listing == null) await repo.acceptTerms(provider: true);
       final id = repo.myListing?.id;
       if (err == null && id != null && _asksDakshina(listing)) {
         for (final e in poojaDakshina.entries) {
@@ -503,14 +505,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
           label: Text(_idFile == null ? l.uploadId : l.idUploadedFile(_idFile!)),
         ),
         Text(l.idNote, style: t.bodySmall),
-        if (_refer) ...[
+        // Referral: the person agreed to be listed. Own new listing: the
+        // provider terms (commission on chef bookings, conduct).
+        if (_refer || listing == null) ...[
           gap,
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
             value: _consent,
             onChanged: (v) => setState(() => _consent = v ?? false),
-            title: Text(l.consentLabel),
+            title: Text(_refer ? l.consentLabel : l.providerTermsLabel),
+            subtitle: _refer
+                ? null
+                : Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(44, 36)),
+                      onPressed: () => openLegal(context, LegalDoc.terms),
+                      child: Text(l.termsTitle),
+                    ),
+                  ),
           ),
         ],
         const SizedBox(height: 20),

@@ -338,6 +338,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Location taken · ±12 m'), findsOneWidget);
 
+    // The provider terms must be accepted.
+    await see(tester, submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(find.text('Please agree to the terms to list yourself.'), findsOneWidget);
+    await tester.tap(find.textContaining('I agree to the terms for poojaris and chefs'));
+    await tester.pumpAndSettle();
     await see(tester, submit);
     await tester.tap(submit);
     await tester.pumpAndSettle();
@@ -466,5 +473,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.myReply('pr1')!.dakshina, 3300);
     expect(find.text('Update reply'), findsOneWidget);
+  });
+
+  testWidgets('everyone agrees to the terms first; they can read the policies and delete their account', (tester) async {
+    final repo = await start(tester);
+    repo.forgetTerms();
+    await tester.pumpAndSettle();
+    expect(find.text('Before you start'), findsOneWidget);
+    final agree = find.text('Agree and continue');
+    expect(tester.widget<FilledButton>(find.ancestor(of: agree, matching: find.byType(FilledButton))).onPressed, isNull);
+
+    await tester.tap(find.text('Privacy policy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Privacy Policy'), findsOneWidget);
+    expect(find.text('1. What we collect'), findsOneWidget);
+    expect(find.textContaining('{{'), findsNothing, reason: 'details filled in from details.json');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('I am 18 or older'));
+    await tester.pumpAndSettle();
+    await tester.tap(agree);
+    await tester.pumpAndSettle();
+    expect(repo.needsTerms, isFalse);
+    expect(find.text('Explore'), findsOneWidget);
+
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+    await see(tester, find.text('Delete my account'));
+    await tester.tap(find.text('Delete my account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete your account?'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    final del = find.widgetWithText(FilledButton, 'Delete');
+    expect(tester.widget<FilledButton>(del).onPressed, isNull, reason: 'needs DELETE typed');
+    await tester.enterText(find.byType(TextField).last, 'delete');
+    await tester.pumpAndSettle();
+    await tester.tap(del);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Demo mode: nothing is deleted'), findsOneWidget);
   });
 }

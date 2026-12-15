@@ -8,6 +8,7 @@ import 'ask_poojaris_screen.dart';
 import 'bookings_screen.dart';
 import 'emergency_screen.dart';
 import 'explore_screen.dart';
+import 'legal_screen.dart';
 import 'work_screen.dart';
 
 /// Tabs depend on who is signed in: everyone books and can ask all
@@ -26,6 +27,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final repo = RepoScope.of(context);
     final l = context.l;
+    if (!repo.loading && repo.needsTerms) return const TermsGate();
     final emergencyBadge = repo.openEmergencies.length;
     final workBadge = repo.incomingRequests.where((b) => b.status.name == 'pending').length + emergencyBadge;
     final tabs = <(String, Widget, NavigationDestination)>[

@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config.dart';
 import '../l10n/l10n.dart';
 import '../models/models.dart';
+import 'legal_screen.dart';
 
 /// Phone number + SMS code sign-in, then name and locality once.
 class LoginScreen extends StatefulWidget {
@@ -98,6 +99,21 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             gap,
             FilledButton(onPressed: _busy ? null : _sendCode, child: Text(l.sendCode)),
+            const SizedBox(height: 8),
+            Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(l.loginAgreePrefix, style: t.bodySmall),
+              TextButton(
+                style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(44, 36)),
+                onPressed: () => openLegal(context, LegalDoc.terms),
+                child: Text(l.termsTitle),
+              ),
+              Text(l.andWord, style: t.bodySmall),
+              TextButton(
+                style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(44, 36)),
+                onPressed: () => openLegal(context, LegalDoc.privacy),
+                child: Text(l.privacyTitle),
+              ),
+            ]),
           ],
           if (_step == _Step.code) ...[
             Text(l.enterCode(_phone.text)),

@@ -67,6 +67,8 @@ String localizeMessage(AppLocalizations l, String msg) {
   RegExpMatch? m(String pattern) => RegExp(pattern).firstMatch(msg);
   if (msg.startsWith('Sign in')) return l.msgSignIn;
   if (msg.startsWith('Phone numbers, emails and links')) return l.noContactMsg;
+  if (msg.startsWith('The only super admin cannot delete')) return l.msgOnlySuperDelete;
+  if (msg.startsWith('Demo mode: nothing is deleted')) return l.msgDemoDelete;
   if (msg.startsWith('The poojari sets his own dakshina')) return l.msgOwnDakshina;
   if (msg.startsWith('Approval needs at least one pooja')) return l.msgNeedPooja;
   if (msg.startsWith('Set your emergency dakshina')) return l.msgSetEmergencyDakshina;
@@ -238,6 +240,8 @@ String notificationText(AppLocalizations l, AppNotification n, String Function(S
     'booking_new' => l.nBookingNew(poojaName(p['pooja'] as String?), when('slot')),
     'booking_confirmed' => l.nBookingConfirmed(str('provider'), when('slot')),
     'booking_declined' => l.nBookingDeclined(str('provider'), when('slot')),
+    'booking_cancelled' => l.nBookingCancelled(when('slot')),
+    'provider_left' => l.nProviderLeft(str('provider'), when('slot')),
     'extra_dakshina' => l.nExtraDakshina(formatInr(whole('amount'))),
     'chef_request_new' => l.nChefRequestNew(str('function'), whole('plates'), when('slot')),
     'quote_received' => l.nQuoteReceived(str('chef'), str('function')),

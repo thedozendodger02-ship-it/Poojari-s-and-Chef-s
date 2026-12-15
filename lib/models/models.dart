@@ -36,7 +36,7 @@ extension UserRoleX on UserRole {
 
 class Profile {
   const Profile({required this.id, required this.name, this.phone, this.locality, this.role = UserRole.customer,
-      this.upiId});
+      this.upiId, this.termsVersion});
   final String id;
   final String name;
   final String? phone;
@@ -46,8 +46,16 @@ class Profile {
   /// Where referral rewards are sent, e.g. name@okaxis.
   final String? upiId;
 
-  Profile copyWith({UserRole? role, String? upiId}) => Profile(
-      id: id, name: name, phone: phone, locality: locality, role: role ?? this.role, upiId: upiId ?? this.upiId);
+  /// The version of the terms and privacy policy this person agreed to.
+  final String? termsVersion;
+
+  Profile copyWith({UserRole? role, String? upiId, String? termsVersion}) => Profile(
+      id: id, name: name, phone: phone, locality: locality, role: role ?? this.role, upiId: upiId ?? this.upiId,
+      termsVersion: termsVersion ?? this.termsVersion);
+
+  /// Same person with [termsVersion] set exactly (null = not agreed).
+  Profile withTerms(String? v) =>
+      Profile(id: id, name: name, phone: phone, locality: locality, role: role, upiId: upiId, termsVersion: v);
 }
 
 /// A poojari or chef registered on the platform.
